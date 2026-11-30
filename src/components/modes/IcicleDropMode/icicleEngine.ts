@@ -76,3 +76,84 @@ export function fallTipY(spot: DropSpot, u: number): number {
   const c = Math.max(0, u);
   return spot.tipY + (spot.headY - spot.tipY) * c * c;
 }
+
+export const MAX_FAKE_OUTS = 4;
+/** How long a crack's shake lasts, in normalized time. No gap in a script is shorter. */
+export const CRACK_SPAN = 0.06;
+/** Each gap is the one before it times a ratio drawn once per round from this range. */
+export const GAP_RATIO = { MIN: 0.68, MAX: 0.82 } as const;
+/** Fraction of full wobble for an icicle that is not cracking: BASE at t = 0, PEAK at t = 1. */
+export const WOBBLE = { BASE: 0.08, PEAK: 0.4 } as const;
+/** Drips per whole melt beat; an icicle that has cracked drips CRACK_BOOST times faster. */
+export const DRIP = { MIN: 4, MAX: 40, CRACK_BOOST: 1.4 } as const;
+
+export type MeltKind = 'crack' | 'fall';
+export interface MeltEvent { idx: number; at: number; kind: MeltKind }
+
+/** Cracks before the drop: min(count - 1, MAX_FAKE_OUTS), and 0 for count <= 1. */
+export function fakeOutsFor(count: number): number {
+  if (count <= 1) return 0;
+  return Math.min(count - 1, MAX_FAKE_OUTS);
+}
+
+/** The round's script, in order. Empty for count <= 1: nothing falls on a lone survivor. */
+export function planMelt(count: number, chosenIdx: number, rand: () => number = Math.random): MeltEvent[] {
+  if (count <= 1) return [];
+  const cracks = fakeOutsFor(count);
+
+  const others: number[] = [];
+  for (let i = 0; i < count; i++) if (i !== chosenIdx) others.push(i);
+  for (let i = others.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [others[i], others[j]] = [others[j], others[i]];
+  }
+  const targets = others.slice(0, cracks);
+  if (count >= 3 && rand() < 0.5) {
+    targets[Math.floor(rand() * (cracks - 1))] = chosenIdx; // never the last crack
+  }
+
+  const r = GAP_RATIO.MIN + rand() * (GAP_RATIO.MAX - GAP_RATIO.MIN);
+  const gaps: number[] = [];
+  let sum = 0;
+  for (let k = 0; k <= cracks; k++) {
+    const g = Math.pow(r, k);
+    gaps.push(g);
+    sum += g;
+  }
+
+  const events: MeltEvent[] = [];
+  let at = 0;
+  for (let k = 0; k < cracks; k++) {
+    at += gaps[k] / sum;
+    events.push({ idx: targets[k], at, kind: 'crack' });
+  }
+  events.push({ idx: chosenIdx, at: 1, kind: 'fall' });
+  return events;
+}
+
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+
+/** 1 at the instant icicle `idx` cracks, falling linearly to 0 over CRACK_SPAN; 0 otherwise. */
+export function crackPulseAt(events: MeltEvent[], idx: number, t: number): number {
+  const c = clamp01(t);
+  for (const e of events) {
+    if (e.kind === 'crack' && e.idx === idx && e.at <= c && c < e.at + CRACK_SPAN) {
+      return 1 - (c - e.at) / CRACK_SPAN;
+    }
+  }
+  return 0;
+}
+
+/** Wobble amplitude of icicle `idx` in [0, 1]. */
+export function wobbleAt(events: MeltEvent[], idx: number, t: number): number {
+  const c = clamp01(t);
+  const base = WOBBLE.BASE + (WOBBLE.PEAK - WOBBLE.BASE) * c * c;
+  return Math.max(base, crackPulseAt(events, idx, c));
+}
+
+/** Drip rate of icicle `idx`, in drips per whole melt beat. */
+export function dripRateAt(events: MeltEvent[], idx: number, t: number): number {
+  const c = clamp01(t);
+  const cracked = events.some((e) => e.kind === 'crack' && e.idx === idx && e.at <= c);
+  return (DRIP.MIN + (DRIP.MAX - DRIP.MIN) * c * c) * (cracked ? DRIP.CRACK_BOOST : 1);
+}
