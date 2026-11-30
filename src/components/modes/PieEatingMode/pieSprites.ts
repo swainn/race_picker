@@ -137,7 +137,12 @@ export function drawHall(ctx: CanvasRenderingContext2D, now: number, festive = f
     ctx.fill();
   }
 
-  if (festive) drawLightString(ctx, 20, 34, PIE.CANVAS_W - 20, 34, 22, now);
+  if (festive) {
+    // Two short strings in the dark banner strip either side of the title
+    // plate (x 110..W-110), so no bulb crosses the lettering.
+    drawLightString(ctx, 10, 26, 100, 26, 4, now);
+    drawLightString(ctx, PIE.CANVAS_W - 100, 26, PIE.CANVAS_W - 10, 26, 4, now);
+  }
 }
 
 /** One row's table: a red-and-white checkered cloth, top line at `y`. */
