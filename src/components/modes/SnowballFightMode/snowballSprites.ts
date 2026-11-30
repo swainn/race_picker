@@ -25,6 +25,10 @@ const BACK_RANK_Y = PARK.FRONT_Y - (RANK_SCALE.length - 1) * PARK.RANK_GAP;
 /** The walls rise to the back rank's waist, with a little to spare behind. */
 const WALL_TOP = BACK_RANK_Y - 24;
 const WALL_BOTTOM = GROUND_Y + 2;
+/** The near end of the wall: two courses of blocks, waist high to the front rank. */
+const END_H = 24;
+/** Length of a snow block along the wall, at scale 1. */
+const BLOCK_L = 15;
 /** Where the near pines stand and the snowfield begins. */
 const SNOW_TOP = 300;
 
@@ -34,6 +38,9 @@ const FACE_R = 14;
 const FACE_Y = -FACE_R; // face centre above the neck
 const HAT_Y = -24; // bottom of the hat's cuff above the neck
 const HEAD_TOP = 48; // top of the bobble above the neck
+const SCARF_BOTTOM = 2.5; // the scarf's lower edge below the neck
+/** Where the name badge sits on a buried kid's mound, below the body centre. */
+const BURIED_BADGE_Y = 2;
 const KID_TOP = NECK_Y - HEAD_TOP;
 
 const BALL_FILL = ['#ffffff', '#eaf1f8', '#c5d5e5'] as const;
@@ -241,6 +248,8 @@ export function drawPark(ctx: CanvasRenderingContext2D, now: number): void {
     else ctx.lineTo(x, bank(x) + 1);
   }
   ctx.stroke();
+  // One soft drift across the near bank, so the strip under the names isn't blank.
+  drawDriftCrest(ctx, (x) => 522 + 4 * Math.sin(x / 90 + 1.3) + 2 * Math.sin(x / 33), 16, 0.16);
 
   // Falling snow: each flake drifts down at its own pace and sways a little.
   const sec = now / 1000;
@@ -262,9 +271,11 @@ export function drawPark(ctx: CanvasRenderingContext2D, now: number): void {
 // The forts
 
 /**
- * One fort's wall: stacked snow blocks PARK.WALL_W thick, whose face toward
- * the other fort is at MID_X ∓ WALL_GAP. It runs from the front rank's feet
- * back past the last rank, waist high to each rank, thinning with distance.
+ * One fort's wall: snow blocks PARK.WALL_W thick, whose face toward the other
+ * fort is at MID_X ∓ WALL_GAP. Seen from above and in front, it runs from the
+ * front rank's feet back past the last rank, thinning with distance: the long
+ * packed-snow top shows the blocks laid in two staggered rows, and the near
+ * end shows two courses of blocks, waist high to the front rank.
  */
 export function drawFort(ctx: CanvasRenderingContext2D, side: Side): void {
   const face = side === 0 ? PARK.MID_X - PARK.WALL_GAP : PARK.MID_X + PARK.WALL_GAP;
@@ -272,8 +283,32 @@ export function drawFort(ctx: CanvasRenderingContext2D, side: Side): void {
   const widthAt = (y: number) => PARK.WALL_W * depthScale(y);
   const topW = widthAt(WALL_TOP);
   const botW = widthAt(WALL_BOTTOM);
+  const endTop = WALL_BOTTOM - END_H;
+  /** The wall's footprint between two heights, as a closed path. */
+  const band = (y0: number, y1: number) => {
+    ctx.beginPath();
+    ctx.moveTo(face, y0);
+    ctx.lineTo(face + out * widthAt(y0), y0);
+    ctx.lineTo(face + out * widthAt(y1), y1);
+    ctx.lineTo(face, y1);
+    ctx.closePath();
+  };
 
   ctx.save();
+
+  // Its shadow on the snow, away from the low sun on the right.
+  const shadeX = Math.min(face, face + out * botW);
+  const sh = ctx.createLinearGradient(shadeX, 0, shadeX - 9, 0);
+  sh.addColorStop(0, 'rgba(110,140,180,0.28)');
+  sh.addColorStop(1, 'rgba(110,140,180,0)');
+  ctx.fillStyle = sh;
+  ctx.beginPath();
+  ctx.moveTo(Math.min(face, face + out * topW), WALL_TOP + 4);
+  ctx.lineTo(shadeX, WALL_BOTTOM);
+  ctx.lineTo(shadeX - 9, WALL_BOTTOM);
+  ctx.lineTo(Math.min(face, face + out * topW) - 6, WALL_TOP + 4);
+  ctx.closePath();
+  ctx.fill();
 
   // Snow heaped against the foot of the wall.
   ctx.beginPath();
@@ -281,68 +316,84 @@ export function drawFort(ctx: CanvasRenderingContext2D, side: Side): void {
   ctx.closePath();
   outlineThenFill(ctx, '#f7fbff', 'rgba(130,160,195,0.55)', 0.75);
 
-  // Grout: the whole wall's silhouette, which shows between the blocks.
+  // The long top of the wall, packed snow with slightly ragged edges, lit
+  // from the low sun on the right and shaded on the left.
+  const STEP = 3;
+  const lump = (y: number, k: number) => Math.sin(y * 0.23 + k) * 0.45 + Math.sin(y * 0.09 + k * 2) * 0.4;
   ctx.beginPath();
   ctx.moveTo(face, WALL_TOP);
-  ctx.lineTo(face + out * topW, WALL_TOP);
-  ctx.lineTo(face + out * botW, WALL_BOTTOM);
-  ctx.lineTo(face, WALL_BOTTOM);
+  for (let y = WALL_TOP; y <= endTop; y += STEP) ctx.lineTo(face + lump(y, 1) * 0.5, y);
+  ctx.lineTo(face, endTop);
+  ctx.lineTo(face + out * widthAt(endTop), endTop);
+  for (let y = endTop; y >= WALL_TOP; y -= STEP) ctx.lineTo(face + out * (widthAt(y) + lump(y, 4)), y);
   ctx.closePath();
-  outlineThenFill(ctx, '#b3c6d8', '#8099b2', 0.75);
+  const lit = Math.max(face, face + out * botW);
+  const top = ctx.createLinearGradient(lit - botW, 0, lit, 0);
+  top.addColorStop(0, '#c9d8e7');
+  top.addColorStop(0.45, '#eef4fa');
+  top.addColorStop(1, '#ffffff');
+  outlineThenFill(ctx, top, '#7f98b2', 0.8);
 
-  // Blocks, row by row from the front. Rows shrink toward the back; every
-  // other row is split in two so the courses look staggered.
-  const blockFill = ctx.createLinearGradient(face, 0, face + out * PARK.WALL_W, 0);
-  blockFill.addColorStop(0, '#ffffff');
-  blockFill.addColorStop(1, '#dde8f2');
-  let yb = WALL_BOTTOM;
-  for (let row = 0; yb > WALL_TOP + 2; row++) {
-    const yt = Math.max(WALL_TOP, yb - 12 * depthScale(yb));
-    const wb = widthAt(yb);
-    const wt = widthAt(yt);
-    const pieces = row % 2 === 0 ? [[0, 1]] : [[0, 0.5], [0.5, 1]];
-    for (const [a, b] of pieces) {
-      const x0 = face + out * (a * wt + 0.7);
-      const x1 = face + out * (b * wt - 0.7);
-      const x2 = face + out * (b * wb - 0.7);
-      const x3 = face + out * (a * wb + 0.7);
-      ctx.fillStyle = blockFill;
-      ctx.beginPath();
-      ctx.moveTo(x0, yt + 0.7);
-      ctx.lineTo(x1, yt + 0.7);
-      ctx.lineTo(x2, yb - 0.7);
-      ctx.lineTo(x3, yb - 0.7);
-      ctx.closePath();
-      ctx.fill();
-      // Lit top edge, shaded underside.
-      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(x0, yt + 1.2);
-      ctx.lineTo(x1, yt + 1.2);
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(140,168,198,0.45)';
-      ctx.beginPath();
-      ctx.moveTo(x3, yb - 1.4);
-      ctx.lineTo(x2, yb - 1.4);
-      ctx.stroke();
-    }
-    yb = yt;
-  }
-
-  // A rounded cap of fresh snow along the top.
+  // Blocks seen from above: two rows laid along the wall, joints staggered.
+  ctx.save();
+  ctx.clip();
+  ctx.strokeStyle = 'rgba(120,148,180,0.55)';
+  ctx.lineWidth = 0.9;
   ctx.beginPath();
-  ctx.ellipse(face + (out * topW) / 2, WALL_TOP + 0.5, topW / 2 + 2.5, 3.5, 0, 0, Math.PI * 2);
+  for (let y = WALL_TOP; y < endTop; y += 2) {
+    ctx.moveTo(face + out * widthAt(y) * 0.5, y);
+    ctx.lineTo(face + out * widthAt(y + 2) * 0.5, y + 2);
+  }
+  for (let row = 0; row < 2; row++) {
+    let y = endTop - (row === 0 ? 0 : (BLOCK_L * depthScale(endTop)) / 2);
+    while (y > WALL_TOP + 2) {
+      const w = widthAt(y);
+      ctx.moveTo(face + out * w * (row === 0 ? 0.5 : 0), y);
+      ctx.lineTo(face + out * w * (row === 0 ? 1 : 0.5), y);
+      y -= BLOCK_L * depthScale(y);
+    }
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // The near end: two staggered courses of blocks in the shade of the wall.
+  band(endTop, WALL_BOTTOM);
+  ctx.fillStyle = '#9fb6cc';
+  ctx.fill();
+  const courseH = END_H / 2;
+  for (let c = 0; c < 2; c++) {
+    const yt = endTop + c * courseH;
+    const cuts = c === 0 ? [0, 0.58, 1] : [0, 0.3, 1];
+    for (let k = 0; k < cuts.length - 1; k++) {
+      const a = face + out * (cuts[k] * botW + 0.6);
+      const b = face + out * (cuts[k + 1] * botW - 0.6);
+      ctx.fillStyle = '#d6e3ef';
+      ctx.beginPath();
+      ctx.roundRect(Math.min(a, b), yt + 0.6, Math.abs(b - a), courseH - 1.2, 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fillRect(Math.min(a, b) + 1, yt + 1.2, Math.abs(b - a) - 2, 1.2);
+    }
+  }
+  band(endTop, WALL_BOTTOM);
+  ctx.strokeStyle = '#7f98b2';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // A dusting of fresh snow on the back end.
+  ctx.beginPath();
+  ctx.ellipse(face + (out * topW) / 2, WALL_TOP, topW / 2 + 2, 3, 0, 0, Math.PI * 2);
   outlineThenFill(ctx, '#ffffff', SNOW_EDGE, 0.6);
 
   // A small flag in a neutral tan, streaming away from the middle.
   const poleX = face + (out * topW) / 2;
-  const poleTop = WALL_TOP - 34;
+  const poleBase = WALL_TOP;
+  const poleTop = poleBase - 32;
   ctx.strokeStyle = '#5c4a3a';
   ctx.lineWidth = 1.8;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(poleX, WALL_TOP - 1);
+  ctx.moveTo(poleX, poleBase - 1);
   ctx.lineTo(poleX, poleTop);
   ctx.stroke();
   ctx.beginPath();
@@ -370,7 +421,6 @@ export interface KidOptions {
   color: string;
   initials: string;
   avatar: HTMLImageElement | null;
-  name: string;
   /** Kids face the other fort. */
   side: Side;
   scale: number;
@@ -561,6 +611,24 @@ function drawScarf(ctx: CanvasRenderingContext2D, pal: Palette, flutter: number)
   }
 }
 
+/** How far down a duck is, 0..1: drop fast, hold, and only come back up as the ball lands. */
+function duckAmount(poseT: number): number {
+  const t = clamp01(poseT);
+  const k = clamp01(Math.min(t / 0.18, (1 - t) / 0.08));
+  return k * k * (3 - 2 * k);
+}
+
+/** The head shrinks a little in a duck, so it stays round while the body squashes. */
+function headScale(duck: number): number {
+  return 1 - 0.15 * duck;
+}
+
+/** Height of the neck above the body centre, for a duck 0..1. */
+function neckYAt(duck: number): number {
+  const sy = 1 - 0.4 * duck;
+  return FOOT - (FOOT - KID_TOP) * sy + HEAD_TOP * headScale(duck);
+}
+
 function easeOutCubic(t: number): number {
   return 1 - (1 - t) ** 3;
 }
@@ -577,19 +645,15 @@ function drawStandingKid(ctx: CanvasRenderingContext2D, o: KidOptions, pal: Pale
     windup = easeOutCubic(t);
     lean = -0.22 * windup;
   }
-  if (o.pose === 'duck') {
-    // Drop fast, hold, and only come back up as the ball lands.
-    const k = clamp01(Math.min(t / 0.18, (1 - t) / 0.08));
-    duck = k * k * (3 - 2 * k);
-  }
+  if (o.pose === 'duck') duck = duckAmount(t);
   if (o.pose === 'cheer') hop = -Math.abs(Math.sin(o.now / 150 + phase)) * 7;
 
   const sy = 1 - 0.4 * duck;
   const sx = 1 + 0.12 * duck;
-  const hs = 1 - 0.15 * duck;
+  const hs = headScale(duck);
   /** Squash a resting height toward the feet. */
   const Y = (v: number) => FOOT + (v - FOOT) * sy;
-  const neckY = FOOT - (FOOT - KID_TOP) * sy + HEAD_TOP * hs;
+  const neckY = neckYAt(duck);
 
   ctx.translate(0, hop);
   ctx.translate(0, FOOT);
@@ -737,27 +801,66 @@ function fitLabel(ctx: CanvasRenderingContext2D, name: string, maxW: number): st
   return out;
 }
 
-/** The kid's name on a small pill, centred at (x, y), so it reads over snow or coats. */
-function drawNameLabel(ctx: CanvasRenderingContext2D, name: string, x: number, y: number, scale: number): void {
-  if (!name) return;
+export interface KidLabelOptions {
+  name: string;
+  scale: number;
+  /** The kid's current pose and progress through it: the badge moves when the kid ducks or is buried. */
+  pose: VolleyPose | 'cheer';
+  poseT: number;
+}
+
+/**
+ * The name of the kid whose body centre is (x, y), as a white badge pinned to
+ * the front of their coat, just under the scarf (on the mound when buried,
+ * over the head while ducking).
+ *
+ * Two-pass contract: paint every kid with `drawKid` first, then every label
+ * with this. A back-rank badge overlaps the tops of the hats in the rank in
+ * front, so it must be painted after them; it never reaches a face, at any
+ * participant count. The text is `10 * scale` px bold, truncated with an
+ * ellipsis to fit `PARK.SLOT_W - 4`.
+ */
+export function drawKidLabel(ctx: CanvasRenderingContext2D, x: number, y: number, o: KidLabelOptions): void {
+  if (!o.name) return;
+  const s = o.scale;
   ctx.save();
-  ctx.font = `bold ${10 * scale}px system-ui, sans-serif`;
+  ctx.font = `bold ${10 * s}px system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const label = fitLabel(ctx, name, PARK.SLOT_W - 4);
+  const label = fitLabel(ctx, o.name, PARK.SLOT_W - 4);
   const tw = ctx.measureText(label).width;
-  const pad = 2 * scale;
-  const ph = 12 * scale;
-  ctx.fillStyle = 'rgba(255,255,255,0.86)';
+  const pad = 2.5 * s;
+  const ph = 12 * s;
+
+  // On the coat under the scarf. A ducking kid's face drops to where the badge
+  // was, so the badge blinks out and reappears just over the ducked head (over
+  // the rank behind's coats, never their faces), then comes back as they rise.
+  let local = NECK_Y + SCARF_BOTTOM + 1 + ph / s / 2;
+  if (o.pose === 'buried') local = BURIED_BADGE_Y;
+  if (o.pose === 'duck') {
+    const duck = duckAmount(o.poseT);
+    if (duck >= 0.5) local = FOOT - (FOOT - KID_TOP) * (1 - 0.4 * duck) - 1 - ph / s / 2;
+    ctx.globalAlpha = Math.abs(1 - 2 * duck);
+  }
+  const cy = y + local * s;
+
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  ctx.strokeStyle = 'rgba(27,43,64,0.45)';
+  ctx.lineWidth = Math.max(0.75, s);
   ctx.beginPath();
-  ctx.roundRect(x - tw / 2 - pad, y - ph / 2, tw + pad * 2, ph, ph / 2);
+  ctx.roundRect(x - tw / 2 - pad, cy - ph / 2, tw + pad * 2, ph, ph / 2);
+  ctx.stroke();
   ctx.fill();
   ctx.fillStyle = '#1b2b40';
-  ctx.fillText(label, x, y + 0.5 * scale);
+  ctx.fillText(label, x, cy + 0.5 * s);
   ctx.restore();
 }
 
-/** One kid around their body centre (x, y), facing the other fort, with their name underneath. */
+/**
+ * One kid around their body centre (x, y), facing the other fort. The name is
+ * not part of this: it is painted in a second pass with `drawKidLabel`, after
+ * every kid, so the ranks never cover each other's names.
+ */
 export function drawKid(ctx: CanvasRenderingContext2D, x: number, y: number, o: KidOptions): void {
   const s = o.scale;
   const dir = o.side === 0 ? 1 : -1;
@@ -776,8 +879,6 @@ export function drawKid(ctx: CanvasRenderingContext2D, x: number, y: number, o: 
   if (o.pose === 'buried') drawBuriedKid(ctx, o, pal, phase);
   else drawStandingKid(ctx, o, pal, dir, phase);
   ctx.restore();
-
-  drawNameLabel(ctx, o.name, x, y + (FOOT + 9) * s, s);
 }
 
 // ---------------------------------------------------------------------------
