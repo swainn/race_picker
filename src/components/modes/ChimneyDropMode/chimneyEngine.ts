@@ -119,3 +119,82 @@ export function hoverPoint(spot: HouseSpot): { x: number; y: number } {
 export function pickHouse(entries: Entry[]): Entry {
   return shuffle(entries)[0];
 }
+
+/** Beats of a pass in ms, before the speed multiplier. */
+export const CHIMNEY_T = {
+  /** From off-stage down to the hover point, slowing. */
+  enter: 650,
+  /** The present comes down on its ribbon. */
+  lower: 360,
+  /** Decoy passes only: it is pulled back up. */
+  tease: 420,
+  /** Decoy passes only: up and away off the far side. */
+  exit: 520,
+  /** Final pass only: the present falls into the chimney. */
+  drop: 560,
+  /** Final pass only: house lit, smoke, the sleigh leaves. */
+  glow: 1100,
+} as const;
+
+export const MIN_DECOYS = 2;
+export const MAX_DECOYS = 3;
+/** 1 flies left to right. */
+export type PassDir = 1 | -1;
+export interface Pass {
+  dir: PassDir;
+  target: number;
+  drops: boolean;
+}
+
+/** Near-misses before the delivery: 0, 1, 2 for 1, 2, 3 houses; 2 or 3 from 4 houses up. */
+export function decoyCount(houses: number, rand: () => number = Math.random): number {
+  const want = MIN_DECOYS + (houses >= 4 && rand() < 0.5 ? 1 : 0);
+  return Math.max(0, Math.min(houses - 1, want));
+}
+
+/** The whole flight. Decoys first, then exactly one dropping pass at chosenIdx. [] when houses <= 0. */
+export function planFlight(houses: number, chosenIdx: number, rand: () => number = Math.random): Pass[] {
+  if (houses <= 0) return [];
+  const others: number[] = [];
+  for (let i = 0; i < houses; i++) if (i !== chosenIdx) others.push(i);
+  for (let i = others.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [others[i], others[j]] = [others[j], others[i]];
+  }
+  const decoys = others.slice(0, decoyCount(houses, rand));
+  let dir: PassDir = rand() < 0.5 ? 1 : -1;
+  const passes: Pass[] = [];
+  for (const target of [...decoys, chosenIdx]) {
+    passes.push({ dir, target, drops: target === chosenIdx });
+    dir = dir === 1 ? -1 : 1;
+  }
+  return passes;
+}
+
+/** Off-stage point a pass starts from, at cruising altitude. */
+export function entryPoint(dir: PassDir): { x: number; y: number } {
+  return {
+    x: dir === 1 ? -CHIMNEY.SLEIGH_W : CHIMNEY.CANVAS_W + CHIMNEY.SLEIGH_W,
+    y: CHIMNEY.SKY_Y,
+  };
+}
+
+/** Off-stage point a pass leaves to, on the far side. */
+export function exitPoint(dir: PassDir): { x: number; y: number } {
+  return entryPoint(dir === 1 ? -1 : 1);
+}
+
+export function easeInOut(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  return c < 0.5 ? 2 * c * c : 1 - Math.pow(-2 * c + 2, 2) / 2;
+}
+
+export function easeInQuad(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  return c * c;
+}
+
+export function easeOutQuad(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  return 1 - (1 - c) * (1 - c);
+}
