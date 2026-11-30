@@ -5,6 +5,8 @@ import { getEntryImages, pickRandomEntryImage } from '../../../utils/entryImages
 import { shuffle } from '../../../utils/array';
 import { WinnerDialog } from '../../shared/WinnerDialog/WinnerDialog';
 import { battleBotsTheme } from '../themes';
+import { isFestive } from '../../../utils/festiveStore';
+import { drawSantaHat, drawSnowfall } from '../../../utils/festiveDraw';
 import './BattleArena.css';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -1266,6 +1268,7 @@ export const BattleArena: React.FC<Props> = ({
         return;
       }
 
+      const festive = isFestive();
       const bots = botsRef.current;
       const obstacles = obstaclesRef.current;
 
@@ -1340,6 +1343,8 @@ export const BattleArena: React.FC<Props> = ({
           ctx.fillText(bot.entry.name.charAt(0).toUpperCase(), 0, 0);
         }
 
+        if (festive) drawSantaHat(ctx, 0, 0, BOT_RADIUS);
+
         // Weapon label above bot
         const weaponText = WEAPON_LABELS[bot.attack.type];
         ctx.font = 'bold 9px Arial';
@@ -1410,6 +1415,7 @@ export const BattleArena: React.FC<Props> = ({
       const wallElapsed = Date.now() - startTime;
       const replayElapsed = wallElapsed * REPLAY_SPEED; // slow-mo time
       const replayTime = frames[0].time + replayElapsed;
+      const festive = isFestive();
 
       // Find the closest frame
       let frame = frames[0];
@@ -1533,6 +1539,8 @@ export const BattleArena: React.FC<Props> = ({
           ctx.fillText(bot.entry.name.charAt(0).toUpperCase(), 0, 0);
         }
 
+        if (festive) drawSantaHat(ctx, 0, 0, BOT_RADIUS);
+
         // Melee attack visual
         if (bot.state === 'attacking' && bot.attack.range === 'melee') {
           drawMeleeVisual(ctx, bot.attack.type, bot.facing, Date.now() / 100);
@@ -1557,6 +1565,8 @@ export const BattleArena: React.FC<Props> = ({
 
       // Restore camera transform
       ctx.restore();
+
+      if (festive) drawSnowfall(ctx, CANVAS_WIDTH, CANVAS_HEIGHT, performance.now(), 30);
 
       // "INSTANT REPLAY" overlay
       const overlayAlpha = 0.7 + Math.sin(Date.now() / 300) * 0.3;
@@ -2019,6 +2029,7 @@ export const BattleArena: React.FC<Props> = ({
     let drawId: number;
 
     const draw = () => {
+      const festive = isFestive();
       const bots = botsRef.current;
       const projectiles = projectilesRef.current;
       const effects = effectsRef.current;
@@ -2320,6 +2331,8 @@ export const BattleArena: React.FC<Props> = ({
           ctx.fillText(bot.entry.name.charAt(0).toUpperCase(), 0, 0);
         }
 
+        if (festive) drawSantaHat(ctx, 0, 0, BOT_RADIUS);
+
         // Melee attack visual
         if (bot.state === 'attacking' && bot.attack.range === 'melee') {
           drawMeleeVisual(ctx, bot.attack.type, bot.facing, Date.now() / 100);
@@ -2381,6 +2394,8 @@ export const BattleArena: React.FC<Props> = ({
         ctx.strokeRect(4, 4, CANVAS_WIDTH - 8, CANVAS_HEIGHT - 8);
         ctx.restore();
       }
+
+      if (festive) drawSnowfall(ctx, CANVAS_WIDTH, CANVAS_HEIGHT, performance.now(), 30);
 
       drawId = requestAnimationFrame(draw);
     };

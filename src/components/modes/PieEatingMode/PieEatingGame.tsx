@@ -24,6 +24,7 @@ import {
   drawTable,
 } from './pieSprites';
 import { usePieEatingSettings, pieSpeedFactor } from './pieEatingSettingsStore';
+import { isFestive } from '../../../utils/festiveStore';
 import * as audio from './pieAudio';
 import './PieEatingGame.css';
 
@@ -290,7 +291,8 @@ export function PieEatingGame(props: Props) {
     // ---- Drawing ---------------------------------------------------------
     const draw = (now: number) => {
       const phase = phaseRef.current;
-      drawHall(ctx, now);
+      const festive = isFestive();
+      drawHall(ctx, now, festive);
 
       const eaters = eatersRef.current;
       const eating = phase === 'contest';
@@ -321,6 +323,7 @@ export function PieEatingGame(props: Props) {
             now,
             finished: eater.finished,
             sinceFinish: eater.finished ? now - finishedAtRef.current : 0,
+            hat: festive,
           });
         });
 

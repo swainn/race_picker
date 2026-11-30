@@ -1,4 +1,5 @@
 import { PIE } from './pieEngine';
+import { drawLightString, drawSantaHat } from '../../../utils/festiveDraw';
 
 /**
  * Canvas drawing for the Pie Eating Contest. Everything here is pure painting:
@@ -28,7 +29,7 @@ function lighten(hex: string, amount: number): string {
 }
 
 /** The harvest-fair hall: barn-wood wall, banner, bunting and a plank floor. */
-export function drawHall(ctx: CanvasRenderingContext2D, now: number): void {
+export function drawHall(ctx: CanvasRenderingContext2D, now: number, festive = false): void {
   const W = PIE.CANVAS_W;
   const H = PIE.CANVAS_H;
 
@@ -135,6 +136,8 @@ export function drawHall(ctx: CanvasRenderingContext2D, now: number): void {
     ctx.closePath();
     ctx.fill();
   }
+
+  if (festive) drawLightString(ctx, 20, 34, PIE.CANVAS_W - 20, 34, 22, now);
 }
 
 /** One row's table: a red-and-white checkered cloth, top line at `y`. */
@@ -188,6 +191,8 @@ export interface EaterOptions {
   finished: boolean;
   /** Milliseconds since the plate was cleared. */
   sinceFinish: number;
+  /** Christmas mode: a Santa hat on the head. */
+  hat?: boolean;
 }
 
 /** A spinning swirl over the head: the cartoon sign for dizzy. */
@@ -334,6 +339,8 @@ export function drawEater(
   ctx.beginPath();
   ctx.arc(0, headY, r, 0, Math.PI * 2);
   ctx.stroke();
+
+  if (o.hat) drawSantaHat(ctx, 0, headY, r);
 
   if (o.stalled) drawDizzySwirl(ctx, 0, headY - r - 10, 8, o.now);
 
