@@ -116,3 +116,12 @@
   transform: scale(1.04);
   box-shadow: 0 4px 12px rgba(35, 97, 146, 0.4);
 }
+
+.app[data-festive='true'] .settings-modal {
+  border: 2px solid #D62839;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.9), 0 0 0 4px #1F8A4C;
+}
+
+.app[data-festive='true'] .settings-modal__header h2 {
+  color: #FFD23A;
+}
