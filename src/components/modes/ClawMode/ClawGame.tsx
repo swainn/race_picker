@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import type { Entry } from '../../../types';
 import { generateColor } from '../../../utils/colors';
+import { drawLightString, drawSnowCap } from '../../../utils/festiveDraw';
+import { isFestive } from '../../../utils/festiveStore';
 import { WinnerDialog } from '../../shared/WinnerDialog/WinnerDialog';
 import type { WinnerTheme } from '../themes';
 import { CLAW, easeInOut, layoutToys, pickChosen, type ToySpot } from './clawEngine';
@@ -339,6 +341,12 @@ export function ClawGame(props: Props) {
       // Rail the claw rides
       ctx.fillStyle = '#9aa0ad';
       ctx.fillRect(CLAW.RAIL_L - 12, CLAW.RAIL_Y - 6, CLAW.RAIL_R - CLAW.RAIL_L + 24, 5);
+
+      if (isFestive()) {
+        drawSnowCap(ctx, 14, 18, CLAW.CANVAS_W - 28, 9);
+        // Lights along the top edge of the glass (the tank's top).
+        drawLightString(ctx, CLAW.TANK_L, CLAW.TANK_TOP, CLAW.TANK_R, CLAW.TANK_TOP, 14, now);
+      }
     };
 
     const drawChute = () => {
@@ -390,6 +398,7 @@ export function ClawGame(props: Props) {
 
     const draw = (now: number) => {
       const phase = phaseRef.current;
+      const festive = isFestive();
       drawCabinet(now);
       drawChute();
       drawTray();
@@ -419,6 +428,7 @@ export function ClawGame(props: Props) {
           phase: toy.phase + now / 520,
           held: false,
           ghost: toy.taken,
+          hat: festive,
         });
         ctx.restore();
       }
@@ -434,6 +444,7 @@ export function ClawGame(props: Props) {
             awe: 1,
             phase: toy.phase,
             held: true,
+            hat: festive,
           });
           ctx.restore();
         }

@@ -5,6 +5,7 @@
  * Everything is drawn in board space (the same coordinates `layoutHoles`
  * returns), so the caller only has to say where and how far up.
  */
+import { drawSantaHat } from '../../../utils/festiveDraw';
 import { WHAC } from './moleEngine';
 
 function lighten(color: string, amount = 0.35): string {
@@ -26,7 +27,7 @@ function darken(color: string, amount = 0.35): string {
 }
 
 /** The cabinet, the grass playfield and the marquee behind everything. */
-export function drawBoard(ctx: CanvasRenderingContext2D, now: number): void {
+export function drawBoard(ctx: CanvasRenderingContext2D, now: number, festive = false): void {
   // Sky behind the booth
   const sky = ctx.createLinearGradient(0, 0, 0, WHAC.CANVAS_H);
   sky.addColorStop(0, '#1b3b2a');
@@ -78,6 +79,11 @@ export function drawBoard(ctx: CanvasRenderingContext2D, now: number): void {
     14
   );
   ctx.fill();
+  if (festive) {
+    // Snow-dusted lawn: wash over the grass; the holes are drawn afterwards.
+    ctx.fillStyle = 'rgba(246, 244, 236, 0.55)';
+    ctx.fill();
+  }
   ctx.strokeStyle = 'rgba(0,0,0,0.3)';
   ctx.lineWidth = 3;
   ctx.stroke();
@@ -161,6 +167,19 @@ export interface MoleOptions {
    * consistent rather than mixing bare photos with full critters.
    */
   bare?: boolean;
+  /** Christmas mode: a Santa hat on the head (lost on the hit). */
+  hat?: boolean;
+}
+
+/** Hat anchor (head centre and radius) per critter, in the sprite's local space. */
+function hatFor(kind: CritterKind, photo: boolean): { cy: number; r: number } {
+  if (photo) return { cy: -28, r: 17 };
+  switch (kind) {
+    case 'frog': return { cy: -46, r: 17 }; // sits on top of the eye turrets
+    case 'mouse': return { cy: -36, r: 16 }; // between the ears
+    case 'rabbit': return { cy: -34, r: 15 }; // ears poke out either side
+    default: return { cy: -32, r: 19 };
+  }
 }
 
 /**
@@ -334,6 +353,10 @@ export function drawMole(
       }
     }
 
+    if (o.hat && !o.hit) {
+      const h = hatFor(o.kind, true);
+      drawSantaHat(ctx, 0, h.cy, h.r);
+    }
     ctx.restore();
     return;
   }
@@ -414,6 +437,11 @@ export function drawMole(
       ctx.stroke();
     }
   }
+  }
+
+  if (o.hat && !o.hit) {
+    const h = hatFor(o.kind, false);
+    drawSantaHat(ctx, 0, h.cy, h.r);
   }
 
   ctx.restore();
@@ -704,6 +732,11 @@ function drawBareAvatar(
     // Sit it on the rim rather than centring it, so tall and wide pictures
     // both look like they are standing in the hole.
     ctx.drawImage(photo, -w / 2, -6 - h, w, h);
+    // Hat on the top of the picture, scaled to its width.
+    if (o.hat && !o.hit) {
+      const r = Math.max(8, Math.min(w, BOX) * 0.3);
+      drawSantaHat(ctx, 0, -6 - h + r * 0.8 + 4, r);
+    }
   } else {
     // Nothing to show but a name: a plain token, no border.
     ctx.fillStyle = color;
@@ -715,6 +748,7 @@ function drawBareAvatar(
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(initials.slice(0, 3), 0, cy + 1);
+    if (o.hat && !o.hit) drawSantaHat(ctx, 0, cy, 22);
   }
 
   // No crossed-out eyes here. The picture is the participant, not a cartoon

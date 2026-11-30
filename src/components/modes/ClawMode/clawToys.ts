@@ -4,6 +4,8 @@
  * viewer, so the caller only has to place and scale it.
  */
 
+import { drawSantaHat } from '../../../utils/festiveDraw';
+
 export interface ToyOptions {
   /** 0..1 reverence — arms rise and eyes widen as the claw approaches. */
   awe: number;
@@ -13,6 +15,8 @@ export interface ToyOptions {
   held: boolean;
   /** Dim the ones already taken away. */
   ghost?: boolean;
+  /** Christmas mode: a Santa hat on the head (bobs and ghosts with the toy). */
+  hat?: boolean;
 }
 
 function lighten(color: string, amount = 0.35): string {
@@ -123,6 +127,9 @@ export function drawAlienToy(
   ctx.beginPath();
   ctx.ellipse(0, -21.5, 1.6 + o.awe * 1.4, 1.2 + o.awe * 2.2, 0, 0, Math.PI * 2);
   ctx.fill();
+
+  // Head is an ellipse at (0, -28), 9.5 x 8.5; the hat takes the shorter radius.
+  if (o.hat) drawSantaHat(ctx, 0, -28, 9);
 
   ctx.restore();
 }

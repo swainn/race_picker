@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Entry } from '../../../types';
 import { generateColor } from '../../../utils/colors';
+import { isFestive } from '../../../utils/festiveStore';
 import { getPreferredEntryImage } from '../../../utils/entryImages';
 import { sourceFor } from '../../../utils/imageCrop';
 import { createShuffleBag } from '../../../utils/shuffleBag';
@@ -477,7 +478,8 @@ export function WhacAMoleGame(props: Props) {
     // ---- Drawing ---------------------------------------------------------
     const draw = (now: number) => {
       const phase = phaseRef.current;
-      drawBoard(ctx, now);
+      const festive = isFestive();
+      drawBoard(ctx, now, festive);
 
       const moles = molesRef.current;
       const victimIdx = victimRef.current;
@@ -523,6 +525,7 @@ export function WhacAMoleGame(props: Props) {
           hit: i === victimIdx && hitLanded,
           ghost: mole.knocked && phase !== 'whack',
           sinceHit,
+          hat: festive,
         });
         ctx.restore();
 
