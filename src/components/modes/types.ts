@@ -20,7 +20,8 @@ export type GameMode =
   | 'trick-or-treat'
   | 'pie-eating'
   | 'turkey-escape'
-  | 'corn-maze';
+  | 'corn-maze'
+  | 'penguin-curling';
 
 /** Per-mode metadata that gets stashed on a winner record. */
 export interface ModeWinnerExtras {

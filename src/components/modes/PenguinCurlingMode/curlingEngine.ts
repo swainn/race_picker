@@ -19,7 +19,7 @@ export const RINK = {
   BUTTON_X: 500, BUTTON_Y: 300,
   HOUSE_R: 130,
   HOG_X: 240,                        // queue stays left of this line, resting spots right of it
-  QUEUE_X: 58, QUEUE_COL_GAP: 32, QUEUE_ROWS: 10,
+  QUEUE_X: 58, QUEUE_COL_GAP: 50, QUEUE_ROWS: 10,   // columns wide enough for a name label each
   PENGUIN_R: 14,
   EDGE: 26,                          // closest a planned resting centre comes to a snowbank
 } as const;

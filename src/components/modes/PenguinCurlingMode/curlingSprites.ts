@@ -20,8 +20,8 @@ const FACE_R = 8;
 const FACE_BACK = 2.5;
 /** Radius of the white button at the centre of the house. */
 const BUTTON_R = 6;
-/** Name labels sit this far below the penguin's centre. */
-const LABEL_DY = 12;
+/** Name labels sit this far below the penguin's centre, clear of the body and the face disc. */
+const LABEL_DY = 19;
 const LABEL_MAX = 9;
 
 const ICE_LINE = 'rgba(28,62,104,0.45)';
@@ -473,18 +473,28 @@ export function drawPenguin(ctx: CanvasRenderingContext2D, x: number, y: number,
   }
 }
 
-/** A name under a penguin, gold for the pick. Draw after every body so none covers a name. */
+/**
+ * A name under a penguin, gold for the pick. Draw after every body so none
+ * covers a name. `maxWidth` shortens the name further, with an ellipsis, until
+ * it fits (the queue's columns are only so wide).
+ */
 export function drawNameLabel(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   name: string,
-  highlight: boolean
+  highlight: boolean,
+  maxWidth = Infinity
 ): void {
-  const chars = Array.from(name);
-  const label = chars.length > LABEL_MAX ? chars.slice(0, LABEL_MAX - 1).join('') + '…' : name;
-  const ly = y + LABEL_DY;
   ctx.font = 'bold 9px system-ui, sans-serif';
+  const chars = Array.from(name);
+  let keep = chars.length > LABEL_MAX ? LABEL_MAX - 1 : chars.length;
+  let label = keep < chars.length ? chars.slice(0, keep).join('') + '…' : name;
+  while (keep > 1 && ctx.measureText(label).width > maxWidth) {
+    keep--;
+    label = chars.slice(0, keep).join('') + '…';
+  }
+  const ly = y + LABEL_DY;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';

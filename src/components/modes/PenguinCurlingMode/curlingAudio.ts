@@ -54,13 +54,30 @@ export function playCheer(): void {
   const ctx = getAudioContext();
   if (!ctx || isGlobalMuted()) return;
   [784, 988, 1175, 1568].forEach((f, i) =>
-    setTimeout(() => {
+    later(() => {
       if (!muted) tone(f, 0.45, 'triangle', 0.06, f * 1.005);
     }, i * 90)
   );
-  setTimeout(() => {
+  later(() => {
     if (!muted) tone(2093, 0.8, 'sine', 0.035, 2090);
   }, 4 * 90);
+}
+
+/** Notes scheduled for later, so an unmount can call them off. */
+const pending = new Set<number>();
+
+function later(fn: () => void, ms: number): void {
+  const id = window.setTimeout(() => {
+    pending.delete(id);
+    fn();
+  }, ms);
+  pending.add(id);
+}
+
+/** Drop every note still waiting to play (the mode remounts on every reset). */
+export function cancelPendingSounds(): void {
+  pending.forEach((id) => window.clearTimeout(id));
+  pending.clear();
 }
 
 /** A light music-box waltz in C major that loops under the end. */
