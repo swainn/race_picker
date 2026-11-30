@@ -28,7 +28,7 @@ export const PIE = {
 } as const;
 
 /** Beats of a round in ms, before the speed multiplier. */
-export const PIE_T = { countdown: 1800, contest: 11000, cheer: 1500, done: 1000 } as const;
+export const PIE_T = { countdown: 900, contest: 5500, cheer: 750, done: 500 } as const;
 
 /** Nobody but the champion may show a clean plate at the bell. */
 export const MAX_LOSER_PROGRESS = 0.94;
