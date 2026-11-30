@@ -14,6 +14,10 @@
   flex-shrink: 0;
 }
 
+.app[data-festive='true'] .app-header {
+  background: linear-gradient(90deg, #0e3b24 0%, #1f8a4c 100%);
+}
+
 .header-content {
   display: flex;
   align-items: center;

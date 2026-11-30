@@ -1,0 +1,80 @@
+.festive-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.festive-layer__flake {
+  position: absolute;
+  top: -24px;
+  color: #fff;
+  line-height: 1;
+  animation: festive-fall linear infinite;
+}
+
+@keyframes festive-fall {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(var(--flake-drift), 105vh);
+  }
+}
+
+.festive-lights {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  height: 12px;
+  display: flex;
+  justify-content: space-around;
+  pointer-events: none;
+}
+
+.festive-lights__bulb {
+  width: 9px;
+  height: 12px;
+  border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+  animation: festive-twinkle 1.6s ease-in-out infinite alternate;
+}
+
+.festive-lights__bulb:nth-child(4n + 1) {
+  background: #d62839;
+}
+.festive-lights__bulb:nth-child(4n + 2) {
+  background: #ffd23a;
+}
+.festive-lights__bulb:nth-child(4n + 3) {
+  background: #1f8a4c;
+}
+.festive-lights__bulb:nth-child(4n) {
+  background: #4ad0ff;
+}
+
+.festive-lights__bulb:nth-child(odd) {
+  animation-delay: 0s;
+}
+.festive-lights__bulb:nth-child(even) {
+  animation-delay: 0.8s;
+}
+
+@keyframes festive-twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-layer {
+    display: none;
+  }
+  .festive-lights__bulb {
+    animation: none;
+  }
+}

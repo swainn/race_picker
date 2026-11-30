@@ -7,6 +7,8 @@ import { MODE_LIST, MODE_REGISTRY } from './components/modes/registry';
 import type { GameMode, ModeWinnerExtras } from './components/modes/types';
 import { loadFromStorage } from './utils/storage';
 import { useGlobalMuted, setGlobalMuted } from './utils/globalAudioStore';
+import { useFestive, setFestive } from './utils/festiveStore';
+import { FestiveLayer, FestiveLights } from './components/shared/FestiveLayer/FestiveLayer';
 import './App.css';
 
 const STORAGE_KEY = 'gamified_picker_entries';
@@ -82,6 +84,7 @@ function App() {
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showHeaderMenu, setShowHeaderMenu] = useState(false);
   const globalMuted = useGlobalMuted();
+  const festive = useFestive();
   const [groupNameInput, setGroupNameInput] = useState('');
   const [gameMode, setGameMode] = useState<GameMode>(() =>
     loadFromStorage<GameMode>(MODE_STORAGE_KEY, 'racing')
@@ -250,11 +253,11 @@ function App() {
   const ActiveSettings = activeModeEntry.Settings;
 
   return (
-    <div className="app">
+    <div className="app" data-festive={festive}>
       <header className="app-header">
         <div className="header-content">
           <div className="header-title">
-            <h1>🎮 Aquaveo Picker</h1>
+            <h1>{festive ? '🎄' : '🎮'} Aquaveo Picker</h1>
           </div>
           <div className="header-controls">
             <div className="mode-select">
@@ -331,12 +334,22 @@ function App() {
                     >
                       {globalMuted ? '🔇 Sound: Off' : '🔊 Sound: On'}
                     </button>
+                    <button
+                      type="button"
+                      role="menuitemcheckbox"
+                      aria-checked={festive}
+                      className="header-menu-item"
+                      onClick={() => setFestive(!festive)}
+                    >
+                      {festive ? '🎄 Christmas: On' : '🎄 Christmas: Off'}
+                    </button>
                   </div>
                 </>
               )}
             </div>
           </div>
         </div>
+        {festive && <FestiveLights />}
       </header>
 
       <div className="app-container">
@@ -384,6 +397,8 @@ function App() {
           onClose={() => setShowManagementModal(false)}
         />
       )}
+
+      {festive && <FestiveLayer />}
     </div>
   );
 }
