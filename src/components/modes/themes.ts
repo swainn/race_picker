@@ -260,3 +260,23 @@ export const cornMazeTheme: WinnerTheme = {
   letterSpacing: '1px',
   buttonStyle: 'solid',
 };
+
+export const FESTIVE = {
+  red: '#D62839',
+  green: '#1F8A4C',
+  pine: '#0E3B24',
+  gold: '#FFD23A',
+  snow: '#F6F4EC',
+} as const;
+
+/** The same theme in Christmas colours. Pure; never mutates its argument. */
+export function festiveTheme(theme: WinnerTheme): WinnerTheme {
+  return {
+    ...theme,
+    accent: FESTIVE.red,
+    accentSoft: 'rgba(214, 40, 57, 0.55)',
+    bgGradient: 'linear-gradient(135deg,#0E3B24 0%,#5E0F1A 100%)',
+    headlineColor: FESTIVE.gold,
+    textColor: FESTIVE.snow,
+  };
+}

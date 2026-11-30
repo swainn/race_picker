@@ -1,11 +1,14 @@
 import { useMemo, type CSSProperties } from 'react';
 import { useWinnerLifecycle } from '../../../hooks/useWinnerLifecycle';
+import { useFestive } from '../../../utils/festiveStore';
+import { festiveTheme } from '../../modes/themes';
 import type { WinnerDialogProps } from './types';
 import './WinnerDialog.css';
 
 const DEFAULT_AUTO_MINIMIZE_MS = 3000;
 
 const CONFETTI_COLORS = ['#ffd23a', '#ff5a3c', '#4ad0ff', '#7dff8a', '#ff6bd0', '#c9a2ff'];
+const FESTIVE_CONFETTI = ['#D62839', '#1F8A4C', '#FFD23A', '#F6F4EC'];
 
 interface ConfettiPiece {
   left: number; // %
@@ -16,20 +19,19 @@ interface ConfettiPiece {
   spin: number; // deg
 }
 
-function makeConfetti(count: number): ConfettiPiece[] {
+function makeConfetti(count: number, colors: string[]): ConfettiPiece[] {
   return Array.from({ length: count }, () => ({
     left: Math.random() * 100,
     delay: Math.random() * 2.4,
     dur: 2.2 + Math.random() * 1.8,
     drift: (Math.random() - 0.5) * 90,
-    color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+    color: colors[Math.floor(Math.random() * colors.length)],
     spin: 360 + Math.random() * 540,
   }));
 }
 
 export function WinnerDialog(props: WinnerDialogProps) {
   const {
-    theme,
     show,
     isFinals,
     goldTreatment,
@@ -49,6 +51,9 @@ export function WinnerDialog(props: WinnerDialogProps) {
     autoMinimize = true,
   } = props;
 
+  const festive = useFestive();
+  const theme = festive ? festiveTheme(props.theme) : props.theme;
+
   const { phase, minimize, expand } = useWinnerLifecycle({
     show,
     autoMinimizeMs,
@@ -56,7 +61,10 @@ export function WinnerDialog(props: WinnerDialogProps) {
     onMinimize: onReplayStart,
   });
 
-  const confetti = useMemo(() => makeConfetti(42), []);
+  const confetti = useMemo(
+    () => makeConfetti(42, festive ? FESTIVE_CONFETTI : CONFETTI_COLORS),
+    [festive],
+  );
 
   if (phase === 'hidden') return null;
 
@@ -70,7 +78,7 @@ export function WinnerDialog(props: WinnerDialogProps) {
     '--wd-finals-accent-soft': theme.finalsAccentSoft,
     '--wd-finals-bg-gradient': theme.finalsBgGradient,
     '--wd-text': theme.textColor ?? '#fff',
-    '--wd-finals-text': theme.finalsTextColor ?? theme.textColor ?? '#fff',
+    '--wd-finals-text': theme.finalsTextColor ?? props.theme.textColor ?? '#fff',
     '--wd-headline': theme.headlineColor ?? theme.accent,
     '--wd-finals-headline': theme.finalsHeadlineColor ?? theme.finalsAccent,
     '--wd-font-family': theme.fontFamily ?? 'inherit',
