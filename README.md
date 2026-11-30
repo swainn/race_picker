@@ -35,6 +35,19 @@ Pick a mode from the dropdown at the top of the page (use the 🎲 button next t
 
 All modes share the same participant list and saved groups. Modes with a 🎛 Settings button (Racing, Wall Climber, Battleship, Wheel, Kung Fu, Space Invaders, Space Defenders, Street Duel, Alien Abduction, Poker Night, The Claw, Whac-a-Mole, Angry Birds, Trick-or-Treat, Pie Eating Contest, Turkey Escape, Corn Maze) expose extra per-mode options in the ☰ header menu, which also holds the participant manager and a global sound mute. Switching modes mid-race prompts a confirmation and resets the current race.
 
+## Christmas Mode
+
+Turn it on from the **🎄 Christmas** item in the ☰ header menu; the choice is remembered between visits. It changes appearance only: no pick, timing or result ever reads it, so it has no effect on who wins. Everywhere in the app it adds falling snow, a green header with a string of twinkling lights, a 🎄 in the title, red-and-green winner cards with festive confetti, and red-and-green borders on the settings, participant and standings dialogs (snow and lights stop under reduced-motion). Eight modes also get touches on the canvas itself:
+
+- **🏁 Racing** — Santa hats on the racers, snow along the track edges
+- **🎯 Plinko** — pegs become coloured baubles, balls wear hats
+- **🧗 Wall Climber** — Santa hats on the climbers and snowfall over the wall
+- **🎡 Wheel** — red, green, cream and gold segments
+- **⚔️ Battle Bots** — hats on the bots and snowfall over the arena
+- **🕹 The Claw** — snow on the cabinet roof, a string of lights over the tank, hats on the toys
+- **🔨 Whac-a-Mole** — a snow-dusted lawn and hats on the moles
+- **🥧 Pie Eating Contest** — a light string either side of the banner title and hats on the eaters
+
 ## Screenshots
 
 ### Racing Game

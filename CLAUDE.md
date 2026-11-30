@@ -46,6 +46,12 @@ Every mode is a self-contained folder under `src/components/modes/<ModeName>/` a
 - **`useReplayRecorder<TFrame>`** — generic ring-buffer replay system for canvas modes. The mode chooses its own `TFrame` snapshot shape, pushes one per tick via `record()`, and swaps `getCurrentFrame(now)` in for live state during playback (used by Battle Bots, etc.).
 - **`SettingsModal`** / **`ManagementDialog`** / **`FinalStandingsDialog`** — shared chrome used by all modes.
 
+### Christmas mode (`src/utils/festiveStore.ts`, `festiveDraw.ts`, `FestiveLayer/`, `themes.ts`)
+- **`festiveStore`** — the Christmas switch (`isFestive` / `setFestive` / `useFestive`, key `gamified_picker_festive`), the same singleton + `useSyncExternalStore` shape as `globalAudioStore`. It is **appearance only**: no pick function, engine, timing constant or `onWinner` call may read it.
+- **`FestiveLayer`** — `FestiveLayer` (DOM snow, `z-index: 50`, `pointer-events: none`) and `FestiveLights` (the header bulb strip), both mounted by `App` only while on. CSS animations only, no rAF; they stop under `prefers-reduced-motion`.
+- **`festiveTheme`** (`themes.ts`) — returns any mode's `WinnerTheme` in Christmas colours; `WinnerDialog` applies it when `useFestive()` is true.
+- **`festiveDraw`** — the only place festive canvas drawing lives (`drawSantaHat`, `drawBauble`, `drawSnowCap`, `drawLightString`, `drawSnowfall`, `festiveColor`). Each helper wraps its work in `save()`/`restore()` and never uses `shadowBlur`. Modes call these rather than drawing their own.
+
 ### Per-mode settings stores
 Mode settings that must persist (e.g. `wheelSettingsStore.ts`, `racingSettingsStore.ts`) use a **module-level singleton + `useSyncExternalStore`** pattern: a `current` value, a `Set` of listeners, getter/subscribe functions, and setters that write `localStorage` and notify. This keeps settings outside React tree state so the Settings panel and the live game read the same source. Follow this pattern for new persisted settings rather than lifting state into `App`.
 
@@ -58,6 +64,7 @@ Mode settings that must persist (e.g. `wheelSettingsStore.ts`, `racingSettingsSt
 2. Add a `WinnerTheme` for it in `themes.ts`.
 3. (Optional) add a `<NewMode>Settings.tsx` panel and a `useSyncExternalStore` settings store.
 4. Register all of the above in `MODE_REGISTRY` in `registry.ts` and add the new value to the `GameMode` union in `types.ts`. The dropdown, settings button, and reset-on-switch behavior come for free.
+5. (Optional) Christmas touches: when `isFestive()` (or `useFestive()` in an effect-drawn mode), draw through the `festiveDraw` helpers and `festiveColor`. Never branch a pick, engine or timing on it.
 
 ## Conventions
 
@@ -67,3 +74,5 @@ Mode settings that must persist (e.g. `wheelSettingsStore.ts`, `racingSettingsSt
 - React 19 + new JSX transform — no `import React` needed.
 - **`matter-js` is the only runtime dependency any mode uses**, and only Angry Birds uses it. Every `matter-js` import is confined to `AngryBirdsMode/angryBirdsPhysics.ts` so the rest of that mode stays pure and unit-testable, and so the dependency rides along in the mode's lazy-loaded chunk instead of the initial bundle. Drive it on a fixed timestep (`Engine.update(engine, 1000/60)`), never a variable `dt`, and tear the world down on unmount — the whole mode remounts on every reset.
 - `survivalOrder` in the registry is a **static** flag read once at render (`App.tsx` → `FinalStandingsDialog reverseOrder`). A mode whose ordering depends on a runtime setting cannot use it: instead the mode declines to call `onShowFinalStandings` (which keeps App's dialog shut) and renders its own. Angry Birds does this with the shared `FinalStandingsDialog` and a runtime `reverseOrder`; Poker Night does it with a bespoke dialog because it ranks by pots won rather than `winOrder`.
+- **Christmas mode reads.** rAF canvas modes (Plinko, Battle Bots, The Claw, Whac-a-Mole, Pie Eating, and the Wheel's `drawWheel`) call `isFestive()` **inside the frame**, so the loop is never torn down on toggle. Modes that draw inside a React effect (Racing, Wall Climber, the Wheel's static redraw) use `useFestive()` and list it in that effect's dependencies.
+- **Hats are drawn upright**, in screen space, after the mode has restored any per-sprite rotation. Pass the head's centre and radius; Whac-a-Mole passes a per-critter anchor because each sprite's head sits differently.
