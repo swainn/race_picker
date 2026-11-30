@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_PARTICIPANTS } from '../../../constants';
 import type { Entry } from '../../../types';
-import { MAX_PER_SIDE, PARK, RANK_SCALE, assignSides, layoutKids, pickHit } from './snowballEngine';
+import {
+  FLIGHT_T, MAX_PER_SIDE, MAX_THROWS, MIN_LAUNCH_GAP_MS, MIN_THROWS, PARK, RANK_SCALE, SNOW_T,
+  assignSides, ballAt, landingPoint, layoutKids, pickHit, planVolley, poseAt, throwsFor,
+} from './snowballEngine';
 
 const COUNTS = Array.from({ length: MAX_PARTICIPANTS }, (_, i) => i + 1);
 
@@ -88,5 +91,161 @@ describe('pickHit', () => {
       expect(got, `index ${i}`).toBeGreaterThan(expected * 0.9);
       expect(got, `index ${i}`).toBeLessThan(expected * 1.1);
     }
+  });
+});
+
+const SEEDS = [1, 2, 3, 4, 5, 6];
+const FIGHTS = COUNTS.filter((n) => n >= 2);
+const chosenFor = (n: number, seed: number) => (seed * 5) % n;
+
+/** Seeded PRNG (mulberry32), so every script in these tests is reproducible. */
+function seeded(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+describe('throwsFor', () => {
+  it('grows with the crowd and stops at the cap', () => {
+    expect([0, 1, 2].map(throwsFor)).toEqual([0, 0, MIN_THROWS + 1]);
+    for (let n = 3; n <= MAX_PARTICIPANTS; n++) expect(throwsFor(n), `${n}`).toBeGreaterThanOrEqual(throwsFor(n - 1));
+    expect(throwsFor(MAX_PARTICIPANTS)).toBe(MAX_THROWS);
+  });
+});
+
+describe('planVolley', () => {
+  it('has no fight for a lone kid', () => {
+    const plan = planVolley(1, 0, seeded(1));
+    expect(plan.sides).toEqual(assignSides(1));
+    expect(plan.throws).toEqual([]);
+    expect(planVolley(0, 0).throws).toEqual([]);
+  });
+
+  it('ends on exactly one hit, last to land, on the chosen kid (fairness)', () => {
+    for (const n of FIGHTS) for (const seed of SEEDS) {
+      const chosen = chosenFor(n, seed);
+      const { throws } = planVolley(n, chosen, seeded(seed));
+      const hits = throws.filter((th) => th.outcome === 'hit');
+      expect(throws, `${n}/${seed}`).toHaveLength(throwsFor(n));
+      expect(hits, `${n}/${seed}`).toHaveLength(1);
+      expect(hits[0].target, `${n}/${seed}`).toBe(chosen);
+      expect(hits[0].landT, `${n}/${seed}`).toBe(1);
+      expect(throws[throws.length - 1], `${n}/${seed}`).toBe(hits[0]);
+      for (const th of throws) {
+        if (th !== hits[0]) expect(th.landT, `${n}/${seed}`).toBeLessThan(hits[0].launchT);
+      }
+    }
+  });
+
+  it('only ever throws from one fort at the other', () => {
+    for (const n of FIGHTS) for (const seed of SEEDS) {
+      const { sides, throws } = planVolley(n, chosenFor(n, seed), seeded(seed));
+      expect(sides, `${n}`).toEqual(assignSides(n));
+      for (const th of throws) {
+        expect(sides[th.thrower], `${n}/${seed}`).toBeDefined();
+        expect(sides[th.target], `${n}/${seed}`).toBeDefined();
+        expect(th.thrower, `${n}/${seed}`).not.toBe(th.target);
+        expect(sides[th.thrower], `${n}/${seed}`).not.toBe(sides[th.target]);
+      }
+    }
+  });
+
+  it('keeps every throw in order and inside the volley', () => {
+    for (const n of FIGHTS) for (const seed of SEEDS) {
+      const { throws } = planVolley(n, chosenFor(n, seed), seeded(seed));
+      throws.forEach((th, k) => {
+        expect(th.launchT, `${n}/${seed}/${k}`).toBeGreaterThanOrEqual(0);
+        expect(th.landT, `${n}/${seed}/${k}`).toBeLessThanOrEqual(1);
+        expect(th.landT - th.launchT, `${n}/${seed}/${k}`).toBeCloseTo(FLIGHT_T);
+        if (k > 0) expect(th.launchT, `${n}/${seed}/${k}`).toBeGreaterThan(throws[k - 1].launchT);
+      });
+    }
+  });
+
+  it('picks up the tempo without becoming a blur', () => {
+    for (const n of FIGHTS) {
+      const misses = planVolley(n, 0, seeded(n)).throws.filter((th) => th.outcome !== 'hit');
+      const gaps = misses.slice(1).map((th, k) => th.launchT - misses[k].launchT);
+      for (let k = 1; k < gaps.length; k++) expect(gaps[k], `${n}/${k}`).toBeLessThanOrEqual(gaps[k - 1] + 1e-9);
+      for (const g of gaps) expect(g * SNOW_T.volley, `${n}`).toBeGreaterThanOrEqual(MIN_LAUNCH_GAP_MS);
+    }
+  });
+
+  it('gives the chosen kid a near-miss first when there are three or more', () => {
+    for (const n of FIGHTS.filter((c) => c >= 3)) for (const seed of SEEDS) {
+      const chosen = chosenFor(n, seed);
+      const { throws } = planVolley(n, chosen, seeded(seed));
+      expect(
+        throws.some((th) => th.target === chosen && (th.outcome === 'duck' || th.outcome === 'wall')),
+        `${n}/${seed}`,
+      ).toBe(true);
+    }
+  });
+});
+
+describe('landingPoint', () => {
+  it('brings only the hit down on a kid', () => {
+    for (const n of FIGHTS) for (const seed of SEEDS) {
+      const plan = planVolley(n, chosenFor(n, seed), seeded(seed));
+      const spots = layoutKids(plan.sides);
+      for (const th of plan.throws) {
+        const p = landingPoint(th, spots);
+        if (th.outcome === 'hit') {
+          expect(p).toEqual({ x: spots[th.target].x, y: spots[th.target].y });
+          continue;
+        }
+        for (const s of spots) {
+          expect(Math.hypot(p.x - s.x, p.y - s.y), `${n}/${seed}/${th.outcome}`)
+            .toBeGreaterThanOrEqual(PARK.KID_R * s.scale + PARK.BALL_R);
+        }
+      }
+    }
+  });
+});
+
+describe('ballAt', () => {
+  it('leaves the thrower, peaks above both ends and arrives at the landing point', () => {
+    for (const n of [2, 9, 30]) for (const seed of SEEDS) {
+      const plan = planVolley(n, chosenFor(n, seed), seeded(seed));
+      const spots = layoutKids(plan.sides);
+      for (const th of plan.throws) {
+        const from = { x: spots[th.thrower].x, y: spots[th.thrower].y };
+        const to = landingPoint(th, spots);
+        const start = ballAt(th, th.launchT, from, to);
+        const mid = ballAt(th, (th.launchT + th.landT) / 2, from, to);
+        const end = ballAt(th, th.landT, from, to);
+        expect(start.x).toBeCloseTo(from.x);
+        expect(start.y).toBeCloseTo(from.y);
+        expect(end.x).toBeCloseTo(to.x);
+        expect(end.y).toBeCloseTo(to.y);
+        expect(mid.y).toBeLessThan(Math.min(from.y, to.y));
+        expect(mid.y).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+describe('poseAt', () => {
+  it('buries the chosen kid at the end and nobody else, ever', () => {
+    for (const n of FIGHTS) for (const seed of SEEDS) {
+      const chosen = chosenFor(n, seed);
+      const plan = planVolley(n, chosen, seeded(seed));
+      for (let k = 0; k <= 200; k++) {
+        const t = k / 200;
+        for (let i = 0; i < n; i++) {
+          const buried = poseAt(plan, i, t) === 'buried';
+          expect(buried, `${n}/${seed}/${i}/${t}`).toBe(i === chosen && t >= 1);
+        }
+      }
+    }
+  });
+
+  it('leaves a lone kid idle', () => {
+    expect(poseAt(planVolley(1, 0), 0, 1)).toBe('idle');
   });
 });
