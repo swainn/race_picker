@@ -4,6 +4,8 @@ import { generateColor } from '../../../utils/colors';
 import { getEntryImages, pickRandomEntryImage } from '../../../utils/entryImages';
 import { WinnerDialog } from '../../shared/WinnerDialog/WinnerDialog';
 import { plinkoTheme } from '../themes';
+import { isFestive } from '../../../utils/festiveStore';
+import { drawBauble, drawSantaHat, festiveColor } from '../../../utils/festiveDraw';
 import './PlinkoGame.css';
 
 interface Player {
@@ -1103,6 +1105,7 @@ export const PlinkoGame: React.FC<Props> = ({
       const iceWallsAreActive = wallModeRef.current === 'ice';
       const greenWallsAreActive = wallModeRef.current === 'green';
       const currentTime = Date.now();
+      const festive = isFestive();
 
       // Match the backing store to the displayed size in device pixels so the
       // browser never upscales the bitmap (CSS stretches the canvas well past
@@ -1273,7 +1276,12 @@ export const PlinkoGame: React.FC<Props> = ({
     ctx.fillStyle = '#f39c12';
     ctx.strokeStyle = '#e67e22';
     ctx.lineWidth = 2;
-    for (const peg of pegs) {
+    for (let i = 0; i < pegs.length; i++) {
+      const peg = pegs[i];
+      if (festive) {
+        drawBauble(ctx, peg.x, peg.y, peg.radius, festiveColor(i));
+        continue;
+      }
       ctx.beginPath();
       ctx.arc(peg.x, peg.y, peg.radius, 0, Math.PI * 2);
       ctx.fill();
@@ -1421,6 +1429,7 @@ export const PlinkoGame: React.FC<Props> = ({
       }
 
       ctx.restore();
+      if (festive) drawSantaHat(ctx, player.x, player.y, player.radius);
     }
     
     animId = requestAnimationFrame(draw);

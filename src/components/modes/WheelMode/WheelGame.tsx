@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import type { Entry } from '../../../types';
 import type { SoundType } from './audio';
 import { playTick } from './audio';
+import { isFestive, useFestive } from '../../../utils/festiveStore';
+import { festiveColor } from '../../../utils/festiveDraw';
 import './WheelGame.css';
 
 interface WheelGameProps {
@@ -79,12 +81,13 @@ function drawWheel(
   if (entries.length === 0) return;
 
   const { wheelWidth, wheelHeight, x, y, centerY, segHeight } = geometryFor(entries.length);
+  const festive = isFestive();
 
   for (let i = 0; i < entries.length; i++) {
     const rawStart = y + i * segHeight + offset;
     const sy = (((rawStart - y) % wheelHeight) + wheelHeight) % wheelHeight + y;
 
-    ctx.fillStyle = PALETTE[i % PALETTE.length];
+    ctx.fillStyle = festive ? festiveColor(i) : PALETTE[i % PALETTE.length];
     ctx.fillRect(x, sy, wheelWidth, segHeight);
 
     ctx.strokeStyle = DIVIDER_COLOR;
@@ -197,6 +200,7 @@ function drawWheel(
 }
 
 export function WheelGame({ entries, isRacing, soundType, onWinner }: WheelGameProps) {
+  const festive = useFestive();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const offsetRef = useRef<number>(0);
   const rafRef = useRef<number | null>(null);
@@ -263,7 +267,7 @@ export function WheelGame({ entries, isRacing, soundType, onWinner }: WheelGameP
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     drawWheel(ctx, entries, offsetRef.current, imagesRef.current);
-  }, [entries]);
+  }, [entries, festive]);
 
   // Spin lifecycle.
   useEffect(() => {
