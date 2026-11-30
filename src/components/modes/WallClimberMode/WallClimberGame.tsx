@@ -5,6 +5,8 @@ import { getPreferredEntryImage } from '../../../utils/entryImages';
 import { shuffle } from '../../../utils/array';
 import { WinnerDialog } from '../../shared/WinnerDialog/WinnerDialog';
 import { wallClimberTheme } from '../themes';
+import { useFestive } from '../../../utils/festiveStore';
+import { drawSantaHat, drawSnowfall } from '../../../utils/festiveDraw';
 import './WallClimberGame.css';
 
 const VEHICLE_MODES = ['car', 'boat', 'plane', 'balloon', 'rocket', 'duck', 'snail', 'cat', 'dog'] as const;
@@ -499,6 +501,7 @@ function drawDog(ctx: CanvasRenderingContext2D, x: number, y: number, color: str
 export const WallClimberGame: React.FC<Props> = ({ entries, allEntries, eliminatedIds, winOrder, onWinner, onRaceComplete, onShowFinalStandings, isRacing, currentWinner, mode }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [racers, setRacers] = useState<Racer[]>([]);
+  const festive = useFestive();
   const [raceState, setRaceState] = useState<'ready' | 'racing' | 'finished'>('ready');
   const [obstacles, setObstacles] = useState<Obstacle[]>([]);
   const obstaclesRef = useRef<Obstacle[]>([]);
@@ -1234,6 +1237,8 @@ export const WallClimberGame: React.FC<Props> = ({ entries, allEntries, eliminat
       }
       ctx.restore();
 
+      if (festive) drawSantaHat(ctx, laneX, racer.y - 6, 8);
+
       // Draw initials above racer
       const initials = initialsByIndex.get(index) ?? initialsFor(racer.entry.name);
       if (initials) {
@@ -1252,13 +1257,15 @@ export const WallClimberGame: React.FC<Props> = ({ entries, allEntries, eliminat
       }
     });
 
+    if (festive) drawSnowfall(ctx, canvas.width, canvas.height, performance.now(), 50);
+
     // Labels removed for cleaner climbing wall
 
     // Particle effects removed
 
     return () => {};
   // eslint-disable-next-line react-hooks/exhaustive-deps -- canvas/init effect: listed deps are intentional; adding the rest would restart the loop
-  }, [racers, obstacles, birds, particles, allEntries, eliminatedIds, winOrder, tickerTime]);
+  }, [racers, obstacles, birds, particles, allEntries, eliminatedIds, winOrder, tickerTime, festive]);
 
 
   return (

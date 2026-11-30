@@ -6,6 +6,8 @@ import { shuffle } from '../../../utils/array';
 import { useReplayRecorder } from '../../../hooks/useReplayRecorder';
 import { WinnerDialog } from '../../shared/WinnerDialog/WinnerDialog';
 import { racingTheme } from '../themes';
+import { useFestive } from '../../../utils/festiveStore';
+import { drawSantaHat, drawSnowCap } from '../../../utils/festiveDraw';
 import './RacingGame.css';
 
 function placementOrdinal(n: number): string {
@@ -80,6 +82,7 @@ export const RacingGame: React.FC<Props> = ({ entries, allEntries, eliminatedIds
   const [raceState, setRaceState] = useState<'ready' | 'racing' | 'finished'>('ready');
   const [particles, setParticles] = useState<Particle[]>([]);
   const [tickerTime, setTickerTime] = useState(0);
+  const festive = useFestive();
   const animationRef = useRef<number | undefined>(undefined);
   const replay = useReplayRecorder<ReplayFrame>({
     maxFrames: 600,
@@ -393,7 +396,7 @@ export const RacingGame: React.FC<Props> = ({ entries, allEntries, eliminatedIds
     const trackHeight = (canvas.height - 60) / numLanes;
 
     // Draw track
-    ctx.fillStyle = '#505050';
+    ctx.fillStyle = festive ? '#5d6b78' : '#505050';
     for (let idx = 0; idx < numLanes; idx++) {
       const y = trackTop + idx * trackHeight;
       ctx.fillRect(0, y, canvas.width, trackHeight);
@@ -405,6 +408,11 @@ export const RacingGame: React.FC<Props> = ({ entries, allEntries, eliminatedIds
       ctx.moveTo(0, y + trackHeight);
       ctx.lineTo(canvas.width, y + trackHeight);
       ctx.stroke();
+    }
+
+    if (festive) {
+      drawSnowCap(ctx, 0, trackTop, canvas.width, 6);
+      drawSnowCap(ctx, 0, trackTop + numLanes * trackHeight, canvas.width, 6);
     }
 
     // Draw finish line with checkered pattern
@@ -511,6 +519,11 @@ export const RacingGame: React.FC<Props> = ({ entries, allEntries, eliminatedIds
         drawCar(ctx, racer.x, laneY, racer.color);
       }
       ctx.restore();
+
+      if (festive) {
+        const hatR = Math.min(9, trackHeight * 0.28);
+        drawSantaHat(ctx, racer.x, laneY - hatR * 0.4, hatR);
+      }
     });
 
     // Static lane nameplates with placement
@@ -588,7 +601,7 @@ export const RacingGame: React.FC<Props> = ({ entries, allEntries, eliminatedIds
 
     return () => {};
   // eslint-disable-next-line react-hooks/exhaustive-deps -- canvas/init effect: listed deps are intentional; adding the rest would restart the loop
-  }, [racers, particles, allEntries, eliminatedIds, winOrder, tickerTime]);
+  }, [racers, particles, allEntries, eliminatedIds, winOrder, tickerTime, festive]);
 
   const drawCar = (ctx: CanvasRenderingContext2D, x: number, y: number, color: string) => {
     const carWidth = 20;  // horizontal width (length)
