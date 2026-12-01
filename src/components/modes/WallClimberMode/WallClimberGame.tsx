@@ -13,6 +13,25 @@ const VEHICLE_MODES = ['car', 'boat', 'plane', 'balloon', 'rocket', 'duck', 'sna
 type VehicleMode = (typeof VEHICLE_MODES)[number];
 type RacingMode = VehicleMode | 'mixed';
 
+/**
+ * Christmas mode: where each sprite's head sits, as an offset from the racer's
+ * (x, y) when it faces straight up the wall, and the hat radius that fits it.
+ * The balloon wears it on the envelope's crown and the rocket on its nose.
+ */
+const HAT_SEATS: Record<VehicleMode, { dx: number; dy: number; r: number }> = {
+  car: { dx: 0, dy: -10, r: 5 },
+  boat: { dx: 0, dy: -7, r: 6 },
+  plane: { dx: 0, dy: -9, r: 4 },
+  balloon: { dx: 0, dy: -14, r: 6 },
+  rocket: { dx: 0, dy: -11, r: 5 },
+  duck: { dx: -4, dy: -8, r: 5 },
+  snail: { dx: 1, dy: -10, r: 4 },
+  cat: { dx: -2, dy: -10, r: 5 },
+  dog: { dx: -1, dy: -11, r: 5 },
+};
+/** Height of drawSantaHat above its centre, in hat radii (pom-pom top). */
+const HAT_TOP = 2.45;
+
 interface Racer {
   entry: Entry;
   y: number;
@@ -1237,7 +1256,20 @@ export const WallClimberGame: React.FC<Props> = ({ entries, allEntries, eliminat
       }
       ctx.restore();
 
-      if (festive) drawSantaHat(ctx, laneX, racer.y - 6, 8);
+      // Christmas: an upright hat on the sprite's head, with the initials lifted
+      // clear of it so the hat is seen and the label stays whole.
+      let labelY = racer.y - 14;
+      if (festive) {
+        const seat = HAT_SEATS[renderMode];
+        // The sprite turns by (totalRotation + PI/2) away from straight up; turn the seat with it.
+        const turn = totalRotation + Math.PI / 2;
+        const cos = Math.cos(turn);
+        const sin = Math.sin(turn);
+        const hatX = laneX + seat.dx * cos - seat.dy * sin;
+        const hatY = racer.y + seat.dx * sin + seat.dy * cos;
+        drawSantaHat(ctx, hatX, hatY, seat.r);
+        labelY = Math.min(labelY, hatY - HAT_TOP * seat.r - 1);
+      }
 
       // Draw initials above racer
       const initials = initialsByIndex.get(index) ?? initialsFor(racer.entry.name);
@@ -1251,8 +1283,8 @@ export const WallClimberGame: React.FC<Props> = ({ entries, allEntries, eliminat
         ctx.lineWidth = 2;
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
-        ctx.strokeText(initials, laneX, racer.y - 14);
-        ctx.fillText(initials, laneX, racer.y - 14);
+        ctx.strokeText(initials, laneX, labelY);
+        ctx.fillText(initials, laneX, labelY);
         ctx.restore();
       }
     });
