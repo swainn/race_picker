@@ -269,13 +269,19 @@ export const FESTIVE = {
   snow: '#F6F4EC',
 } as const;
 
-/** The same theme in Christmas colours. Pure; never mutates its argument. */
+/**
+ * The same theme in Christmas colours. Pure; never mutates its argument.
+ * An outline button prints its label in the accent colour straight on the
+ * pine-to-maroon card, where red is too dark to read (about 2.5:1), so outline
+ * themes take gold as their accent; solid themes keep red, with white on it.
+ */
 export function festiveTheme(theme: WinnerTheme): WinnerTheme {
+  const outline = theme.buttonStyle === 'outline';
   return {
     ...theme,
-    accent: FESTIVE.red,
-    accentSoft: 'rgba(214, 40, 57, 0.55)',
-    bgGradient: 'linear-gradient(135deg,#0E3B24 0%,#5E0F1A 100%)',
+    accent: outline ? FESTIVE.gold : FESTIVE.red,
+    accentSoft: outline ? 'rgba(255, 210, 58, 0.55)' : 'rgba(214, 40, 57, 0.55)',
+    bgGradient: `linear-gradient(135deg,${FESTIVE.pine} 0%,#5E0F1A 100%)`,
     headlineColor: FESTIVE.gold,
     textColor: FESTIVE.snow,
   };
