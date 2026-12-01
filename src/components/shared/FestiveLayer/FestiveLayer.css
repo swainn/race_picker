@@ -3,7 +3,9 @@
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  z-index: 50;
+  /* In front of the game canvas, behind every winner card (z-index 10) and
+     dialog (1000): snow must never fall across a result. */
+  z-index: 9;
 }
 
 .festive-layer__flake {

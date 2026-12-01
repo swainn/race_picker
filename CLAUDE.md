@@ -48,7 +48,7 @@ Every mode is a self-contained folder under `src/components/modes/<ModeName>/` a
 
 ### Christmas mode (`src/utils/festiveStore.ts`, `festiveDraw.ts`, `FestiveLayer/`, `themes.ts`)
 - **`festiveStore`** — the Christmas switch (`isFestive` / `setFestive` / `useFestive`, key `gamified_picker_festive`), the same singleton + `useSyncExternalStore` shape as `globalAudioStore`. It is **appearance only**: no pick function, engine, timing constant or `onWinner` call may read it.
-- **`FestiveLayer`** — `FestiveLayer` (DOM snow, `z-index: 50`, `pointer-events: none`) and `FestiveLights` (the header bulb strip), both mounted by `App` only while on. CSS animations only, no rAF; they stop under `prefers-reduced-motion`.
+- **`FestiveLayer`** — `FestiveLayer` (DOM snow, `pointer-events: none`, `z-index: 9` so it falls in front of the game canvas but behind every winner card and dialog) and `FestiveLights` (the header bulb strip), both mounted by `App` only while on. CSS animations only, no rAF; they stop under `prefers-reduced-motion`.
 - **`festiveTheme`** (`themes.ts`) — returns any mode's `WinnerTheme` in Christmas colours; `WinnerDialog` applies it when `useFestive()` is true.
 - **`festiveDraw`** — the only place festive canvas drawing lives (`drawSantaHat`, `drawBauble`, `drawSnowCap`, `drawLightString`, `drawSnowfall`, `festiveColor`). Each helper wraps its work in `save()`/`restore()` and never uses `shadowBlur`. Modes call these rather than drawing their own.
 
