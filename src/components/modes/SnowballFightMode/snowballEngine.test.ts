@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { MAX_PARTICIPANTS } from '../../../constants';
 import type { Entry } from '../../../types';
 import {
-  FLIGHT_T, MAX_PER_SIDE, MAX_THROWS, MIN_LAUNCH_GAP_MS, MIN_THROWS, PARK, RANK_SCALE, SNOW_T,
-  assignSides, ballAt, landingPoint, layoutKids, pickHit, planVolley, poseAt, throwsFor,
+  FLIGHT_T, MAX_BEATS, MAX_PER_SIDE, MAX_SALVO, MIN_BEATS, MIN_BEAT_GAP_MS, PARK, RANK_SCALE, SALVO_SPREAD_T, SNOW_T,
+  assignSides, ballAt, beatsFor, landingPoint, layoutKids, pickHit, planVolley, poseAt, salvoFor, throwsFor,
 } from './snowballEngine';
 
 const COUNTS = Array.from({ length: MAX_PARTICIPANTS }, (_, i) => i + 1);
@@ -110,11 +110,40 @@ function seeded(seed: number): () => number {
   };
 }
 
-describe('throwsFor', () => {
-  it('grows with the crowd and stops at the cap', () => {
-    expect([0, 1, 2].map(throwsFor)).toEqual([0, 0, MIN_THROWS + 1]);
-    for (let n = 3; n <= MAX_PARTICIPANTS; n++) expect(throwsFor(n), `${n}`).toBeGreaterThanOrEqual(throwsFor(n - 1));
-    expect(throwsFor(MAX_PARTICIPANTS)).toBe(MAX_THROWS);
+/** The misses grouped into salvos: a new salvo starts after a gap wider than the spread. */
+function salvos(n: number, chosen: number, seed: number) {
+  const misses = planVolley(n, chosen, seeded(seed)).throws.filter((th) => th.outcome !== 'hit');
+  const groups: (typeof misses)[] = [];
+  for (const th of misses) {
+    const last = groups[groups.length - 1];
+    if (last && th.launchT - last[0].launchT <= SALVO_SPREAD_T + 1e-9) last.push(th);
+    else groups.push([th]);
+  }
+  return groups;
+}
+
+describe('beatsFor, salvoFor and throwsFor', () => {
+  it('adds beats with the crowd and stops at the cap', () => {
+    expect([0, 1, 2].map(beatsFor)).toEqual([0, 0, MIN_BEATS + 1]);
+    for (let n = 3; n <= MAX_PARTICIPANTS; n++) expect(beatsFor(n), `${n}`).toBeGreaterThanOrEqual(beatsFor(n - 1));
+    expect(beatsFor(MAX_PARTICIPANTS)).toBe(MAX_BEATS);
+  });
+
+  it('throws at least two snowballs at a time, more with a crowd, never more than there are kids', () => {
+    expect([0, 1].map(salvoFor)).toEqual([0, 0]);
+    for (let n = 2; n <= MAX_PARTICIPANTS; n++) {
+      expect(salvoFor(n), `${n}`).toBeGreaterThanOrEqual(2);
+      expect(salvoFor(n), `${n}`).toBeLessThanOrEqual(Math.min(n, MAX_SALVO));
+      if (n > 2) expect(salvoFor(n), `${n}`).toBeGreaterThanOrEqual(salvoFor(n - 1));
+    }
+    expect(salvoFor(MAX_PARTICIPANTS)).toBe(MAX_SALVO);
+  });
+
+  it('counts every miss in every salvo, plus the one hit', () => {
+    expect([0, 1].map(throwsFor)).toEqual([0, 0]);
+    for (let n = 2; n <= MAX_PARTICIPANTS; n++) {
+      expect(throwsFor(n), `${n}`).toBe((beatsFor(n) - 1) * salvoFor(n) + 1);
+    }
   });
 });
 
@@ -162,17 +191,33 @@ describe('planVolley', () => {
         expect(th.launchT, `${n}/${seed}/${k}`).toBeGreaterThanOrEqual(0);
         expect(th.landT, `${n}/${seed}/${k}`).toBeLessThanOrEqual(1);
         expect(th.landT - th.launchT, `${n}/${seed}/${k}`).toBeCloseTo(FLIGHT_T);
-        if (k > 0) expect(th.launchT, `${n}/${seed}/${k}`).toBeGreaterThan(throws[k - 1].launchT);
+        if (k > 0) expect(th.launchT, `${n}/${seed}/${k}`).toBeGreaterThanOrEqual(throws[k - 1].launchT);
       });
     }
   });
 
-  it('picks up the tempo without becoming a blur', () => {
+  it('throws in salvos: several kids at once, each throwing one ball (the point of the fight)', () => {
+    for (const n of FIGHTS) for (const seed of SEEDS) {
+      const chosen = chosenFor(n, seed);
+      const groups = salvos(n, chosen, seed);
+      expect(groups, `${n}/${seed}`).toHaveLength(beatsFor(n) - 1);
+      for (const g of groups) {
+        expect(g, `${n}/${seed}`).toHaveLength(salvoFor(n));
+        expect(new Set(g.map((th) => th.thrower)).size, `${n}/${seed}`).toBe(g.length);
+        // Every ball of a salvo is in the air together.
+        const lastLaunch = Math.max(...g.map((th) => th.launchT));
+        const firstLanding = Math.min(...g.map((th) => th.landT));
+        expect(lastLaunch, `${n}/${seed}`).toBeLessThan(firstLanding);
+      }
+    }
+  });
+
+  it('picks up the tempo from salvo to salvo without becoming a blur', () => {
     for (const n of FIGHTS) {
-      const misses = planVolley(n, 0, seeded(n)).throws.filter((th) => th.outcome !== 'hit');
-      const gaps = misses.slice(1).map((th, k) => th.launchT - misses[k].launchT);
+      const starts = salvos(n, 0, n).map((g) => g[0].launchT);
+      const gaps = starts.slice(1).map((t, k) => t - starts[k]);
       for (let k = 1; k < gaps.length; k++) expect(gaps[k], `${n}/${k}`).toBeLessThanOrEqual(gaps[k - 1] + 1e-9);
-      for (const g of gaps) expect(g * SNOW_T.volley, `${n}`).toBeGreaterThanOrEqual(MIN_LAUNCH_GAP_MS);
+      for (const g of gaps) expect(g * SNOW_T.volley, `${n}`).toBeGreaterThanOrEqual(MIN_BEAT_GAP_MS);
     }
   });
 

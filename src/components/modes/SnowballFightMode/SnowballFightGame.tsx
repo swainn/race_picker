@@ -72,6 +72,8 @@ const COUNT_LABELS = ['3', '2', '1', 'THROW!'] as const;
 /** A frame longer than this (tab was hidden) advances the volley by only this much. */
 const MAX_FRAME_MS = 100;
 const SPLAT_MS = 600;
+/** Least time between two throw sounds, or two splat sounds, inside one salvo. */
+const SALVO_SOUND_GAP_MS = 45;
 /** How fast a ball in flight turns, in radians per unit of normalized volley time. */
 const BALL_SPIN = 60;
 
@@ -158,6 +160,8 @@ export function SnowballFightGame(props: Props) {
    * a pacing change mid-volley carries on from the same point in every arc.
    */
   const tRef = useRef(0);
+  const lastWhooshRef = useRef(0);
+  const lastSplatRef = useRef(0);
   const lastFrameRef = useRef(0);
   const splatsRef = useRef<Splat[]>([]);
   /** Which countdown label is showing, so each change beeps once. */
@@ -328,14 +332,26 @@ export function SnowballFightGame(props: Props) {
           tRef.current = t;
           const crossed = (at: number) => (prev < at && at <= t) || (at === 0 && prev === 0 && t > 0);
 
+          // A salvo launches several balls within a few frames: every ball is
+          // drawn, but the sounds are thinned so a salvo is a flurry, not a wall.
+          let whooshed = false;
+          let splatted = false;
           for (const th of plan.throws) {
-            if (crossed(th.launchT)) audio.playWhoosh();
+            if (crossed(th.launchT) && !whooshed && now - lastWhooshRef.current >= SALVO_SOUND_GAP_MS) {
+              audio.playWhoosh();
+              whooshed = true;
+              lastWhooshRef.current = now;
+            }
             if (!crossed(th.landT)) continue;
             if (th.outcome === 'hit') {
               audio.playThump();
               setPhase('buried', now, dur(SNOW_T.buried));
             } else {
-              audio.playSplat();
+              if (!splatted && now - lastSplatRef.current >= SALVO_SOUND_GAP_MS) {
+                audio.playSplat();
+                splatted = true;
+                lastSplatRef.current = now;
+              }
               const at = landingPoint(th, spots);
               splatsRef.current.push({ x: at.x, y: at.y, at: now });
             }

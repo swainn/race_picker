@@ -78,16 +78,19 @@ export function layoutKids(sides: readonly Side[]): KidSpot[] {
 /** Beats of a round in ms, before the speed multiplier. */
 export const SNOW_T = { countdown: 900, volley: 6500, buried: 1400, cheer: 900 } as const;
 
-export const MIN_THROWS = 4; // throws in the smallest fight, before the count bonus
-export const MAX_THROWS = 14; // hard cap, the hit included
+export const MIN_BEATS = 4; // salvos in the smallest fight, before the count bonus
+export const MAX_BEATS = 14; // hard cap on beats, the final hit's beat included
+export const MAX_SALVO = 6; // most snowballs launched together in one beat
 /** Everything below is in normalized volley time, 0..1. */
 export const FLIGHT_T = 0.11; // how long any ball is in the air
 export const MISS_END = 0.78; // no miss launches after this
 export const TEMPO = 1.3; // > 1: gaps between launches shrink through the volley
 export const WINDUP_T = 0.04; // a thrower winds up this long before launch
 export const DUCK_FROM = 0.35; // a target ducks from this fraction of the flight until landing
-/** Shortest real gap between two launches at normal pacing, in ms. */
-export const MIN_LAUNCH_GAP_MS = 150;
+/** The balls of one salvo launch within this window, so they read as thrown together but not as one. */
+export const SALVO_SPREAD_T = 0.01;
+/** Shortest real gap between the starts of two salvos at normal pacing, in ms. */
+export const MIN_BEAT_GAP_MS = 150;
 
 export const LAND = { BANK_X: 18, HIGH_OUT: 20, HIGH_RISE: 120, ARC_H: 110 } as const;
 
@@ -105,43 +108,82 @@ export interface VolleyPlan {
 }
 export type VolleyPose = 'idle' | 'windup' | 'duck' | 'buried';
 
-/** 0 below two kids; otherwise min(MAX_THROWS, MIN_THROWS + floor(count / 2)), the hit included. */
+/** Beats in the volley, the final hit's included: 0 below two kids, else min(MAX_BEATS, MIN_BEATS + floor(count / 2)). */
+export function beatsFor(count: number): number {
+  if (count < 2) return 0;
+  return Math.min(MAX_BEATS, MIN_BEATS + Math.floor(count / 2));
+}
+
+/** Snowballs launched together on each miss beat: at least 2, about a quarter of the kids, at most MAX_SALVO. */
+export function salvoFor(count: number): number {
+  if (count < 2) return 0;
+  return Math.min(count, MAX_SALVO, Math.max(2, Math.ceil(count / 4)));
+}
+
+/** Every throw of the round: a full salvo on each miss beat, plus the one hit. */
 export function throwsFor(count: number): number {
   if (count < 2) return 0;
-  return Math.min(MAX_THROWS, MIN_THROWS + Math.floor(count / 2));
+  return (beatsFor(count) - 1) * salvoFor(count) + 1;
 }
 
 function pickFrom<T>(list: readonly T[], rand: () => number): T {
   return list[Math.floor(rand() * list.length)];
 }
 
+/** Fisher–Yates with the planner's own rand, so a script is reproducible from its seed. */
+function shuffled<T>(list: readonly T[], rand: () => number): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 const MISSES: readonly ThrowOutcome[] = ['duck', 'wall', 'high'];
 
-/** The whole round. chosenIdx must be in [0, count). No throws when count < 2. */
+/**
+ * The whole round. chosenIdx must be in [0, count). No throws when count < 2.
+ *
+ * The misses come in salvos: on each beat several different kids throw at
+ * once, from both forts. Then a pause, and one last snowball, alone, lands on
+ * the chosen kid.
+ */
 export function planVolley(count: number, chosenIdx: number, rand: () => number = Math.random): VolleyPlan {
   const sides = assignSides(count);
   if (sides.length < 2) return { sides, throws: [] };
 
   const all = sides.map((_, i) => i);
   const opposite = (idx: number) => all.filter((i) => sides[i] !== sides[idx]);
-  const m = throwsFor(sides.length) - 1;
+  const beats = beatsFor(sides.length) - 1;
+  const salvo = salvoFor(sides.length);
+  // With three or more, one salvo carries a near-miss at the chosen kid.
+  const teaseBeat = sides.length >= 3 ? Math.floor(rand() * beats) : -1;
 
   const throws: Throw[] = [];
-  for (let k = 0; k < m; k++) {
-    const launchT = MISS_END * (1 - (1 - k / m) ** TEMPO);
-    const thrower = pickFrom(all, rand);
-    const target = pickFrom(opposite(thrower), rand);
-    throws.push({ thrower, target, launchT, landT: launchT + FLIGHT_T, outcome: pickFrom(MISSES, rand) });
+  for (let k = 0; k < beats; k++) {
+    const beatT = MISS_END * (1 - (1 - k / beats) ** TEMPO);
+    // Nobody throws twice in one salvo.
+    let throwers = shuffled(all, rand).slice(0, salvo);
+    let tease = -1;
+    if (k === teaseBeat) {
+      tease = pickFrom(opposite(chosenIdx), rand);
+      throwers = [tease, ...throwers.filter((i) => i !== tease)].slice(0, salvo);
+    }
+    throwers.forEach((thrower, j) => {
+      // The first ball marks the beat; the rest follow within the spread.
+      const launchT = j === 0 ? beatT : beatT + rand() * SALVO_SPREAD_T;
+      const teasing = thrower === tease;
+      throws.push({
+        thrower,
+        target: teasing ? chosenIdx : pickFrom(opposite(thrower), rand),
+        launchT,
+        landT: launchT + FLIGHT_T,
+        outcome: teasing ? 'duck' : pickFrom(MISSES, rand),
+      });
+    });
   }
-  if (sides.length >= 3) {
-    const k = Math.floor(rand() * throws.length);
-    throws[k] = {
-      ...throws[k],
-      target: chosenIdx,
-      outcome: 'duck',
-      thrower: pickFrom(opposite(chosenIdx), rand),
-    };
-  }
+  throws.sort((a, b) => a.launchT - b.launchT);
   throws.push({
     thrower: pickFrom(opposite(chosenIdx), rand),
     target: chosenIdx,
