@@ -15,7 +15,7 @@ export interface ToyOptions {
   held: boolean;
   /** Dim the ones already taken away. */
   ghost?: boolean;
-  /** Christmas mode: a Santa hat on the head (bobs and ghosts with the toy). */
+  /** Christmas mode: a Santa hat on the head in place of the antenna (bobs and ghosts with the toy). */
   hat?: boolean;
 }
 
@@ -97,17 +97,19 @@ export function drawAlienToy(
   ctx.ellipse(0, -28, 9.5, 8.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Antenna
-  ctx.strokeStyle = body;
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.moveTo(0, -36);
-  ctx.lineTo(1.5, -42);
-  ctx.stroke();
-  ctx.fillStyle = shade;
-  ctx.beginPath();
-  ctx.arc(1.8, -43, 2, 0, Math.PI * 2);
-  ctx.fill();
+  // Antenna (tucked under the hat in Christmas mode, so it is not drawn then)
+  if (!o.hat) {
+    ctx.strokeStyle = body;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, -36);
+    ctx.lineTo(1.5, -42);
+    ctx.stroke();
+    ctx.fillStyle = shade;
+    ctx.beginPath();
+    ctx.arc(1.8, -43, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   // Three eyes, widening with awe
   const r = 3 + o.awe * 0.7;
@@ -128,8 +130,11 @@ export function drawAlienToy(
   ctx.ellipse(0, -21.5, 1.6 + o.awe * 1.4, 1.2 + o.awe * 2.2, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Head is an ellipse at (0, -28), 9.5 x 8.5; the hat takes the shorter radius.
-  if (o.hat) drawSantaHat(ctx, 0, -28, 9);
+  // Head is an ellipse at (0, -28), 9.5 x 8.5, topping out at y -36.5. The hat
+  // is kept small and seated low (brim at about -36) so that, with toys packed
+  // three rows deep at 30, it stays no wider than the head and antenna already
+  // are there and never covers the belly badge of the toy behind.
+  if (o.hat) drawSantaHat(ctx, 0, -32, 5);
 
   ctx.restore();
 }
