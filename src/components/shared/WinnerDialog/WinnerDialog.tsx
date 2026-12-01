@@ -1,14 +1,14 @@
 import { useMemo, type CSSProperties } from 'react';
 import { useWinnerLifecycle } from '../../../hooks/useWinnerLifecycle';
 import { useFestive } from '../../../utils/festiveStore';
-import { festiveTheme } from '../../modes/themes';
+import { FESTIVE, festiveTheme } from '../../modes/themes';
 import type { WinnerDialogProps } from './types';
 import './WinnerDialog.css';
 
 const DEFAULT_AUTO_MINIMIZE_MS = 3000;
 
 const CONFETTI_COLORS = ['#ffd23a', '#ff5a3c', '#4ad0ff', '#7dff8a', '#ff6bd0', '#c9a2ff'];
-const FESTIVE_CONFETTI = ['#D62839', '#1F8A4C', '#FFD23A', '#F6F4EC'];
+const FESTIVE_CONFETTI = [FESTIVE.red, FESTIVE.green, FESTIVE.gold, FESTIVE.snow];
 
 interface ConfettiPiece {
   left: number; // %
