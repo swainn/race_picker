@@ -633,20 +633,35 @@ function easeOutCubic(t: number): number {
   return 1 - (1 - t) ** 3;
 }
 
-/** A kid on their feet: idle, winding up, ducking or cheering. Drawn in a frame facing +x. */
-function drawStandingKid(ctx: CanvasRenderingContext2D, o: KidOptions, pal: Palette, dir: number, phase: number): void {
-  const t = clamp01(o.poseT);
+/** Neighbours bob and wave out of step with each other: a per-kid phase from where they stand. */
+function motionPhase(x: number, y: number): number {
+  return x * 0.07 + y * 0.03;
+}
+
+/**
+ * How a standing kid's whole body moves: `hop` lifts it (negative is up), and
+ * `lean` tips it back about the boots, in the kid's own frame facing +x.
+ * Shared with the name badge so it rides along with the coat it is pinned to.
+ */
+function standingMotion(pose: VolleyPose | 'cheer', poseT: number, now: number, phase: number) {
+  const t = clamp01(poseT);
   let lean = 0;
   let hop = 0;
-  let duck = 0; // 0 standing .. 1 fully ducked
   let windup = 0;
-  if (o.pose === 'idle') hop = Math.sin(o.now / 420 + phase) * 0.8;
-  if (o.pose === 'windup') {
+  if (pose === 'idle') hop = Math.sin(now / 420 + phase) * 0.8;
+  if (pose === 'windup') {
     windup = easeOutCubic(t);
     lean = -0.22 * windup;
   }
-  if (o.pose === 'duck') duck = duckAmount(t);
-  if (o.pose === 'cheer') hop = -Math.abs(Math.sin(o.now / 150 + phase)) * 7;
+  if (pose === 'cheer') hop = -Math.abs(Math.sin(now / 150 + phase)) * 7;
+  return { hop, lean, windup };
+}
+
+/** A kid on their feet: idle, winding up, ducking or cheering. Drawn in a frame facing +x. */
+function drawStandingKid(ctx: CanvasRenderingContext2D, o: KidOptions, pal: Palette, dir: number, phase: number): void {
+  const t = clamp01(o.poseT);
+  const { hop, lean, windup } = standingMotion(o.pose, o.poseT, o.now, phase);
+  const duck = o.pose === 'duck' ? duckAmount(t) : 0; // 0 standing .. 1 fully ducked
 
   const sy = 1 - 0.4 * duck;
   const sx = 1 + 0.12 * duck;
@@ -783,18 +798,49 @@ function drawBuriedKid(ctx: CanvasRenderingContext2D, o: KidOptions, pal: Palett
   ctx.restore();
 }
 
-// Fitted labels by font and name: measuring every kid every frame is wasteful.
-const labelCache = new Map<string, string>();
+/** Badge type sizes to try, largest first, at scale 1. */
+const LABEL_PX = [10, 9, 8] as const;
+/** Gap kept between the badges of two kids side by side in a rank. */
+const LABEL_GAP = 3;
 
-function fitLabel(ctx: CanvasRenderingContext2D, name: string, maxW: number): string {
-  const key = `${ctx.font}|${maxW}|${name}`;
+interface FittedLabel {
+  text: string;
+  font: string;
+}
+
+// Fitted labels by scale and name: measuring every kid every frame is wasteful.
+const labelCache = new Map<string, FittedLabel>();
+
+/**
+ * The badge text for `name` at rank scale `s`, so the pill stays inside one
+ * column of the rank. In order: the whole name at the largest size that fits;
+ * the first name alone, likewise; the first name cut with an ellipsis at the
+ * smallest size.
+ */
+function fitLabel(ctx: CanvasRenderingContext2D, name: string, s: number, pad: number): FittedLabel {
+  const key = `${s}|${name}`;
   const hit = labelCache.get(key);
-  if (hit !== undefined) return hit;
-  let out = name;
-  if (ctx.measureText(name).width > maxW) {
-    let n = name.length - 1;
-    while (n > 0 && ctx.measureText(name.slice(0, n).trimEnd() + '…').width > maxW) n--;
-    out = name.slice(0, n).trimEnd() + '…';
+  if (hit) return hit;
+  const maxW = PARK.SLOT_W - LABEL_GAP - pad * 2;
+  const fontAt = (px: number) => `bold ${px * s}px system-ui, sans-serif`;
+  const fits = (text: string, font: string) => {
+    ctx.font = font;
+    return ctx.measureText(text).width <= maxW;
+  };
+  const first = name.trim().split(/\s+/)[0] ?? name;
+  let out: FittedLabel | undefined;
+  for (const text of first === name ? [name] : [name, first]) {
+    const px = LABEL_PX.find((p) => fits(text, fontAt(p)));
+    if (px !== undefined) {
+      out = { text, font: fontAt(px) };
+      break;
+    }
+  }
+  if (!out) {
+    const font = fontAt(LABEL_PX[LABEL_PX.length - 1]);
+    let n = first.length - 1;
+    while (n > 1 && !fits(first.slice(0, n) + '…', font)) n--;
+    out = { text: first.slice(0, n) + '…', font };
   }
   if (labelCache.size > 512) labelCache.clear();
   labelCache.set(key, out);
@@ -807,6 +853,9 @@ export interface KidLabelOptions {
   /** The kid's current pose and progress through it: the badge moves when the kid ducks or is buried. */
   pose: VolleyPose | 'cheer';
   poseT: number;
+  /** The kid's fort and the clock, so the badge hops and leans with the coat. */
+  side: Side;
+  now: number;
 }
 
 /**
@@ -817,42 +866,56 @@ export interface KidLabelOptions {
  * Two-pass contract: paint every kid with `drawKid` first, then every label
  * with this. A back-rank badge overlaps the tops of the hats in the rank in
  * front, so it must be painted after them; it never reaches a face, at any
- * participant count. The text is `10 * scale` px bold, truncated with an
- * ellipsis to fit `PARK.SLOT_W - 4`.
+ * participant count. The text is bold, 10 down to 8 px times the scale, and
+ * the pill stays inside one column of the rank (see `fitLabel`), so badges
+ * side by side never touch.
  */
 export function drawKidLabel(ctx: CanvasRenderingContext2D, x: number, y: number, o: KidLabelOptions): void {
   if (!o.name) return;
   const s = o.scale;
   ctx.save();
-  ctx.font = `bold ${10 * s}px system-ui, sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  const label = fitLabel(ctx, o.name, PARK.SLOT_W - 4);
-  const tw = ctx.measureText(label).width;
   const pad = 2.5 * s;
   const ph = 12 * s;
+  const { text: label, font } = fitLabel(ctx, o.name, s, pad);
+  ctx.font = font;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const tw = ctx.measureText(label).width;
 
-  // On the coat under the scarf. A ducking kid's face drops to where the badge
-  // was, so the badge blinks out and reappears just over the ducked head (over
-  // the rank behind's coats, never their faces), then comes back as they rise.
+  // On the coat under the scarf. A ducking kid squashes down, so the badge
+  // rides down with the scarf as it fades (never over the chin), then
+  // reappears just over the ducked head (over the rank behind's coats, never
+  // their faces), and goes back the same way as they rise.
   let local = NECK_Y + SCARF_BOTTOM + 1 + ph / s / 2;
-  if (o.pose === 'buried') local = BURIED_BADGE_Y;
-  if (o.pose === 'duck') {
+  let dx = 0;
+  if (o.pose === 'buried') {
+    local = BURIED_BADGE_Y;
+  } else if (o.pose === 'duck') {
     const duck = duckAmount(o.poseT);
-    if (duck >= 0.5) local = FOOT - (FOOT - KID_TOP) * (1 - 0.4 * duck) - 1 - ph / s / 2;
+    local = duck >= 0.5
+      ? FOOT - (FOOT - KID_TOP) * (1 - 0.4 * duck) - 1 - ph / s / 2
+      : neckYAt(duck) + SCARF_BOTTOM * headScale(duck) + 1 + ph / s / 2;
     ctx.globalAlpha = Math.abs(1 - 2 * duck);
+  } else {
+    // The hop lifts the coat and the wind-up tips it back about the boots;
+    // the badge is pinned to it, so it goes too.
+    const { hop, lean } = standingMotion(o.pose, o.poseT, o.now, motionPhase(x, y));
+    const dir = o.side === 0 ? 1 : -1;
+    dx = -dir * (local - FOOT) * Math.sin(lean) * s;
+    local = FOOT + (local - FOOT) * Math.cos(lean) + hop;
   }
   const cy = y + local * s;
+  const cx = x + dx;
 
   ctx.fillStyle = 'rgba(255,255,255,0.92)';
   ctx.strokeStyle = 'rgba(27,43,64,0.45)';
   ctx.lineWidth = Math.max(0.75, s);
   ctx.beginPath();
-  ctx.roundRect(x - tw / 2 - pad, cy - ph / 2, tw + pad * 2, ph, ph / 2);
+  ctx.roundRect(cx - tw / 2 - pad, cy - ph / 2, tw + pad * 2, ph, ph / 2);
   ctx.stroke();
   ctx.fill();
   ctx.fillStyle = '#1b2b40';
-  ctx.fillText(label, x, cy + 0.5 * s);
+  ctx.fillText(label, cx, cy + 0.5 * s);
   ctx.restore();
 }
 
@@ -866,7 +929,7 @@ export function drawKid(ctx: CanvasRenderingContext2D, x: number, y: number, o: 
   const dir = o.side === 0 ? 1 : -1;
   const pal = paletteFor(o.color);
   // Neighbours bob and wave out of step with each other.
-  const phase = x * 0.07 + y * 0.03;
+  const phase = motionPhase(x, y);
 
   ctx.save();
   ctx.translate(x, y);

@@ -260,3 +260,17 @@ export const cornMazeTheme: WinnerTheme = {
   letterSpacing: '1px',
   buttonStyle: 'solid',
 };
+
+/** Snowball Fight — ice blue on a deep winter dusk. */
+export const snowballFightTheme: WinnerTheme = {
+  accent: '#7FD4FF',
+  accentSoft: 'rgba(127, 212, 255, 0.45)',
+  bgGradient: 'linear-gradient(145deg, #1d4f7a, #0b1f38)',
+  finalsAccent: FINALS_GOLD,
+  finalsAccentSoft: FINALS_GOLD_SOFT,
+  finalsBgGradient: FINALS_GOLD_GRADIENT,
+  headlineColor: '#F2FAFF',
+  fontFamily: '"Arial Black", system-ui, sans-serif',
+  letterSpacing: '1px',
+  buttonStyle: 'solid',
+};
