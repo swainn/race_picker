@@ -260,3 +260,17 @@ export const cornMazeTheme: WinnerTheme = {
   letterSpacing: '1px',
   buttonStyle: 'solid',
 };
+
+/** Icicle Drop — frosty cyan on a deep winter blue. */
+export const icicleDropTheme: WinnerTheme = {
+  accent: '#8FE3FF',
+  accentSoft: 'rgba(143, 227, 255, 0.5)',
+  bgGradient: 'linear-gradient(145deg, #12355c, #081a33)',
+  finalsAccent: FINALS_GOLD,
+  finalsAccentSoft: FINALS_GOLD_SOFT,
+  finalsBgGradient: FINALS_GOLD_GRADIENT,
+  headlineColor: '#D6F6FF',
+  finalsHeadlineColor: FINALS_GOLD,
+  letterSpacing: '1px',
+  buttonStyle: 'solid',
+};

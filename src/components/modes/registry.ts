@@ -10,6 +10,7 @@ import {
   pieEatingTheme,
   turkeyEscapeTheme,
   cornMazeTheme,
+  icicleDropTheme,
   pokerTheme,
   battleBotsTheme,
   battleshipTheme,
@@ -40,6 +41,7 @@ import { TrickOrTreatSettings } from './TrickOrTreatMode/TrickOrTreatSettings';
 import { PieEatingSettings } from './PieEatingMode/PieEatingSettings';
 import { TurkeyEscapeSettings } from './TurkeyEscapeMode/TurkeyEscapeSettings';
 import { CornMazeSettings } from './CornMazeMode/CornMazeSettings';
+import { IcicleDropSettings } from './IcicleDropMode/IcicleDropSettings';
 
 // Mode views are code-split: each mode's chunk (engine, drawing, audio, CSS)
 // loads on first use instead of in the initial bundle. Settings panels stay
@@ -67,6 +69,7 @@ const TrickOrTreatMode = lazy(() => import('./TrickOrTreatMode/TrickOrTreatMode'
 const PieEatingMode = lazy(() => import('./PieEatingMode/PieEatingMode').then((m) => ({ default: m.PieEatingMode })));
 const TurkeyEscapeMode = lazy(() => import('./TurkeyEscapeMode/TurkeyEscapeMode').then((m) => ({ default: m.TurkeyEscapeMode })));
 const CornMazeMode = lazy(() => import('./CornMazeMode/CornMazeMode').then((m) => ({ default: m.CornMazeMode })));
+const IcicleDropMode = lazy(() => import('./IcicleDropMode/IcicleDropMode').then((m) => ({ default: m.IcicleDropMode })));
 
 export interface ModeRegistryEntry {
   View: ComponentType<ModeViewProps>;
@@ -115,6 +118,8 @@ export const MODE_REGISTRY: Record<GameMode, ModeRegistryEntry> = {
   'turkey-escape':   { View: TurkeyEscapeMode, Settings: TurkeyEscapeSettings, theme: turkeyEscapeTheme, label: '🦃 Turkey Escape', survivalOrder: true },
   // First out of the maze is the pick, so this orders like Racing: first out places first.
   'corn-maze':       { View: CornMazeMode, Settings: CornMazeSettings, theme: cornMazeTheme, label: '🌽 Corn Maze' },
+  // One icicle falls a round, so the one nothing ever lands on is champion.
+  'icicle-drop':     { View: IcicleDropMode, Settings: IcicleDropSettings, theme: icicleDropTheme, label: '🧊 Icicle Drop', survivalOrder: true },
 };
 
 /** Labels lead with an emoji, so sort on the name that follows it. */

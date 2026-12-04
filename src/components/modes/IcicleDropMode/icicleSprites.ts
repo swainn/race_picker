@@ -273,6 +273,9 @@ export function drawLodge(ctx: CanvasRenderingContext2D, now: number, eaveYs: re
   const roofH = Math.max(0, Math.min(ROOF_MAX_H, (topCrest - 70) * 0.5));
   const roofTop = topCrest - roofH;
 
+  // Everything below sets fill, stroke and line state; hand the context back as we found it.
+  ctx.save();
+
   // Sky: cold and flat while overcast, blue overhead and warm at the horizon once the sun is out.
   const sky = ctx.createLinearGradient(0, 0, 0, Math.max(roofTop, 120));
   sky.addColorStop(0, blend('#6f88a8', '#4a95dc', s));
@@ -398,6 +401,7 @@ export function drawLodge(ctx: CanvasRenderingContext2D, now: number, eaveYs: re
     ctx.fillStyle = `rgba(255,190,110,${0.07 * s})`;
     ctx.fillRect(0, 0, W, H);
   }
+  ctx.restore();
 }
 
 /** A bobble hat whose cuff is centred at (0, cuffY) in the current transform. */

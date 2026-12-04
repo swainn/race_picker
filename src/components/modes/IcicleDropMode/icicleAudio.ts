@@ -9,6 +9,22 @@ import { isGlobalMuted } from '../../../utils/globalAudioStore';
 let muted = false;
 let musicMuted = false;
 let trackTimer: number | null = null;
+/** Sounds scheduled for later; cancelled together when the mode unmounts. */
+const pending = new Set<number>();
+
+function later(fn: () => void, ms: number): void {
+  const id = window.setTimeout(() => {
+    pending.delete(id);
+    fn();
+  }, ms);
+  pending.add(id);
+}
+
+/** Drop every sound still waiting to play. The mode calls this on unmount, with stopTrack. */
+export function cancelPendingSounds(): void {
+  pending.forEach((id) => window.clearTimeout(id));
+  pending.clear();
+}
 
 export function resumeIcicleAudio(): void {
   resumeSharedAudio();
@@ -61,7 +77,7 @@ export function playShatter(): void {
   if (!ctx || isGlobalMuted()) return;
   noise(0.22, 0.16, 10000, 2500);
   [2637, 3136, 3520].forEach((f, i) =>
-    setTimeout(() => {
+    later(() => {
       if (!muted) tone(f, 0.18, 'triangle', 0.045, f * 0.97);
     }, i * 45)
   );
