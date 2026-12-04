@@ -14,6 +14,7 @@ import {
   penguinCurlingTheme,
   presentUnwrapTheme,
   chimneyDropTheme,
+  icicleDropTheme,
   pokerTheme,
   battleBotsTheme,
   battleshipTheme,
@@ -48,6 +49,7 @@ import { SnowballFightSettings } from './SnowballFightMode/SnowballFightSettings
 import { PenguinCurlingSettings } from './PenguinCurlingMode/PenguinCurlingSettings';
 import { PresentUnwrapSettings } from './PresentUnwrapMode/PresentUnwrapSettings';
 import { ChimneyDropSettings } from './ChimneyDropMode/ChimneyDropSettings';
+import { IcicleDropSettings } from './IcicleDropMode/IcicleDropSettings';
 
 // Mode views are code-split: each mode's chunk (engine, drawing, audio, CSS)
 // loads on first use instead of in the initial bundle. Settings panels stay
@@ -79,6 +81,7 @@ const SnowballFightMode = lazy(() => import('./SnowballFightMode/SnowballFightMo
 const PenguinCurlingMode = lazy(() => import('./PenguinCurlingMode/PenguinCurlingMode').then((m) => ({ default: m.PenguinCurlingMode })));
 const PresentUnwrapMode = lazy(() => import('./PresentUnwrapMode/PresentUnwrapMode').then((m) => ({ default: m.PresentUnwrapMode })));
 const ChimneyDropMode = lazy(() => import('./ChimneyDropMode/ChimneyDropMode').then((m) => ({ default: m.ChimneyDropMode })));
+const IcicleDropMode = lazy(() => import('./IcicleDropMode/IcicleDropMode').then((m) => ({ default: m.IcicleDropMode })));
 
 export interface ModeRegistryEntry {
   View: ComponentType<ModeViewProps>;
@@ -136,6 +139,8 @@ export const MODE_REGISTRY: Record<GameMode, ModeRegistryEntry> = {
   // One present goes down one chimney per flight and that house is the pick,
   // so this orders like Racing: the first delivery places first.
   'chimney-drop':    { View: ChimneyDropMode, Settings: ChimneyDropSettings, theme: chimneyDropTheme, label: '🎁 Santa\'s Chimney Drop' },
+  // One icicle falls a round, so the one nothing ever lands on is champion.
+  'icicle-drop':     { View: IcicleDropMode, Settings: IcicleDropSettings, theme: icicleDropTheme, label: '🧊 Icicle Drop', survivalOrder: true },
 };
 
 /** Labels lead with an emoji, so sort on the name that follows it. */

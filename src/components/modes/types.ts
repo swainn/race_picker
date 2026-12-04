@@ -24,7 +24,8 @@ export type GameMode =
   | 'snowball-fight'
   | 'penguin-curling'
   | 'present-unwrap'
-  | 'chimney-drop';
+  | 'chimney-drop'
+  | 'icicle-drop';
 
 /** Per-mode metadata that gets stashed on a winner record. */
 export interface ModeWinnerExtras {
