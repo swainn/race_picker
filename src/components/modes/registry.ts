@@ -13,6 +13,7 @@ import {
   snowballFightTheme,
   penguinCurlingTheme,
   presentUnwrapTheme,
+  chimneyDropTheme,
   pokerTheme,
   battleBotsTheme,
   battleshipTheme,
@@ -46,6 +47,7 @@ import { CornMazeSettings } from './CornMazeMode/CornMazeSettings';
 import { SnowballFightSettings } from './SnowballFightMode/SnowballFightSettings';
 import { PenguinCurlingSettings } from './PenguinCurlingMode/PenguinCurlingSettings';
 import { PresentUnwrapSettings } from './PresentUnwrapMode/PresentUnwrapSettings';
+import { ChimneyDropSettings } from './ChimneyDropMode/ChimneyDropSettings';
 
 // Mode views are code-split: each mode's chunk (engine, drawing, audio, CSS)
 // loads on first use instead of in the initial bundle. Settings panels stay
@@ -76,6 +78,7 @@ const CornMazeMode = lazy(() => import('./CornMazeMode/CornMazeMode').then((m) =
 const SnowballFightMode = lazy(() => import('./SnowballFightMode/SnowballFightMode').then((m) => ({ default: m.SnowballFightMode })));
 const PenguinCurlingMode = lazy(() => import('./PenguinCurlingMode/PenguinCurlingMode').then((m) => ({ default: m.PenguinCurlingMode })));
 const PresentUnwrapMode = lazy(() => import('./PresentUnwrapMode/PresentUnwrapMode').then((m) => ({ default: m.PresentUnwrapMode })));
+const ChimneyDropMode = lazy(() => import('./ChimneyDropMode/ChimneyDropMode').then((m) => ({ default: m.ChimneyDropMode })));
 
 export interface ModeRegistryEntry {
   View: ComponentType<ModeViewProps>;
@@ -130,6 +133,9 @@ export const MODE_REGISTRY: Record<GameMode, ModeRegistryEntry> = {
   'penguin-curling': { View: PenguinCurlingMode, Settings: PenguinCurlingSettings, theme: penguinCurlingTheme, label: '🥌 Penguin Curling' },
   // The last tag left on the garland is the pick, so this orders like Racing: first unwrapped places first.
   'present-unwrap':  { View: PresentUnwrapMode, Settings: PresentUnwrapSettings, theme: presentUnwrapTheme, label: '🎄 Present Unwrap' },
+  // One present goes down one chimney per flight and that house is the pick,
+  // so this orders like Racing: the first delivery places first.
+  'chimney-drop':    { View: ChimneyDropMode, Settings: ChimneyDropSettings, theme: chimneyDropTheme, label: '🎁 Santa\'s Chimney Drop' },
 };
 
 /** Labels lead with an emoji, so sort on the name that follows it. */

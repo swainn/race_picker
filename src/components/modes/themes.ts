@@ -328,3 +328,17 @@ export const presentUnwrapTheme: WinnerTheme = {
   letterSpacing: '1px',
   buttonStyle: 'solid',
 };
+
+/** Santa's Chimney Drop — Santa red on a night-sky navy. */
+export const chimneyDropTheme: WinnerTheme = {
+  accent: '#D8262E',
+  accentSoft: 'rgba(216, 38, 46, 0.45)',
+  bgGradient: 'linear-gradient(145deg, #14284d, #070d1f)',
+  finalsAccent: FINALS_GOLD,
+  finalsAccentSoft: FINALS_GOLD_SOFT,
+  finalsBgGradient: FINALS_GOLD_GRADIENT,
+  headlineColor: '#FFE9C9',
+  fontFamily: '"Arial Black", system-ui, sans-serif',
+  letterSpacing: '1px',
+  buttonStyle: 'solid',
+};
