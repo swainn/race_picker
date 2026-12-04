@@ -1,6 +1,6 @@
 # 🎮 Aquaveo Picker
 
-A gamified random-selection tool with seventeen game modes — race cars, battle bots, light cycles, Plinko balls, wall climbers, a battleship grid, a spinning wheel, a kung-fu brawl, a retro Space Invaders assault (as the invaders or the defenders), a one-on-one Street Duel, an alien abduction, a hand of poker, a claw machine, a mallet hunting moles, a slingshot flattening a tower, or a line of trick-or-treaters on a lit porch — all sharing the same participant list.
+A gamified random-selection tool with twenty-five game modes — race cars, battle bots, light cycles, Plinko balls, wall climbers, a battleship grid, a spinning wheel, a kung-fu brawl, a retro Space Invaders assault (as the invaders or the defenders), a one-on-one Street Duel, an alien abduction, a hand of poker, a claw machine, a mallet hunting moles, a slingshot flattening a tower, a line of trick-or-treaters on a lit porch, a pie eating contest, a turkey escape, a corn maze, a snowball fight between two forts, penguins curling for the button, a present unwrapped layer by layer on Christmas morning, Santa's sleigh picking a chimney, or icicles melting over a lodge porch — all sharing the same participant list.
 
 ## Game Modes
 
@@ -43,7 +43,7 @@ Pick a mode from the dropdown at the top of the page (use the 🎲 button next t
 
 - **🧊 Icicle Drop** — The participants are bundled-up figures standing under the eaves of a log lodge (up to three tiers of ten), each with an icicle hanging right above their hat. After a 3-2-1 countdown the sun comes out and everything starts to melt: drips quicken, the icicles rock harder, and every so often one cracks with a creak and hangs on (up to four cracks a round, sometimes the doomed one's own, and the gaps between them shrink). Then one lets go and buries the figure below in a puff of snow — that figure is out, and the last one never iced is the champion. Who gets iced is drawn uniformly *before* the countdown and the cracks are scripted around it, so where a figure stands has no bearing on the result. Pacing, sound, music and photo settings, with synth drips, cracks and creaks, a shatter and a thump.
 
-All modes share the same participant list and saved groups. Modes with a 🎛 Settings button (Racing, Wall Climber, Battleship, Wheel, Kung Fu, Space Invaders, Space Defenders, Street Duel, Alien Abduction, Poker Night, The Claw, Whac-a-Mole, Angry Birds, Trick-or-Treat, Pie Eating Contest, Turkey Escape, Corn Maze) expose extra per-mode options in the ☰ header menu, which also holds the participant manager and a global sound mute. Switching modes mid-race prompts a confirmation and resets the current race.
+All modes share the same participant list and saved groups. Modes with a 🎛 Settings button (Racing, Wall Climber, Battleship, Wheel, Kung Fu, Space Invaders, Space Defenders, Street Duel, Alien Abduction, Poker Night, The Claw, Whac-a-Mole, Angry Birds, Trick-or-Treat, Pie Eating Contest, Turkey Escape, Corn Maze, Snowball Fight, Penguin Curling, Present Unwrap, Santa's Chimney Drop, Icicle Drop) expose extra per-mode options in the ☰ header menu, which also holds the participant manager and a global sound mute. Switching modes mid-race prompts a confirmation and resets the current race.
 
 ## Christmas Mode
 
@@ -193,6 +193,11 @@ npm run build
   - `SpaceInvadersMode/` — retro Space Invaders family: **Space Invaders** (participants are the aliens) and **Space Defenders** (participants are the cannons) share one canvas engine, `SpaceGame`, parameterized by variant — target-lock suspense, synth sound, an escalating session-long march, and random powers
   - `DuelMode/` — Street Fighter-style 1v1 (11-character roster with signature supers, 16 chiptune-scored stages drawn from a no-repeat shuffle bag, instant replay, damage-based final standings)
   - `AlienAbductionMode/` — saucer tractor-beam hunt over a night field (wind rescues, alien-in-disguise finale, 9 abductee sub-modes)
+  - `SnowballFightMode/` — two snow forts trading salvos; one scripted hit a round, last kid never hit is champion
+  - `PenguinCurlingMode/` — penguins slide for the button; the end is scripted backwards from the pick, with lane-aware resting spots
+  - `PresentUnwrapMode/` — gift tags shed layer by layer until one is left on the garland
+  - `ChimneyDropMode/` — Santa's sleigh teases a few houses, then drops the present down one chimney
+  - `IcicleDropMode/` — melting icicles crack and creak until one falls; last figure never iced is champion
 - **components/modes/types.ts** — `ModeViewProps` contract every mode implements
 - **components/modes/registry.ts** — `MODE_REGISTRY` wires each mode's view, optional settings panel, winner theme, label, and `survivalOrder` flag in one place
 - **components/modes/themes.ts** — Per-mode `WinnerTheme` color/typography tokens
