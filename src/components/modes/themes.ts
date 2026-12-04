@@ -300,3 +300,17 @@ export const snowballFightTheme: WinnerTheme = {
   letterSpacing: '1px',
   buttonStyle: 'solid',
 };
+
+/** Penguin Curling — pebbled-ice blue on a polar-night navy. */
+export const penguinCurlingTheme: WinnerTheme = {
+  accent: '#7FD4F5',
+  accentSoft: 'rgba(127, 212, 245, 0.45)',
+  bgGradient: 'linear-gradient(145deg, #12426b, #071a2e)',
+  finalsAccent: FINALS_GOLD,
+  finalsAccentSoft: FINALS_GOLD_SOFT,
+  finalsBgGradient: FINALS_GOLD_GRADIENT,
+  headlineColor: '#DFF6FF',
+  fontFamily: '"Arial Black", system-ui, sans-serif',
+  letterSpacing: '1px',
+  buttonStyle: 'solid',
+};

@@ -21,7 +21,8 @@ export type GameMode =
   | 'pie-eating'
   | 'turkey-escape'
   | 'corn-maze'
-  | 'snowball-fight';
+  | 'snowball-fight'
+  | 'penguin-curling';
 
 /** Per-mode metadata that gets stashed on a winner record. */
 export interface ModeWinnerExtras {

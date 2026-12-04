@@ -11,6 +11,7 @@ import {
   turkeyEscapeTheme,
   cornMazeTheme,
   snowballFightTheme,
+  penguinCurlingTheme,
   pokerTheme,
   battleBotsTheme,
   battleshipTheme,
@@ -42,6 +43,7 @@ import { PieEatingSettings } from './PieEatingMode/PieEatingSettings';
 import { TurkeyEscapeSettings } from './TurkeyEscapeMode/TurkeyEscapeSettings';
 import { CornMazeSettings } from './CornMazeMode/CornMazeSettings';
 import { SnowballFightSettings } from './SnowballFightMode/SnowballFightSettings';
+import { PenguinCurlingSettings } from './PenguinCurlingMode/PenguinCurlingSettings';
 
 // Mode views are code-split: each mode's chunk (engine, drawing, audio, CSS)
 // loads on first use instead of in the initial bundle. Settings panels stay
@@ -70,6 +72,7 @@ const PieEatingMode = lazy(() => import('./PieEatingMode/PieEatingMode').then((m
 const TurkeyEscapeMode = lazy(() => import('./TurkeyEscapeMode/TurkeyEscapeMode').then((m) => ({ default: m.TurkeyEscapeMode })));
 const CornMazeMode = lazy(() => import('./CornMazeMode/CornMazeMode').then((m) => ({ default: m.CornMazeMode })));
 const SnowballFightMode = lazy(() => import('./SnowballFightMode/SnowballFightMode').then((m) => ({ default: m.SnowballFightMode })));
+const PenguinCurlingMode = lazy(() => import('./PenguinCurlingMode/PenguinCurlingMode').then((m) => ({ default: m.PenguinCurlingMode })));
 
 export interface ModeRegistryEntry {
   View: ComponentType<ModeViewProps>;
@@ -120,6 +123,8 @@ export const MODE_REGISTRY: Record<GameMode, ModeRegistryEntry> = {
   'corn-maze':       { View: CornMazeMode, Settings: CornMazeSettings, theme: cornMazeTheme, label: '🌽 Corn Maze' },
   // One snowball lands a round and buries one kid, so the one never hit is champion.
   'snowball-fight':  { View: SnowballFightMode, Settings: SnowballFightSettings, theme: snowballFightTheme, label: '☃️ Snowball Fight', survivalOrder: true },
+  // Closest to the button is the pick, so this orders like Racing: the first picked places first.
+  'penguin-curling': { View: PenguinCurlingMode, Settings: PenguinCurlingSettings, theme: penguinCurlingTheme, label: '🥌 Penguin Curling' },
 };
 
 /** Labels lead with an emoji, so sort on the name that follows it. */
