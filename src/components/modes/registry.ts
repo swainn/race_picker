@@ -12,6 +12,7 @@ import {
   cornMazeTheme,
   snowballFightTheme,
   penguinCurlingTheme,
+  presentUnwrapTheme,
   pokerTheme,
   battleBotsTheme,
   battleshipTheme,
@@ -44,6 +45,7 @@ import { TurkeyEscapeSettings } from './TurkeyEscapeMode/TurkeyEscapeSettings';
 import { CornMazeSettings } from './CornMazeMode/CornMazeSettings';
 import { SnowballFightSettings } from './SnowballFightMode/SnowballFightSettings';
 import { PenguinCurlingSettings } from './PenguinCurlingMode/PenguinCurlingSettings';
+import { PresentUnwrapSettings } from './PresentUnwrapMode/PresentUnwrapSettings';
 
 // Mode views are code-split: each mode's chunk (engine, drawing, audio, CSS)
 // loads on first use instead of in the initial bundle. Settings panels stay
@@ -73,6 +75,7 @@ const TurkeyEscapeMode = lazy(() => import('./TurkeyEscapeMode/TurkeyEscapeMode'
 const CornMazeMode = lazy(() => import('./CornMazeMode/CornMazeMode').then((m) => ({ default: m.CornMazeMode })));
 const SnowballFightMode = lazy(() => import('./SnowballFightMode/SnowballFightMode').then((m) => ({ default: m.SnowballFightMode })));
 const PenguinCurlingMode = lazy(() => import('./PenguinCurlingMode/PenguinCurlingMode').then((m) => ({ default: m.PenguinCurlingMode })));
+const PresentUnwrapMode = lazy(() => import('./PresentUnwrapMode/PresentUnwrapMode').then((m) => ({ default: m.PresentUnwrapMode })));
 
 export interface ModeRegistryEntry {
   View: ComponentType<ModeViewProps>;
@@ -125,6 +128,8 @@ export const MODE_REGISTRY: Record<GameMode, ModeRegistryEntry> = {
   'snowball-fight':  { View: SnowballFightMode, Settings: SnowballFightSettings, theme: snowballFightTheme, label: '☃️ Snowball Fight', survivalOrder: true },
   // Closest to the button is the pick, so this orders like Racing: the first picked places first.
   'penguin-curling': { View: PenguinCurlingMode, Settings: PenguinCurlingSettings, theme: penguinCurlingTheme, label: '🥌 Penguin Curling' },
+  // The last tag left on the garland is the pick, so this orders like Racing: first unwrapped places first.
+  'present-unwrap':  { View: PresentUnwrapMode, Settings: PresentUnwrapSettings, theme: presentUnwrapTheme, label: '🎄 Present Unwrap' },
 };
 
 /** Labels lead with an emoji, so sort on the name that follows it. */
