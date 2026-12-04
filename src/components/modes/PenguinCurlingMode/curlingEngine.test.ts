@@ -194,6 +194,57 @@ describe('planEnd', () => {
     expect([...seen].sort()).toEqual(['bumped-in', 'last-wave', 'solo', 'takeout']);
   });
 
+  // Bodies interpenetrate when centres are closer than CONTACT. The only
+  // contacts the script may stage are its bumps.
+  const ghostPairs = (n: number, seed: number): string[] => {
+    const { penguins } = planEnd(n, (seed * 7) % n, seeded(seed * 101 + n));
+    const scripted = (i: number, j: number) => penguins[j].bump?.by === i || penguins[i].bump?.by === j;
+    const pairs = new Set<string>();
+    for (let s = 0; s <= SAMPLES; s++) {
+      const t = s / SAMPLES;
+      const pos = penguins.map((p) => positionAt(p, t));
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+        if (t <= penguins[i].launchAt || t <= penguins[j].launchAt || scripted(i, j)) continue;
+        if (gap(pos[i], pos[j]) < CONTACT - 1e-6) pairs.add(`${n}/${seed}: ${i},${j}`);
+      }
+    }
+    return [...pairs];
+  };
+  const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const ROOMY = 19;
+
+  it('never lets a penguin on the ice pass through another, up to a roomy sheet', () => {
+    const ghosts = COUNTS.filter((n) => n <= ROOMY).flatMap((n) => SEEDS.flatMap((seed) => ghostPairs(n, seed)));
+    expect(ghosts).toEqual([]);
+  });
+
+  it('keeps pass-throughs rare even on a full sheet', () => {
+    // Thirty bodies cannot always be threaded; what is left must stay a rarity
+    // (it was about thirty pairs a round before slides were kept apart).
+    let total = 0;
+    for (const n of COUNTS) {
+      if (n <= ROOMY) continue;
+      for (const seed of SEEDS) {
+        const pairs = ghostPairs(n, seed);
+        expect(pairs.length, `${n}/${seed}`).toBeLessThanOrEqual(4);
+        total += pairs.length;
+      }
+    }
+    expect(total / ((MAX_PARTICIPANTS - ROOMY) * SEEDS.length)).toBeLessThan(0.5);
+  });
+
+  it('sends the front of the queue first inside a wave', () => {
+    for (const n of COUNTS) {
+      if (n < 3) continue;
+      const { penguins, order } = planEnd(n, 0, seeded(n));
+      for (let r = 1; r < n; r++) {
+        const a = penguins[order[r - 1]], b = penguins[order[r]];
+        expect(b.launchAt, `${n}: throw ${r}`).toBeGreaterThan(a.launchAt);
+        if (b.launchAt - a.launchAt < 0.02) expect(b.start.x, `${n}: throw ${r}`).toBeLessThanOrEqual(a.start.x);
+      }
+    }
+  });
+
   it('throws last when there are only two', () => {
     for (const chosen of [0, 1]) {
       const plan = planEnd(2, chosen, seeded(3));

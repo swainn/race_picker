@@ -7,10 +7,12 @@ import { shuffle } from '../../../utils/array';
  * Fairness: the penguin that finishes closest to the button is drawn uniformly
  * *before* the round starts (`pickClosest`), and `planEnd` then writes every
  * penguin's slide so that exactly that penguin rests closest by `WIN_MARGIN`.
- * The throwing order is shuffled without reading the pick, and the drama
- * (last-wave, bumped-in, takeout), resting spots and bumps are all assigned
- * after the draw and never feed back into it. Bumps are scripted, not
- * simulated. curlingEngine.test.ts proves the draw is uniform over
+ * The throwing order is shuffled without reading the pick (then, inside each
+ * wave, the front of the queue goes first); only with exactly two penguins is
+ * the pick placed second, so it cannot lead at the turn. The drama (last-wave,
+ * bumped-in, takeout), resting spots and bumps are all assigned after the draw
+ * and never feed back into it. Bumps are scripted, not simulated, and spots
+ * are chosen so no slide passes through anyone it is not scripted to bump. curlingEngine.test.ts proves the draw is uniform over
  * participants and over throwing positions.
  */
 export const RINK = {
@@ -31,6 +33,7 @@ export const TURN_AT = 2 / 3;                 // normalized time at which the pi
 export const WIN_MARGIN = 12;                 // px the pick is closer than anyone else at the finish
 export const MIN_SEP = 30;                    // px between any two resting centres
 export const CONTACT = 2 * RINK.PENGUIN_R;    // centre distance at the moment of a bump
+export const LANE = CONTACT + 2;               // centre distance a slide keeps from anyone it is not scripted to bump
 
 /** Normalized-time script constants. */
 export const CURL_PLAN = {
@@ -73,6 +76,13 @@ const rot = (d: Vec, a: number): Vec => ({
 });
 const lerp = (a: Vec, b: Vec, s: number): Vec => ({ x: a.x + (b.x - a.x) * s, y: a.y + (b.y - a.y) * s });
 const easeOut = (u: number) => 1 - (1 - u) * (1 - u);
+/** Distance from `p` to the segment `a`–`b`. */
+function segDist(a: Vec, b: Vec, p: Vec): number {
+  const vx = b.x - a.x, vy = b.y - a.y;
+  const len2 = vx * vx + vy * vy;
+  const k = len2 ? Math.max(0, Math.min(1, ((p.x - a.x) * vx + (p.y - a.y) * vy) / len2)) : 0;
+  return Math.hypot(p.x - a.x - vx * k, p.y - a.y - vy * k);
+}
 const polar = (r: number, a: number): Vec => ({ x: BUTTON.x + r * Math.cos(a), y: BUTTON.y + r * Math.sin(a) });
 
 export function distanceToButton(p: Vec): number {
@@ -151,11 +161,16 @@ export function planEnd(count: number, chosenIdx: number, rand: () => number = M
     const j = Math.floor(rand() * (i + 1));
     [order[i], order[j]] = [order[j], order[i]];
   }
+  const waves = Math.min(count, CURL_PLAN.MAX_WAVES);
+  const waveOf = (rank: number) => Math.floor((rank * waves) / count);
+  // Inside a wave the front of the queue goes first, so nobody launches into
+  // the back of a wave-mate who has not left yet. Still blind to the pick.
+  const column = (i: number) => Math.floor(i / RINK.QUEUE_ROWS);
+  const rankIn = new Map(order.map((i, r) => [i, r]));
+  order.sort((a, b) => waveOf(rankIn.get(a)!) - waveOf(rankIn.get(b)!) || column(b) - column(a) || rankIn.get(a)! - rankIn.get(b)!);
   if (count === 2) { order[0] = 1 - chosenIdx; order[1] = chosenIdx; }
 
   // 2. Throw times.
-  const waves = Math.min(count, CURL_PLAN.MAX_WAVES);
-  const waveOf = (rank: number) => Math.floor((rank * waves) / count);
   const launchAt = new Array<number>(count);
   const rankOf = new Array<number>(count);
   let place = 0;
@@ -168,6 +183,19 @@ export function planEnd(count: number, chosenIdx: number, rand: () => number = M
     rankOf[order[r]] = r;
   }
 
+  const slideAt = (from: Vec, to: Vec, launch: number, t: number) =>
+    lerp(from, to, easeOut(Math.max(0, Math.min(1, (t - launch) / CURL_PLAN.SLIDE))));
+  /** Whether two slides come within LANE of each other while both are under way. */
+  const meet = (fromA: Vec, toA: Vec, launchA: number, fromB: Vec, toB: Vec, launchB: number): boolean => {
+    const t0 = Math.max(launchA, launchB);
+    const t1 = Math.min(launchA, launchB) + CURL_PLAN.SLIDE;
+    for (let s = 0; t1 > t0 && s <= 32; s++) {
+      const t = t0 + ((t1 - t0) * s) / 32;
+      if (dist(slideAt(fromA, toA, launchA, t), slideAt(fromB, toB, launchB, t)) < LANE) return true;
+    }
+    return false;
+  };
+
   // 3. Drama, and the cast's spots.
   const drama: Drama = waveOf(rankOf[chosenIdx]) === waves - 1
     ? 'last-wave'
@@ -177,36 +205,59 @@ export function planEnd(count: number, chosenIdx: number, rand: () => number = M
   const rest = new Array<Vec | null>(count).fill(null);
   const bumpBy = new Array<number>(count).fill(-1);
   const cast = new Set<number>([chosenIdx]);
-  let d0: number;
+  let d0 = 0;
 
-  if (drama === 'last-wave') {
-    d0 = rand() * 16;
-    final[chosenIdx] = polar(d0, rand() * TAU);
-  } else {
-    const hammer = order[count - 1];
-    const lead = order.find((i) => i !== chosenIdx && i !== hammer)!;
-    cast.add(hammer);
-    cast.add(lead);
-    if (drama === 'bumped-in') {
+  // The cast must not glide through each other either: redraw their spots
+  // until every unscripted pair stays apart (the pick itself is never redrawn).
+  const castClear = (): boolean => {
+    for (const a of cast) for (const b of cast) {
+      if (a === b || bumpBy[a] === b || bumpBy[b] === a) continue;
+      const fa = final[a]!, ra = rest[a] ?? fa;
+      const fb = final[b]!, rb = rest[b] ?? fb;
+      if (launchAt[a] < launchAt[b] && (segDist(starts[b], rb, ra) < LANE || segDist(starts[b], rb, fa) < LANE)) return false;
+      if (ra !== fa && (segDist(ra, fa, rb) < LANE || segDist(ra, fa, fb) < LANE)) return false;
+      if (meet(starts[a], ra, launchAt[a], starts[b], rb, launchAt[b])) return false;
+    }
+    return true;
+  };
+  for (let attempt = 0; attempt < 40; attempt++) {
+    final.fill(null);
+    rest.fill(null);
+    bumpBy.fill(-1);
+    placeCast();
+    if (castClear()) break;
+  }
+
+  function placeCast(): void {
+    if (drama === 'last-wave') {
       d0 = rand() * 16;
-      const q = polar(d0, rand() * TAU);
-      const u = unit(starts[hammer], q);
-      const chosenRest = along(q, u, -(70 + rand() * 40));
-      final[chosenIdx] = q;
-      rest[chosenIdx] = chosenRest;
-      final[hammer] = along(chosenRest, u, -10);
-      bumpBy[chosenIdx] = hammer;
-      final[lead] = polar(d0 + 30 + rand() * 6, (rand() * 100 - 50) * DEG);
+      final[chosenIdx] = polar(d0, rand() * TAU);
     } else {
-      d0 = 38 + rand() * 10;
-      const leadRest = polar(rand() * 4, rand() * TAU);
-      rest[lead] = leadRest;
-      const u = unit(starts[hammer], leadRest);
-      const side = rand() < 0.5 ? 1 : -1;
-      final[chosenIdx] = along(BUTTON, rot(u, side * (80 + rand() * 20) * DEG), d0);
-      final[hammer] = along(leadRest, u, d0 + 50 + rand() * 40);
-      final[lead] = along(leadRest, rot(u, -side * (35 + rand() * 25) * DEG), d0 + 50 + rand() * 40);
-      bumpBy[lead] = hammer;
+      const hammer = order[count - 1];
+      const lead = order.find((i) => i !== chosenIdx && i !== hammer)!;
+      cast.add(hammer);
+      cast.add(lead);
+      if (drama === 'bumped-in') {
+        d0 = rand() * 16;
+        const q = polar(d0, rand() * TAU);
+        const u = unit(starts[hammer], q);
+        const chosenRest = along(q, u, -(70 + rand() * 40));
+        final[chosenIdx] = q;
+        rest[chosenIdx] = chosenRest;
+        final[hammer] = along(chosenRest, u, -10);
+        bumpBy[chosenIdx] = hammer;
+        final[lead] = polar(d0 + 30 + rand() * 6, (rand() * 100 - 50) * DEG);
+      } else {
+        d0 = 38 + rand() * 10;
+        const leadRest = polar(rand() * 4, rand() * TAU);
+        rest[lead] = leadRest;
+        const u = unit(starts[hammer], leadRest);
+        const side = rand() < 0.5 ? 1 : -1;
+        final[chosenIdx] = along(BUTTON, rot(u, side * (80 + rand() * 20) * DEG), d0);
+        final[hammer] = along(leadRest, u, d0 + 50 + rand() * 40);
+        final[lead] = along(leadRest, rot(u, -side * (35 + rand() * 25) * DEG), d0 + 50 + rand() * 40);
+        bumpBy[lead] = hammer;
+      }
     }
   }
 
@@ -220,6 +271,27 @@ export function planEnd(count: number, chosenIdx: number, rand: () => number = M
   }
   const minD = d0 + WIN_MARGIN;
   const clear = (p: Vec) => distanceToButton(p) >= minD && taken.every((q) => dist(p, q) >= MIN_SEP);
+
+  // Nobody glides through anybody: a spot only counts as open for thrower `i`
+  // if the straight slide to it misses everyone who is on the ice by then, the
+  // spot itself is off the line of everyone who slides or is knocked later,
+  // and the slide never meets a wave-mate's mid-ice. Only the scripted bumps
+  // touch. It only shapes the theatre: the pick was drawn before any of this.
+  const planned: number[] = [];
+  for (let i = 0; i < count; i++) if (final[i]) planned.push(i);
+  const open = (i: number, p: Vec): boolean => {
+    const from = starts[i];
+    for (const j of planned) {
+      const fj = final[j]!;
+      const rj = rest[j] ?? fj;
+      if (launchAt[j] < launchAt[i]) {
+        if (segDist(from, p, rj) < LANE || segDist(from, p, fj) < LANE) return false;
+      } else if (segDist(starts[j], rj, p) < LANE) return false;
+      if (rj !== fj && segDist(rj, fj, p) < LANE) return false;
+      if (meet(from, p, launchAt[i], starts[j], rj, launchAt[j])) return false;
+    }
+    return true;
+  };
   const x0 = RINK.HOG_X, x1 = RINK.R - RINK.EDGE, y0 = RINK.T + RINK.EDGE, y1 = RINK.B - RINK.EDGE;
   let housed = 0;
   for (let r = 0; r < count; r++) {
@@ -232,17 +304,25 @@ export function planEnd(count: number, chosenIdx: number, rand: () => number = M
         ? polar(minD + rand() * (RINK.HOUSE_R - RINK.PENGUIN_R - minD), rand() * TAU)
         : { x: x0 + rand() * (x1 - x0), y: y0 + rand() * (y1 - y0) };
       if (!inHouse && distanceToButton(p) < RINK.HOUSE_R + RINK.PENGUIN_R) continue;
-      if (clear(p)) spot = p;
+      if (clear(p) && open(i, p)) spot = p;
     }
-    for (let y = y0; y <= y1 && !spot; y += 10) {
-      for (let x = x0; x <= x1 && !spot; x += 10) {
-        if (clear({ x, y })) spot = { x, y };
+    // A crowded sheet: sweep it for an open spot, then settle for any free one.
+    for (let tries = 0; tries < 240 && !spot; tries++) {
+      const p = { x: x0 + rand() * (x1 - x0), y: y0 + rand() * (y1 - y0) };
+      if (clear(p) && open(i, p)) spot = p;
+    }
+    for (const strict of [true, false]) {
+      for (let y = y0; y <= y1 && !spot; y += 6) {
+        for (let x = x0; x <= x1 && !spot; x += 6) {
+          if (clear({ x, y }) && (!strict || open(i, { x, y }))) spot = { x, y };
+        }
       }
     }
     if (!spot) throw new Error(`planEnd: no resting spot for ${count} penguins`);
     if (inHouse) housed++;
     final[i] = spot;
     taken.push(spot);
+    planned.push(i);
   }
 
   // 5. Assemble, and time the scripted bumps.
@@ -277,6 +357,15 @@ export function planEnd(count: number, chosenIdx: number, rand: () => number = M
       if (pv.arriveAt + 0.01 > at || knock < MIN_SEP || knock > 150) continue;
       if ((pv.final.x - pb.final.x) * dir.x + (pv.final.y - pb.final.y) * dir.y <= 0) continue;
       if (penguins.some((o, j) => j !== b && j !== v && (dist(o.final, spot) < MIN_SEP || dist(o.rest, spot) < MIN_SEP))) continue;
+      // The victim's new slide, its new spot and the knock must all stay clear of everyone else.
+      if (penguins.some((o, j) => j !== b && j !== v && (
+        (o.launchAt < pv.launchAt
+          ? segDist(pv.start, spot, o.rest) < LANE || segDist(pv.start, spot, o.final) < LANE
+          : segDist(o.start, o.rest, spot) < LANE)
+        || segDist(spot, pv.final, o.rest) < LANE || segDist(spot, pv.final, o.final) < LANE
+        || (o.bump !== null && segDist(o.rest, o.final, spot) < LANE)
+        || meet(pv.start, spot, pv.launchAt, o.start, o.rest, o.launchAt)
+      ))) continue;
       pv.rest = spot;
       pv.bump = { by: b, at, until: at + CURL_PLAN.BUMP };
       used.add(b);
