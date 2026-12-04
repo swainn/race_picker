@@ -587,6 +587,8 @@ export interface SleighOptions {
   dangle: number;
   holding: boolean;
   now: number;
+  /** Sideways swing of a dangling present, in px toward the team's heading. Default 0. */
+  sway?: number;
 }
 
 /** Half the present's box, in present units. */
@@ -598,7 +600,8 @@ const DEER_Y = -26;
 /**
  * Sleigh and reindeer; (x, y) is the point the ribbon hangs from, under the
  * sleigh's floor. A dangling present is centred `dangle` px below it, so the
- * end of the ribbon is (x, y + dangle). The team faces `dir`.
+ * end of the ribbon is (x, y + dangle), moved `sway * dir` px sideways when it
+ * swings. The team faces `dir`.
  */
 export function drawSleigh(
   ctx: CanvasRenderingContext2D,
@@ -612,13 +615,16 @@ export function drawSleigh(
 
   // A lowered present comes out from under the floor, so it goes in first.
   if (o.holding && o.dangle > 0) {
+    // The ribbon pivots under the floor, so the present tilts with its swing.
+    const sway = o.sway ?? 0;
+    const tilt = Math.atan2(sway, o.dangle + 6);
     ctx.strokeStyle = '#ffd35a';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(0, -6);
-    ctx.lineTo(0, o.dangle - PRESENT_HALF - 3);
+    ctx.lineTo(sway * ((o.dangle - PRESENT_HALF - 3 + 6) / (o.dangle + 6)), o.dangle - PRESENT_HALF - 3);
     ctx.stroke();
-    drawPresent(ctx, 0, o.dangle, 1, 0);
+    drawPresent(ctx, sway, o.dangle, 1, -tilt);
   }
 
   // Traces from the sleigh to each harness, under the deer.
