@@ -9,6 +9,17 @@ import { isGlobalMuted } from '../../../utils/globalAudioStore';
 let muted = false;
 let musicMuted = false;
 let trackTimer: number | null = null;
+/** Bumped by cancelPendingSounds; a delayed note from an older epoch stays silent. */
+let epoch = 0;
+
+/**
+ * Silence notes already scheduled on a timer (the rip's tail, the rest of a
+ * fanfare). Called when the mode unmounts, so a reset or a mode switch
+ * mid-round leaves nothing sounding afterward.
+ */
+export function cancelPendingSounds(): void {
+  epoch++;
+}
 
 export function resumeUnwrapAudio(): void {
   resumeSharedAudio();
@@ -39,8 +50,9 @@ export function playRustle(): void {
 export function playRip(): void {
   if (muted) return;
   noise(0.3, 0.32, 6500, 700);
+  const e = epoch;
   setTimeout(() => {
-    if (!muted) noise(0.16, 0.2, 2400, 500);
+    if (!muted && e === epoch) noise(0.16, 0.2, 2400, 500);
   }, 90);
 }
 
@@ -64,9 +76,10 @@ export function playFanfare(): void {
   if (muted) return;
   const ctx = getAudioContext();
   if (!ctx || isGlobalMuted()) return;
+  const e = epoch;
   [523, 659, 784, 1047, 1319].forEach((f, i) =>
     setTimeout(() => {
-      if (!muted) tone(f, 0.26, 'square', 0.055);
+      if (!muted && e === epoch) tone(f, 0.26, 'square', 0.055);
     }, i * 110)
   );
 }

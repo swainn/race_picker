@@ -260,3 +260,17 @@ export const cornMazeTheme: WinnerTheme = {
   letterSpacing: '1px',
   buttonStyle: 'solid',
 };
+
+/** Present Unwrap — ribbon red and gold on an evergreen. */
+export const presentUnwrapTheme: WinnerTheme = {
+  accent: '#E63946',
+  accentSoft: 'rgba(230, 57, 70, 0.45)',
+  bgGradient: 'linear-gradient(145deg, #1f5a3a, #0b2a1b)',
+  finalsAccent: FINALS_GOLD,
+  finalsAccentSoft: FINALS_GOLD_SOFT,
+  finalsBgGradient: FINALS_GOLD_GRADIENT,
+  headlineColor: '#FFD77A',
+  fontFamily: '"Arial Black", system-ui, sans-serif',
+  letterSpacing: '1px',
+  buttonStyle: 'solid',
+};

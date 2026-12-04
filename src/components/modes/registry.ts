@@ -10,6 +10,7 @@ import {
   pieEatingTheme,
   turkeyEscapeTheme,
   cornMazeTheme,
+  presentUnwrapTheme,
   pokerTheme,
   battleBotsTheme,
   battleshipTheme,
@@ -40,6 +41,7 @@ import { TrickOrTreatSettings } from './TrickOrTreatMode/TrickOrTreatSettings';
 import { PieEatingSettings } from './PieEatingMode/PieEatingSettings';
 import { TurkeyEscapeSettings } from './TurkeyEscapeMode/TurkeyEscapeSettings';
 import { CornMazeSettings } from './CornMazeMode/CornMazeSettings';
+import { PresentUnwrapSettings } from './PresentUnwrapMode/PresentUnwrapSettings';
 
 // Mode views are code-split: each mode's chunk (engine, drawing, audio, CSS)
 // loads on first use instead of in the initial bundle. Settings panels stay
@@ -67,6 +69,7 @@ const TrickOrTreatMode = lazy(() => import('./TrickOrTreatMode/TrickOrTreatMode'
 const PieEatingMode = lazy(() => import('./PieEatingMode/PieEatingMode').then((m) => ({ default: m.PieEatingMode })));
 const TurkeyEscapeMode = lazy(() => import('./TurkeyEscapeMode/TurkeyEscapeMode').then((m) => ({ default: m.TurkeyEscapeMode })));
 const CornMazeMode = lazy(() => import('./CornMazeMode/CornMazeMode').then((m) => ({ default: m.CornMazeMode })));
+const PresentUnwrapMode = lazy(() => import('./PresentUnwrapMode/PresentUnwrapMode').then((m) => ({ default: m.PresentUnwrapMode })));
 
 export interface ModeRegistryEntry {
   View: ComponentType<ModeViewProps>;
@@ -115,6 +118,8 @@ export const MODE_REGISTRY: Record<GameMode, ModeRegistryEntry> = {
   'turkey-escape':   { View: TurkeyEscapeMode, Settings: TurkeyEscapeSettings, theme: turkeyEscapeTheme, label: '🦃 Turkey Escape', survivalOrder: true },
   // First out of the maze is the pick, so this orders like Racing: first out places first.
   'corn-maze':       { View: CornMazeMode, Settings: CornMazeSettings, theme: cornMazeTheme, label: '🌽 Corn Maze' },
+  // The last tag left on the garland is the pick, so this orders like Racing: first unwrapped places first.
+  'present-unwrap':  { View: PresentUnwrapMode, Settings: PresentUnwrapSettings, theme: presentUnwrapTheme, label: '🎄 Present Unwrap' },
 };
 
 /** Labels lead with an emoji, so sort on the name that follows it. */

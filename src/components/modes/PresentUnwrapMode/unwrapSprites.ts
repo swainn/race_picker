@@ -576,11 +576,48 @@ function drawRug(ctx: CanvasRenderingContext2D): void {
   }
 }
 
+/**
+ * The wallpaper and floor never change, and filling them is most of the
+ * room's cost at device resolution, so they are painted once per backing-store
+ * size onto an offscreen canvas and blitted each frame.
+ */
+let staticRoom: { canvas: HTMLCanvasElement; key: string } | null = null;
+
+function drawStaticRoom(ctx: CanvasRenderingContext2D): void {
+  const m = ctx.getTransform();
+  // Only a plain scale-and-translate maps the cached pixels one to one.
+  if (typeof document === 'undefined' || m.b !== 0 || m.c !== 0) {
+    drawWallpaper(ctx);
+    drawFloor(ctx);
+    return;
+  }
+  const { width, height } = ctx.canvas;
+  const key = `${width}x${height}:${m.a},${m.d},${m.e},${m.f}`;
+  if (!staticRoom || staticRoom.key !== key) {
+    const canvas = staticRoom?.canvas ?? document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const off = canvas.getContext('2d');
+    if (!off) {
+      drawWallpaper(ctx);
+      drawFloor(ctx);
+      return;
+    }
+    off.setTransform(m);
+    drawWallpaper(off);
+    drawFloor(off);
+    staticRoom = { canvas, key };
+  }
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(staticRoom.canvas, 0, 0);
+  ctx.restore();
+}
+
 /** The living room on Christmas morning. Everything behind the garland and present. */
 export function drawRoom(ctx: CanvasRenderingContext2D, now: number): void {
   ctx.save();
-  drawWallpaper(ctx);
-  drawFloor(ctx);
+  drawStaticRoom(ctx);
   drawWindow(ctx, now);
   drawFireplace(ctx, now);
   drawTree(ctx, now);
@@ -1116,6 +1153,51 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, max: number): stri
   return s.trimEnd() + '…';
 }
 
+/** Width available to the name on a tag's strip, in tag units. */
+const LABEL_MAX = UNWRAP.TAG_W - 10;
+const LABEL_SIZES = [9, 8.5, 8];
+const labelFont = (px: number) => `bold ${px}px system-ui, sans-serif`;
+
+interface Label {
+  text: string;
+  px: number;
+}
+
+/** Fitted labels by name. Measuring is costly and the answer never changes. */
+const labelCache = new Map<string, Label>();
+
+/**
+ * What to print on a tag's name strip: the whole name if it fits at any
+ * label size, else the first name, and only then an ellipsis. The initials
+ * on the face already tell apart two people with the same first name.
+ */
+function fitLabel(ctx: CanvasRenderingContext2D, name: string): Label {
+  const hit = labelCache.get(name);
+  if (hit) return hit;
+  const full = name.trim();
+  const first = full.split(/\s+/)[0] ?? full;
+  let label: Label | null = null;
+  ctx.save();
+  for (const text of first === full ? [full] : [full, first]) {
+    for (const px of LABEL_SIZES) {
+      ctx.font = labelFont(px);
+      if (ctx.measureText(text).width <= LABEL_MAX) {
+        label = { text, px };
+        break;
+      }
+    }
+    if (label) break;
+  }
+  if (!label) {
+    const px = LABEL_SIZES[LABEL_SIZES.length - 1];
+    ctx.font = labelFont(px);
+    label = { text: fitText(ctx, first, LABEL_MAX), px };
+  }
+  ctx.restore();
+  labelCache.set(name, label);
+  return label;
+}
+
 /**
  * A luggage-label gift tag centred on (x, y), hanging on a short string from
  * the cord just above it. `scale` sizes the tag; the string stays STRING px.
@@ -1225,11 +1307,12 @@ export function drawTag(ctx: CanvasRenderingContext2D, x: number, y: number, sca
   ctx.beginPath();
   ctx.roundRect(-hw + 3, NY, TW - 6, NH, 2.5);
   ctx.fill();
-  ctx.font = 'bold 9px system-ui, sans-serif';
+  const label = fitLabel(ctx, o.name);
+  ctx.font = labelFont(label.px);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#2a1a10';
-  ctx.fillText(fitText(ctx, o.name, TW - 10), 0, NY + NH / 2 + 0.5);
+  ctx.fillText(label.text, 0, NY + NH / 2 + 0.5);
   ctx.restore();
 
   // String from the cord down through the hole, drawn last so it threads it
