@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import type { Ship } from './battleshipPlacement';
 import { cellKey } from './battleshipPlacement';
+import { useFestive } from '../../../utils/festiveStore';
+import { drawBauble, drawBulbsAlong, drawSnowflake, festiveColor } from '../../../utils/festiveDraw';
 import type { RoundState, ShotResult, ShotType } from './battleshipTargeting';
 import {
   ARC_PROJECTILE_RADIUS,
@@ -169,6 +171,20 @@ function drawShipOutline(
   ctx.restore();
 }
 
+/** Christmas mode: a row of bulbs from bow to stern of a ship that is already on show. */
+function drawShipLights(ctx: CanvasRenderingContext2D, ship: Ship, cell: number, now: number, alpha: number) {
+  const b = shipBounds(ship, cell);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  const r = Math.max(1.6, cell * 0.07);
+  if (b.w >= b.h) {
+    drawBulbsAlong(ctx, b.x0 + 3, b.y0 + b.h / 2, b.x0 + b.w - 3, b.y0 + b.h / 2, cell * 0.5, now, ship.entryId, r);
+  } else {
+    drawBulbsAlong(ctx, b.x0 + b.w / 2, b.y0 + 3, b.x0 + b.w / 2, b.y0 + b.h - 3, cell * 0.5, now, ship.entryId, r);
+  }
+  ctx.restore();
+}
+
 function shipFullyCommitted(ship: Ship, committedHits: Set<string>): boolean {
   return ship.cells.every((c) => committedHits.has(cellKey(c)));
 }
@@ -178,7 +194,9 @@ function drawShips(
   ships: Ship[],
   cell: number,
   visibility: Visibility,
-  committedHits: Set<string>
+  committedHits: Set<string>,
+  festive: boolean,
+  now: number
 ) {
   const ox = CANNON_PAD;
   const oy = CANNON_PAD;
@@ -201,10 +219,13 @@ function drawShips(
       ctx.restore();
       continue;
     }
+    // Lights only ever go on a ship this setting already shows.
     if (visibility === 'visible') {
       drawShipOutline(ctx, ship, cell, 0.55);
+      if (festive) drawShipLights(ctx, ship, cell, now, 1);
     } else if (visibility === 'ghosted') {
       drawShipOutline(ctx, ship, cell, 0.18);
+      if (festive) drawShipLights(ctx, ship, cell, now, 0.45);
     }
   }
 }
@@ -218,7 +239,8 @@ function drawShots(
   committedHits: Set<string>,
   committedMisses: Set<string>,
   freshHitCells: Set<string>,
-  freshMissCells: Set<string>
+  freshMissCells: Set<string>,
+  festive: boolean
 ) {
   const ox = CANNON_PAD;
   const oy = CANNON_PAD;
@@ -227,6 +249,11 @@ function drawShots(
       const k = cellKey(c);
       if (!committedMisses.has(k)) continue;
       if (freshMissCells.has(k)) continue; // fresh ones are drawn by impact effect
+      if (festive) {
+        // Christmas mode: a miss leaves a snowflake on the water.
+        drawSnowflake(ctx, ox + c.x * cell + cell / 2, oy + c.y * cell + cell / 2, cell * 0.24, (c.x * 3 + c.y) * 0.4);
+        continue;
+      }
       ctx.save();
       ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
       ctx.beginPath();
@@ -260,6 +287,11 @@ function drawShots(
           );
           ctx.restore();
         }
+      }
+      if (festive) {
+        // Christmas mode: a hit is marked with a red bauble.
+        drawBauble(ctx, ox + c.x * cell + cell / 2, oy + c.y * cell + cell / 2 + cell * 0.04, cell * 0.28, festiveColor(0));
+        continue;
       }
       ctx.save();
       ctx.fillStyle = 'rgba(255, 80, 80, 0.85)';
@@ -646,7 +678,8 @@ function drawWaterSplash(
   cx: number,
   cy: number,
   ageMs: number,
-  cell: number
+  cell: number,
+  festive = false
 ) {
   const t = Math.min(1, ageMs / SPLASH_ANIM_MS);
 
@@ -675,6 +708,11 @@ function drawWaterSplash(
     const dy = Math.sin(a) * dropletDist - t * cell * 0.2;
     const r = 2.5 * (1 - t * 0.4);
     if (r <= 0) continue;
+    if (festive) {
+      // Christmas mode: the splash throws snowflakes rather than droplets.
+      drawSnowflake(ctx, cx + dx, cy + dy, r * 1.8, a + t * 2);
+      continue;
+    }
     ctx.beginPath();
     ctx.arc(cx + dx, cy + dy, r, 0, Math.PI * 2);
     ctx.fill();
@@ -759,7 +797,8 @@ function drawImpactEffects(
   cell: number,
   now: number,
   freshHitCells: Set<string>,
-  freshMissCells: Set<string>
+  freshMissCells: Set<string>,
+  festive: boolean
 ) {
   const ox = CANNON_PAD;
   const oy = CANNON_PAD;
@@ -780,7 +819,7 @@ function drawImpactEffects(
       if (ageMs > SPLASH_ANIM_MS) continue;
       const cx = ox + m.x * cell + cell / 2;
       const cy = oy + m.y * cell + cell / 2;
-      drawWaterSplash(ctx, cx, cy, ageMs, cell);
+      drawWaterSplash(ctx, cx, cy, ageMs, cell, festive);
       freshMissCells.add(cellKey(m));
     }
 
@@ -808,6 +847,8 @@ export function BattleshipGrid({
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rafRef = useRef<number | null>(null);
+  // Drawn from an effect, so the Christmas switch is one of its dependencies.
+  const festive = useFestive();
 
   const cell = cellPxFor(gridSize);
   const dim = gridSize * cell + CANNON_PAD * 2;
@@ -827,7 +868,7 @@ export function BattleshipGrid({
     ctx.fillRect(0, 0, dimLocal, dimLocal);
 
     drawGrid(ctx, state.gridSize, cellLocal);
-    drawShips(ctx, state.ships, cellLocal, visibility, committedHitsRef.current);
+    drawShips(ctx, state.ships, cellLocal, visibility, committedHitsRef.current, festive, now);
 
     // Track which cells are currently mid-impact-animation so drawShots can
     // skip drawing their static markers (the impact effect owns the visuals
@@ -840,7 +881,8 @@ export function BattleshipGrid({
       cellLocal,
       now,
       freshHitCells,
-      freshMissCells
+      freshMissCells,
+      festive
     );
 
     drawShots(
@@ -852,7 +894,8 @@ export function BattleshipGrid({
       committedHitsRef.current,
       committedMissesRef.current,
       freshHitCells,
-      freshMissCells
+      freshMissCells,
+      festive
     );
     drawCannons(ctx, dimLocal, dimLocal, cannonAnglesRef.current);
     drawProjectiles(ctx, projectilesRef.current, dimLocal, dimLocal, now);
@@ -904,7 +947,7 @@ export function BattleshipGrid({
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [frameKey, visibility, crownedEntryId]);
+  }, [frameKey, visibility, crownedEntryId, festive]);
 
   // Ship labels — HTML overlay; stay visible even after the ship is sunk so
   // the grid keeps showing which participant occupied which position.
