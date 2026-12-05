@@ -47,7 +47,7 @@ All modes share the same participant list and saved groups. Modes with a 🎛 Se
 
 ## Christmas Mode
 
-Turn it on from the **🎄 Christmas** item in the ☰ header menu; the choice is remembered between visits. It changes appearance only: no pick, timing or result ever reads it, so it has no effect on who wins. Everywhere in the app it adds falling snow, a green header with a string of twinkling lights, a 🎄 in the title, red-and-green winner cards with festive confetti, and red-and-green borders on the settings, participant and standings dialogs (snow and lights stop under reduced-motion). Thirteen modes also get touches on the canvas itself:
+Turn it on from the **🎄 Christmas** item in the ☰ header menu; the choice is remembered between visits. It changes appearance only: no pick, timing or result ever reads it, so it has no effect on who wins. Everywhere in the app it adds falling snow, a green header with a string of twinkling lights, a 🎄 in the title, red-and-green winner cards with festive confetti, and red-and-green borders on the settings, participant and standings dialogs (snow and lights stop under reduced-motion). Every mode except Trick-or-Treat also gets touches on the canvas itself:
 
 - **🏁 Racing** — Santa hats on the racers, snow along the track edges
 - **🎯 Plinko** — pegs become coloured baubles, balls wear hats
@@ -62,6 +62,16 @@ Turn it on from the **🎄 Christmas** item in the ☰ header menu; the choice i
 - **🎄 Present Unwrap** — baubles hanging from the garlands between the tags (where the tags leave room)
 - **🛷 Santa's Chimney Drop** — lights along every house's roof; the chosen house swaps to its own delivery lights and glow
 - **🧊 Icicle Drop** — Santa hats in place of the bobble hats (also on a buried figure's mound) and lights under each eave
+- **🏍️ Light Cycles** — every trail is a string of twinkling bulbs, and a crash scatters snowflakes
+- **🚢 Battleship** — bulbs from bow to stern on ships that are shown (never on hidden ones), snowflake misses and red-bauble hits
+- **🥋 Kung Fu** — hats on the fighters, bulbs round the pillar and snowfall over the arena
+- **👾 Space Invaders / 🛡️ Space Defenders** — hats on every participant, candy-cane shots and snow on the bunkers
+- **🥊 Street Duel** — hats on both fighters (vector and pixel graphics), lights across the stage, snow along the ground and snowfall
+- **🛸 Alien Abduction** — hats on the abductees, snowflakes rising in the beam and Christmas colours on the saucer's rim lights
+- **🃏 Poker Night** — hats on the players, bulbs round the table rail, red hole-card backs and green community-card backs
+- **🐦 Angry Birds** — hats on the birds and pigs, snow on the blocks and the ground, a bauble on each beam
+- **🦃 Turkey Escape** — hats on the turkeys, snow on the fence rails and lights along the barn roof
+- **🌽 Corn Maze** — snow along every corn row, hats on the runners and lights over the exit
 
 ## Screenshots
 
