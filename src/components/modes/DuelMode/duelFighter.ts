@@ -1,5 +1,6 @@
 import { DL, type DuelFighter, type DuelFx, type DuelProjectile, type StageId } from './duelEngine';
 import type { WeaponKind } from './duelCharacters';
+import { drawSantaHat } from '../../../utils/festiveDraw';
 
 /* Deterministic star/detail field so backdrops don't twinkle. */
 function seeded(n: number): () => number {
@@ -871,7 +872,8 @@ export function drawFighter(
   ctx: CanvasRenderingContext2D,
   f: DuelFighter,
   _img: HTMLImageElement | null,
-  now: number
+  now: number,
+  santaHat = false
 ): void {
   const v = f.character.visual;
   // Build scaling: wider/taller bodies per archetype.
@@ -1417,6 +1419,10 @@ export function drawFighter(
       // Exhaustiveness guard: a new Headgear member must be drawn here.
       ((_: never) => _)(v.headgear);
   }
+
+  // Christmas mode: a hat over whatever the character already wears, in the
+  // fighter's own frame so it leans, jumps and falls with the head.
+  if (santaHat) drawSantaHat(ctx, hx, hy - 1, 8);
 
   ctx.restore();
 }

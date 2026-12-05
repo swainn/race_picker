@@ -17,6 +17,7 @@
  */
 import { DL, type DuelFighter, type DuelMoveId, type DuelState } from './duelEngine';
 import type { CharacterVisual, DuelCharacter, Headgear } from './duelCharacters';
+import { drawSantaHat } from '../../../utils/festiveDraw';
 
 export const PIXEL_SCALE = 3; // world px per sprite cell
 /** Downscale factor of the whole-frame low-res pass (scene, HUD, text).
@@ -829,6 +830,8 @@ export function poseFor(f: PoseInput, now: number): { pose: PoseId; rotate90: bo
 // ---------------------------------------------------------------------------
 
 const CELL = PIXEL_SCALE;
+/** Cells from a body's head anchor to the middle of the head. */
+const HEAD_HALF_CELLS = 2;
 
 function drawGrid(
   ctx: CanvasRenderingContext2D,
@@ -958,7 +961,8 @@ function drawPixelWeapon(
 export function drawPixelFighter(
   ctx: CanvasRenderingContext2D,
   f: DuelFighter,
-  now: number
+  now: number,
+  santaHat = false
 ): void {
   const v = f.character.visual;
   const palette = resolvePalette(v);
@@ -1030,6 +1034,13 @@ export function drawPixelFighter(
 
   if (grid.head) {
     drawOverlay(ctx, grid, HEADGEAR_SPRITES[v.headgear], palette);
+    // Christmas mode: a hat on the head anchor; it pixelates through the
+    // low-res pass like everything else. The flat KO sprite goes without.
+    if (santaHat && pose !== 'ko') {
+      const [hr, hc] = grid.head;
+      const r = 2.5 * CELL;
+      drawSantaHat(ctx, (hc - grid.anchorX + HEAD_HALF_CELLS) * CELL, (hr - grid.rows.length) * CELL + 0.8 * r, r);
+    }
   }
 
   // Held weapon (galaxy roster), drawn from the grid's hand anchor.

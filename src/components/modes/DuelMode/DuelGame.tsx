@@ -30,6 +30,8 @@ import {
 } from './duelFighter';
 import { useDuelSettings, duelSpeedFactor } from './duelSettingsStore';
 import { drawPixelFighter, LOWRES_FACTOR } from './duelPixelArt';
+import { isFestive } from '../../../utils/festiveStore';
+import { drawLightString, drawSnowCap, drawSnowfall } from '../../../utils/festiveDraw';
 import * as audio from './duelAudio';
 import './DuelGame.css';
 
@@ -577,13 +579,33 @@ export function DuelGame(props: Props) {
   // ---- Rendering --------------------------------------------------------
   // Fighter painter dispatch: vector art or hand-authored pixel sprites.
   const paintFighter = (ctx: CanvasRenderingContext2D, f: DuelFighter, now: number) => {
-    if (graphicsRef.current === 'pixel') drawPixelFighter(ctx, f, now);
-    else drawFighter(ctx, f, imgOf(f.entry), now);
+    // Read as each frame is painted, so toggling never restarts the loop.
+    if (graphicsRef.current === 'pixel') drawPixelFighter(ctx, f, now, isFestive());
+    else drawFighter(ctx, f, imgOf(f.entry), now, isFestive());
+  };
+
+  /** Christmas mode, behind the fighters: lights across the stage and snow on the ground line. */
+  const paintFestiveStage = (ctx: CanvasRenderingContext2D, now: number) => {
+    if (!isFestive()) return;
+    const SPANS = 8;
+    const at = (k: number) => {
+      const u = k / SPANS;
+      // Two swags, pinned at the edges and the middle.
+      const swag = Math.abs(Math.sin(u * Math.PI * 2));
+      return { x: u * DL.CANVAS_W, y: 78 + 16 * swag };
+    };
+    for (let k = 0; k < SPANS; k++) {
+      const a = at(k);
+      const b = at(k + 1);
+      drawLightString(ctx, a.x, a.y, b.x, b.y, 3, now + k * 173);
+    }
+    drawSnowCap(ctx, 0, DL.GROUND_Y - 1, DL.CANVAS_W, 5);
   };
 
   const drawScene = (ctx: CanvasRenderingContext2D, now: number, withBars: boolean) => {
     const pixelFonts = graphicsRef.current === 'pixel';
     drawStage(ctx, stageRef.current, now, themeRef.current === 'galaxy');
+    paintFestiveStage(ctx, now);
     for (const pr of projRef.current) drawDuelProjectile(ctx, pr);
     const f1 = f1Ref.current;
     const f2 = f2Ref.current;
@@ -602,6 +624,7 @@ export function DuelGame(props: Props) {
       ctx.fillRect(0, 0, DL.CANVAS_W, DL.GROUND_Y);
       ctx.restore();
     }
+    if (isFestive()) drawSnowfall(ctx, DL.CANVAS_W, DL.GROUND_Y, now, 30);
     drawCrowd(ctx, crowdRef.current, now, pixelFonts);
     if (withBars && f1 && f2) {
       const timer = Math.max(0, DL.ROUND_TIME_S - (now - fightStartRef.current) / 1000);
@@ -641,6 +664,7 @@ export function DuelGame(props: Props) {
     ctx.scale(zoom, zoom);
     ctx.translate(-fx, -fy);
     drawStage(ctx, stageRef.current, wallNow, themeRef.current === 'galaxy');
+    paintFestiveStage(ctx, wallNow);
     for (const pr of frame.projectiles) drawDuelProjectile(ctx, pr);
     const order = frame.f1.x <= frame.f2.x ? [frame.f1, frame.f2] : [frame.f2, frame.f1];
     for (const f of order) paintFighter(ctx, f, wallNow);
@@ -697,6 +721,7 @@ export function DuelGame(props: Props) {
       switch (phaseRef.current) {
         case 'ready': {
           drawStage(ctx, stageRef.current, now, themeRef.current === 'galaxy');
+          paintFestiveStage(ctx, now);
           crowdRef.current = p.entries.map((e) => ({ color: colorOf(e), name: e.name }));
           drawCrowd(ctx, crowdRef.current, now, graphicsRef.current === 'pixel');
           drawAnnounce(ctx, 'READY?', '#ffd23a', 0.8);
