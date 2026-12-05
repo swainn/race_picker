@@ -1,5 +1,6 @@
 import { PARK, RANK_SCALE } from './snowballEngine';
 import type { Side, VolleyPose } from './snowballEngine';
+import { drawBauble, drawLightString, drawSantaHat, festiveColor } from '../../../utils/festiveDraw';
 
 /**
  * Canvas drawing for Snowball Fight. Everything here is pure painting: the
@@ -200,7 +201,23 @@ function drawDriftCrest(ctx: CanvasRenderingContext2D, curve: (x: number) => num
 }
 
 /** The winter park behind the forts: sky, two rows of pines, rolling drifts, and falling snow. */
-export function drawPark(ctx: CanvasRenderingContext2D, now: number): void {
+/** Christmas mode: a few baubles hung on the boughs of a near pine. */
+function drawPineBaubles(ctx: CanvasRenderingContext2D, p: Pine, index: number): void {
+  const { x, base, h } = p;
+  for (let k = 0; k < 3; k++) {
+    const top = base - h + k * h * 0.25;
+    const th = h * (0.36 + k * 0.04);
+    const half = h * (0.15 + 0.07 * k);
+    for (const side of [-1, 1]) {
+      const n = index * 6 + k * 2 + (side + 1) / 2;
+      const bx = x + side * half * (0.3 + hash(n + 71) * 0.35);
+      const by = top + th * (0.72 + hash(n + 13) * 0.14);
+      drawBauble(ctx, bx, by, Math.max(2, h * 0.036), festiveColor(n));
+    }
+  }
+}
+
+export function drawPark(ctx: CanvasRenderingContext2D, now: number, festive = false): void {
   // Pale winter sky with a low, washed-out sun.
   const sky = ctx.createLinearGradient(0, 0, 0, SNOW_TOP);
   sky.addColorStop(0, '#a9c9e4');
@@ -225,7 +242,10 @@ export function drawPark(ctx: CanvasRenderingContext2D, now: number): void {
   fillBelow(ctx, (x) => hillY(x) + 10 + 3 * Math.sin(x / 37), '#e6eef6');
 
   // Near row of pines.
-  for (const p of NEAR_PINES) drawPine(ctx, p, '#2f5e4c', '#244b3d', '#f7fbff');
+  NEAR_PINES.forEach((p, i) => {
+    drawPine(ctx, p, '#2f5e4c', '#244b3d', '#f7fbff');
+    if (festive) drawPineBaubles(ctx, p, i);
+  });
 
   // The snowfield, rolling in drifts toward the viewer.
   const field = ctx.createLinearGradient(0, SNOW_TOP - 10, 0, H);
@@ -414,6 +434,25 @@ export function drawFort(ctx: CanvasRenderingContext2D, side: Side): void {
   ctx.restore();
 }
 
+/** Christmas mode: a string of lights sagging between the two forts' flagpoles. */
+export function drawFortLights(ctx: CanvasRenderingContext2D, now: number): void {
+  const halfTop = (PARK.WALL_W * depthScale(WALL_TOP)) / 2;
+  const x0 = PARK.MID_X - PARK.WALL_GAP - halfTop;
+  const x1 = PARK.MID_X + PARK.WALL_GAP + halfTop;
+  const y = WALL_TOP - 30;
+  const SEGMENTS = 6;
+  const SAG = 12;
+  const at = (k: number) => {
+    const u = k / SEGMENTS;
+    return { x: lerp(x0, x1, u), y: y + SAG * 4 * u * (1 - u) };
+  };
+  for (let k = 0; k < SEGMENTS; k++) {
+    const a = at(k);
+    const b = at(k + 1);
+    drawLightString(ctx, a.x, a.y, b.x, b.y, 2, now + k * 137);
+  }
+}
+
 // ---------------------------------------------------------------------------
 // The kids
 
@@ -428,6 +467,8 @@ export interface KidOptions {
   /** 0..1 through the pose, for the wind-up and the duck. */
   poseT: number;
   now: number;
+  /** Christmas mode: a Santa hat in place of the bobble hat. */
+  santaHat?: boolean;
 }
 
 interface Palette {
@@ -510,7 +551,13 @@ function drawMitten(ctx: CanvasRenderingContext2D, x: number, y: number, angle: 
 }
 
 /** A bobble hat whose cuff sits on y = 0; the dome and the bobble rise above it. */
-function drawHat(ctx: CanvasRenderingContext2D, pal: Palette): void {
+function drawHat(ctx: CanvasRenderingContext2D, pal: Palette, santa = false): void {
+  if (santa) {
+    // It replaces the kid's own hat, so it stays in the head's frame and
+    // tilts with it. The face's centre is FACE_R below the cuff line here.
+    drawSantaHat(ctx, 0, FACE_Y - HAT_Y, FACE_R);
+    return;
+  }
   const domeR = 12.5;
   ctx.lineWidth = 1.5;
   ctx.strokeStyle = pal.outline;
@@ -758,7 +805,7 @@ function drawStandingKid(ctx: CanvasRenderingContext2D, o: KidOptions, pal: Pale
   ctx.restore();
   drawScarf(ctx, pal, Math.sin(o.now / 180 + phase) * 1.5 + windup * 3);
   ctx.translate(0, HAT_Y);
-  drawHat(ctx, pal);
+  drawHat(ctx, pal, o.santaHat);
   ctx.restore();
 
   for (const a of arms) if (a.layer === 'front') drawArm(ctx, a, pal);
@@ -791,7 +838,7 @@ function drawBuriedKid(ctx: CanvasRenderingContext2D, o: KidOptions, pal: Palett
   ctx.save();
   ctx.translate(-2, -16);
   ctx.rotate(-0.2);
-  drawHat(ctx, pal);
+  drawHat(ctx, pal, o.santaHat);
   ctx.beginPath();
   ctx.ellipse(1, -16.5, 7, 3, 0, 0, Math.PI * 2);
   outlineThenFill(ctx, '#ffffff', SNOW_EDGE, 0.5);

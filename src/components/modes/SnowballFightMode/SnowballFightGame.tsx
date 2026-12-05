@@ -3,6 +3,7 @@ import type { Entry } from '../../../types';
 import { MAX_PARTICIPANTS } from '../../../constants';
 import { generateColor } from '../../../utils/colors';
 import { getPreferredEntryImage } from '../../../utils/entryImages';
+import { isFestive } from '../../../utils/festiveStore';
 import { WinnerDialog } from '../../shared/WinnerDialog/WinnerDialog';
 import type { WinnerTheme } from '../themes';
 import {
@@ -25,6 +26,7 @@ import {
   drawBurial,
   drawCountdown,
   drawFort,
+  drawFortLights,
   drawKid,
   drawKidLabel,
   drawPark,
@@ -394,9 +396,12 @@ export function SnowballFightGame(props: Props) {
     // ---- Drawing ---------------------------------------------------------
     const draw = (now: number) => {
       const phase = phaseRef.current;
-      drawPark(ctx, now);
+      // Read every frame so toggling Christmas mode never restarts the loop.
+      const festive = isFestive();
+      drawPark(ctx, now, festive);
       drawFort(ctx, 0);
       drawFort(ctx, 1);
+      if (festive) drawFortLights(ctx, now);
 
       const kids = kidsRef.current;
       const spots = spotsRef.current;
@@ -420,6 +425,7 @@ export function SnowballFightGame(props: Props) {
           pose: poses[i].pose,
           poseT: poses[i].poseT,
           now,
+          santaHat: festive,
         });
       }
       // Names in a second pass, after every kid, so no rank covers another's.
