@@ -1,4 +1,6 @@
 import { SI, POWER_LABEL, type Fx, type Power, type SpaceFrame, type Variant } from './invadersEngine';
+import { isFestive } from '../../../utils/festiveStore';
+import { drawCandyStripe, drawSantaHat, drawSnowCap } from '../../../utils/festiveDraw';
 
 /* A stable starfield — generated once with a tiny LCG so it never twinkles
    (Math.random per frame would jitter it). */
@@ -223,6 +225,18 @@ export function drawParticipant(
     drawCannon(ctx, cx, cy, size, color);
   }
 
+  // Christmas mode: a hat on top of the sprite, its tip flopped left so it
+  // stays clear of the power badge at the top right. Appearance only; read as
+  // the frame is painted.
+  if (isFestive()) {
+    const hatR = size * 0.3;
+    const photo = !!img && img.complete && img.naturalWidth > 0;
+    // Where the sprite's top is: the cell edge for a photo, the alien's crown,
+    // or the cannon's dome just under its barrel.
+    const top = photo ? cy - size / 2 : variant === 'invaders' ? cy - size * 0.36 : cy - size * 0.2;
+    drawSantaHat(ctx, cx, top + 0.8 * hatR, hatR, true);
+  }
+
   // Shield bubble (intact protection).
   if (shielded) {
     ctx.save();
@@ -270,6 +284,12 @@ export function drawShot(
   color: string,
   kind: 'laser' | 'bomb'
 ): void {
+  // Christmas mode: shots are candy canes (a short one for a bomb).
+  if (isFestive()) {
+    if (kind === 'laser') drawCandyStripe(ctx, x, y - 9, x, y + 10, 4);
+    else drawCandyStripe(ctx, x, y - 8, x, y + 4, 5);
+    return;
+  }
   if (kind === 'laser') {
     ctx.save();
     // Fading upward trail.
@@ -367,6 +387,8 @@ export function drawShields(ctx: CanvasRenderingContext2D): void {
     ctx.arc(x, y + 18, 9, Math.PI, 0);
     ctx.fill();
     ctx.restore();
+    // Christmas mode: snow lying on the bunker.
+    if (isFestive()) drawSnowCap(ctx, x - 20, y + 1, 40, 5);
     ctx.fillStyle = '#3ad17a';
   }
 }

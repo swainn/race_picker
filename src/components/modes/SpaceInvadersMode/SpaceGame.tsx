@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useFestive } from '../../../utils/festiveStore';
 import type { Entry } from '../../../types';
 import { useReplayRecorder } from '../../../hooks/useReplayRecorder';
 import { getPreferredEntryImage } from '../../../utils/entryImages';
@@ -271,6 +272,10 @@ export function SpaceGame({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the isRacing/raceState transition only
   }, [isRacing, raceState]);
 
+  // The idle scene is painted once, so it re-runs when Christmas mode flips;
+  // the animated loops pick the switch up as they paint each frame.
+  const festive = useFestive();
+
   // ---- Static idle render -----------------------------------------------
   useEffect(() => {
     if (raceState !== 'ready') return;
@@ -299,7 +304,7 @@ export function SpaceGame({
       if (!im.complete) im.addEventListener('load', paintIdle, { once: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- redraw idle scene whenever roster/state changes
-  }, [raceState, entries, variant]);
+  }, [raceState, entries, variant, festive]);
 
   // ---- Reveal countdown -------------------------------------------------
   useEffect(() => {
