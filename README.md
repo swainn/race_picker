@@ -47,7 +47,7 @@ All modes share the same participant list and saved groups. Modes with a 🎛 Se
 
 ## Christmas Mode
 
-Turn it on from the **🎄 Christmas** item in the ☰ header menu; the choice is remembered between visits. It changes appearance only: no pick, timing or result ever reads it, so it has no effect on who wins. Everywhere in the app it adds falling snow, a green header with a string of twinkling lights, a 🎄 in the title, red-and-green winner cards with festive confetti, and red-and-green borders on the settings, participant and standings dialogs (snow and lights stop under reduced-motion). Eight modes also get touches on the canvas itself:
+Turn it on from the **🎄 Christmas** item in the ☰ header menu; the choice is remembered between visits. It changes appearance only: no pick, timing or result ever reads it, so it has no effect on who wins. Everywhere in the app it adds falling snow, a green header with a string of twinkling lights, a 🎄 in the title, red-and-green winner cards with festive confetti, and red-and-green borders on the settings, participant and standings dialogs (snow and lights stop under reduced-motion). Thirteen modes also get touches on the canvas itself:
 
 - **🏁 Racing** — Santa hats on the racers, snow along the track edges
 - **🎯 Plinko** — pegs become coloured baubles, balls wear hats
@@ -57,6 +57,11 @@ Turn it on from the **🎄 Christmas** item in the ☰ header menu; the choice i
 - **🕹 The Claw** — snow on the cabinet roof, a string of lights over the tank, hats on the toys
 - **🔨 Whac-a-Mole** — a snow-dusted lawn and hats on the moles
 - **🥧 Pie Eating Contest** — a light string either side of the banner title and hats on the eaters
+- **❄️ Snowball Fight** — Santa hats in place of the kids' bobble hats, baubles on the pines, and a string of lights between the forts' flagpoles
+- **🥌 Penguin Curling** — a Santa hat on each penguin and lights along the far snowbank
+- **🎄 Present Unwrap** — baubles hanging from the garlands between the tags (where the tags leave room)
+- **🛷 Santa's Chimney Drop** — lights along every house's roof; the chosen house swaps to its own delivery lights and glow
+- **🧊 Icicle Drop** — Santa hats in place of the bobble hats (also on a buried figure's mound) and lights under each eave
 
 ## Screenshots
 
