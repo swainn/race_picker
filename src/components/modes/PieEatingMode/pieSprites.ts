@@ -347,7 +347,8 @@ export function drawEater(
 
   if (o.hat) drawSantaHat(ctx, 0, headY, r);
 
-  if (o.stalled) drawDizzySwirl(ctx, 0, headY - r - 10, 8, o.now);
+  // With a hat on, the swirl circles above the hat's tip rather than across its cone.
+  if (o.stalled) drawDizzySwirl(ctx, 0, o.hat ? headY - 2.5 * r - 9 : headY - r - 10, 8, o.now);
 
   ctx.restore();
 }
