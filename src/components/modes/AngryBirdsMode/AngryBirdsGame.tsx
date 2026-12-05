@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react';
+import { isFestive } from '../../../utils/festiveStore';
+import { drawSnowCap } from '../../../utils/festiveDraw';
 import type { Entry } from '../../../types';
 import { generateColor } from '../../../utils/colors';
 import { getPreferredEntryImage } from '../../../utils/entryImages';
@@ -715,6 +717,8 @@ export function AngryBirdsGame(props: Props) {
       ctx.fillRect(0, AB.GROUND_Y, AB.CANVAS_W, 9);
       ctx.fillStyle = '#7A5A33';
       ctx.fillRect(0, AB.GROUND_Y + 28, AB.CANVAS_W, AB.CANVAS_H - AB.GROUND_Y - 28);
+      // Christmas mode: snow lying along the ground. Read as the frame is painted.
+      if (isFestive()) drawSnowCap(ctx, 0, AB.GROUND_Y + 2, AB.CANVAS_W, 6);
     };
 
     const drawBoard = (now: number) => {

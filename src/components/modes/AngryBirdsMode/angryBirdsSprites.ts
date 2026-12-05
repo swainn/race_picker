@@ -4,6 +4,24 @@
  * has to hand over a snapshot position and an angle.
  */
 import type { BlockKind, BlockMaterial } from './angryBirdsEngine';
+import { isFestive } from '../../../utils/festiveStore';
+import { drawBauble, drawSantaHat, drawSnowCap, festiveColor } from '../../../utils/festiveDraw';
+
+/** Christmas mode: an upright hat on a round sprite, faded with a ghosted one. */
+function drawSpriteHat(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, ghost = false): void {
+  if (!isFestive()) return;
+  ctx.save();
+  if (ghost) ctx.globalAlpha = 0.3;
+  drawSantaHat(ctx, x, y, r * 0.92);
+  ctx.restore();
+}
+
+/** Christmas mode, in a block's own frame: snow on its top face and a bauble on a beam. */
+function drawBlockTrim(ctx: CanvasRenderingContext2D, w: number, h: number, kind: BlockKind): void {
+  if (!isFestive()) return;
+  if (kind === 'beam') drawBauble(ctx, 0, 1, Math.max(2.5, Math.min(w, h) * 0.3), festiveColor(Math.round(w * 7 + h * 3)));
+  drawSnowCap(ctx, -w / 2 + 1, -h / 2, w - 2, Math.max(2, Math.min(5, h * 0.3)));
+}
 
 function darken(color: string, amount = 0.35): string {
   const hex = color.replace('#', '');
@@ -160,6 +178,7 @@ export function drawPig(
   }
 
   ctx.restore();
+  drawSpriteHat(ctx, x, y, r, opts.ghost);
 
   if (opts.initials) {
     ctx.save();
@@ -246,6 +265,7 @@ export function drawBird(
   ctx.fill();
 
   ctx.restore();
+  drawSpriteHat(ctx, x, y, r);
 
   if (opts.initials) {
     ctx.save();
@@ -294,6 +314,7 @@ export function drawBlock(
     // Ice takes the same fractures as everything else — it just gets there
     // soonest, so this branch must not skip them on its way out.
     drawCracks(ctx, w, h, damage);
+    drawBlockTrim(ctx, w, h, kind);
     ctx.restore();
     return;
   }
@@ -316,6 +337,7 @@ export function drawBlock(
     ctx.stroke();
   }
   drawCracks(ctx, w, h, damage);
+  drawBlockTrim(ctx, w, h, kind);
   ctx.restore();
 }
 
