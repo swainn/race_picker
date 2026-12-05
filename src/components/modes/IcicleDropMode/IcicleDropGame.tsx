@@ -5,17 +5,27 @@ import { getPreferredEntryImage } from '../../../utils/entryImages';
 import { WinnerDialog } from '../../shared/WinnerDialog/WinnerDialog';
 import type { WinnerTheme } from '../themes';
 import {
+  CRACK_SPAN,
+  DRIP,
   ICE,
   ICE_T,
+  RUN,
+  RUN_END,
   crackPulseAt,
   dripRateAt,
   fallTipY,
+  icicleXs,
   layoutSpots,
   pickDropped,
   planMelt,
+  planRuns,
+  runnerDir,
+  runnerDistance,
+  runnerX,
   wobbleAt,
   type DropSpot,
   type MeltEvent,
+  type RunPlan,
 } from './icicleEngine';
 import {
   drawBuried,
@@ -59,11 +69,25 @@ interface Figure {
   color: string;
   initials: string;
   avatar: HTMLImageElement | null;
+  /** Tier and starting place; `spot.x` is where they stand until the sun is out. */
   spot: DropSpot;
-  /** Its icicle has cracked this round (a fake-out, or the real one's warning). */
-  cracked: boolean;
-  /** Its icicle has landed on it. */
+  /** Their beat for the round. Null in the lobby, where everyone stands. */
+  run: RunPlan | null;
+  /** An icicle has landed on it. */
   buried: boolean;
+}
+
+/** One icicle of the fringe along a tier's eave. */
+interface Icicle {
+  /** The tier's lines with this icicle's own x. */
+  spot: DropSpot;
+  row: number;
+  /** Index into icicleXs(). */
+  k: number;
+  /** Melt time at which it last cracked, or -1. */
+  crackedAt: number;
+  /** It has come down. */
+  fallen: boolean;
   /** Drips accumulated toward the next release; each whole number crossed lets one go. */
   dripPhase: number;
 }
@@ -169,6 +193,9 @@ export function IcicleDropGame(props: Props) {
    */
   const phaseURef = useRef(0);
   const figuresRef = useRef<Figure[]>([]);
+  const iciclesRef = useRef<Icicle[]>([]);
+  /** The icicle that falls this round, as an index into iciclesRef. */
+  const fallingRef = useRef(-1);
   const dropsRef = useRef<Drop[]>([]);
   const rosterSigRef = useRef('');
   /** The scene on show is the session-over one: the champion alone. */
@@ -192,7 +219,7 @@ export function IcicleDropGame(props: Props) {
     phaseURef.current = 0;
   };
 
-  /** Stand everyone under the eaves (also used between rounds). */
+  /** Stand everyone under the eaves' fringe of icicles (also used between rounds). */
   const seedFigures = (list: Entry[]) => {
     const initials = computeInitials(list);
     const spots = layoutSpots(list.length);
@@ -205,12 +232,25 @@ export function IcicleDropGame(props: Props) {
         initials: initials[i],
         avatar: avatarsRef.current ? imageFor(getPreferredEntryImage(entry)) : null,
         spot: spots[i],
-        cracked: false,
+        run: null,
         buried: false,
-        // Staggered, so the first drips don't all let go together.
-        dripPhase: Math.random(),
       };
     });
+    // A full fringe along every tier's eave, whoever is underneath.
+    const tiers = new Map<number, DropSpot>();
+    for (const s of spots) if (!tiers.has(s.row)) tiers.set(s.row, s);
+    iciclesRef.current = [...tiers.values()].flatMap((tier) =>
+      icicleXs().map((x, k) => ({
+        spot: { ...tier, x },
+        row: tier.row,
+        k,
+        crackedAt: -1,
+        fallen: false,
+        // Staggered, so the first drips don't all let go together.
+        dripPhase: Math.random(),
+      })),
+    );
+    fallingRef.current = -1;
     dropsRef.current = [];
     overRef.current = false;
   };
@@ -223,6 +263,11 @@ export function IcicleDropGame(props: Props) {
     const chosen = pickDropped(p.entries);
     chosenRef.current = figuresRef.current.findIndex((f) => f.entry.id === chosen.id);
     eventsRef.current = planMelt(figuresRef.current.length, chosenRef.current);
+    // The runs are then laid out to put the chosen one under an icicle as it lands.
+    const script = planRuns(figuresRef.current.map((f) => f.spot), chosenRef.current);
+    figuresRef.current.forEach((f, i) => { f.run = script.runs[i] ?? null; });
+    const chosenRow = figuresRef.current[chosenRef.current]?.spot.row;
+    fallingRef.current = iciclesRef.current.findIndex((c) => c.row === chosenRow && c.k === script.icicle);
     cursorRef.current = 0;
     meltTRef.current = 0;
     declaredRef.current = false;
@@ -270,18 +315,36 @@ export function IcicleDropGame(props: Props) {
 
     const chosenFigure = (): Figure | undefined => figuresRef.current[chosenRef.current];
 
-    /** Let a drip go from the tip of figure i's icicle as it rocks right now. */
-    const releaseDrop = (fig: Figure, wobble: number, now: number) => {
-      const s = fig.spot.scale;
+    /** Run-clock time: 0 until the sun is out, RUN_END from the moment the icicle lands. */
+    const runClock = (): number => {
+      switch (phaseRef.current) {
+        case 'melt': return meltTRef.current * ICE_T.melt;
+        case 'fall': return ICE_T.melt + phaseURef.current * ICE_T.fall;
+        case 'puff':
+        case 'done': return RUN_END;
+        default: return 0;
+      }
+    };
+    /** Where a figure is right now: on its beat during a round, at its spot otherwise. */
+    const figureX = (fig: Figure): number => (fig.run ? runnerX(fig.run, runClock()) : fig.spot.x);
+
+    const crackPulse = (c: Icicle, t: number): number =>
+      c.crackedAt >= 0 && t < c.crackedAt + CRACK_SPAN ? 1 - (t - c.crackedAt) / CRACK_SPAN : 0;
+    /** Wobble of one icicle of the fringe: the shared swell, or its own crack. */
+    const icicleWobble = (c: Icicle, t: number): number => Math.max(wobbleAt([], 0, t), crackPulse(c, t));
+
+    /** Let a drip go from an icicle's tip as it rocks right now; it falls to the snow. */
+    const releaseDrop = (c: Icicle, wobble: number, now: number) => {
+      const s = c.spot.scale;
       const a = rockAngle(now, wobble);
       const len = ICE.ICICLE_LEN * s;
-      const fromY = fig.spot.eaveY + Math.cos(a) * len;
+      const fromY = c.spot.eaveY + Math.cos(a) * len;
       dropsRef.current.push({
-        x: fig.spot.x - Math.sin(a) * len,
+        x: c.spot.x - Math.sin(a) * len,
         fromY,
-        toY: Math.max(fromY, fig.spot.headY),
+        toY: Math.max(fromY, c.spot.footY - 2 * s),
         scale: s,
-        row: fig.spot.row,
+        row: c.row,
         age: 0,
       });
     };
@@ -323,14 +386,14 @@ export function IcicleDropGame(props: Props) {
           const events = eventsRef.current;
 
           let released = false;
-          figuresRef.current.forEach((fig, i) => {
-            fig.dripPhase += dripRateAt(events, i, t) * dT;
-            while (fig.dripPhase >= 1) {
-              fig.dripPhase -= 1;
-              releaseDrop(fig, wobbleAt(events, i, t), now);
+          for (const c of iciclesRef.current) {
+            c.dripPhase += dripRateAt([], 0, t) * (c.crackedAt >= 0 ? DRIP.CRACK_BOOST : 1) * dT;
+            while (c.dripPhase >= 1) {
+              c.dripPhase -= 1;
+              releaseDrop(c, icicleWobble(c, t), now);
               released = true;
             }
-          });
+          }
           if (released && now - lastDripSoundRef.current >= 420 - 330 * t) {
             lastDripSoundRef.current = now;
             audio.playDrip();
@@ -340,8 +403,17 @@ export function IcicleDropGame(props: Props) {
             const e = events[cursorRef.current];
             cursorRef.current++;
             if (e.kind === 'crack') {
+              // The icicle over the targeted runner right now is the one that cracks.
               const fig = figuresRef.current[e.idx];
-              if (fig) fig.cracked = true;
+              if (fig) {
+                const x = figureX(fig);
+                let near: Icicle | undefined;
+                for (const c of iciclesRef.current) {
+                  if (c.row !== fig.spot.row) continue;
+                  if (!near || Math.abs(c.spot.x - x) < Math.abs(near.spot.x - x)) near = c;
+                }
+                if (near) near.crackedAt = e.at;
+              }
               audio.playCrack();
               const id = window.setTimeout(() => {
                 creaksRef.current.delete(id);
@@ -362,6 +434,8 @@ export function IcicleDropGame(props: Props) {
             audio.playThump();
             const fig = chosenFigure();
             if (fig) fig.buried = true;
+            const fell = iciclesRef.current[fallingRef.current];
+            if (fell) fell.fallen = true;
             setPhase('puff');
           }
           break;
@@ -402,22 +476,24 @@ export function IcicleDropGame(props: Props) {
         : phase === 'fall' || phase === 'puff' || phase === 'done' ? 1 : 0;
       const live = phase === 'melt' || phase === 'fall' || phase === 'puff' || phase === 'done';
       const rows = [...new Set(figures.map((f) => f.spot.row))].sort((a, b) => a - b);
+      const clock = runClock();
+      const running = phase === 'melt' || phase === 'fall';
 
-      // Back tier first. Within a tier: icicles, drips, then the figures under them.
+      // Back tier first. Within a tier: the fringe, drips, then the runners under it.
       for (const row of rows) {
-        figures.forEach((fig, i) => {
-          if (fig.spot.row !== row || fig.buried) return;
-          const falling = phase === 'fall' && i === chosenRef.current;
+        iciclesRef.current.forEach((c, k) => {
+          if (c.row !== row || c.fallen) return;
+          const falling = phase === 'fall' && k === fallingRef.current;
           drawIcicle(
             ctx,
-            fig.spot,
+            c.spot,
             {
-              wobble: over || falling ? 0 : wobbleAt(live ? events : [], i, meltT),
-              cracked: fig.cracked,
+              wobble: over || falling ? 0 : icicleWobble(c, live ? meltT : 0),
+              cracked: c.crackedAt >= 0,
               melted: over,
               now,
             },
-            falling ? fallTipY(fig.spot, phaseURef.current) : undefined,
+            falling ? fallTipY(c.spot, phaseURef.current) : undefined,
           );
         });
 
@@ -432,11 +508,12 @@ export function IcicleDropGame(props: Props) {
 
         figures.forEach((fig, i) => {
           if (fig.spot.row !== row) return;
+          const at = { ...fig.spot, x: figureX(fig) };
           if (fig.buried) {
-            drawBuried(ctx, fig.spot, fig.color, festive);
+            drawBuried(ctx, at, fig.color, festive);
             return;
           }
-          drawFigure(ctx, fig.spot, {
+          drawFigure(ctx, at, {
             color: fig.color,
             initials: fig.initials,
             name: fig.entry.name,
@@ -445,6 +522,12 @@ export function IcicleDropGame(props: Props) {
             cheer: over,
             now,
             santaHat: festive,
+            ...(running && fig.run
+              ? {
+                stride: (runnerDistance(fig.run, clock) / (RUN.STRIDE * fig.spot.scale)) * Math.PI * 2,
+                facing: runnerDir(fig.run, clock),
+              }
+              : {}),
           });
         });
       }
@@ -453,7 +536,7 @@ export function IcicleDropGame(props: Props) {
         const fig = chosenFigure();
         // drawSnowPuff runs on the unscaled beat; feed it the same fraction of
         // that beat as we are through the paced one, so it fades out on time.
-        if (fig) drawSnowPuff(ctx, fig.spot, phaseURef.current * ICE_T.puff);
+        if (fig) drawSnowPuff(ctx, { ...fig.spot, x: figureX(fig) }, phaseURef.current * ICE_T.puff);
       }
 
       if (phase === 'countdown') {
@@ -463,11 +546,11 @@ export function IcicleDropGame(props: Props) {
       }
 
       // Caption along the bottom edge
-      const anyCracked = figures.some((f) => f.cracked);
+      const anyCracked = iciclesRef.current.some((c) => c.crackedAt >= 0);
       const caption =
         phase === 'ready' ? (over ? 'HIGH AND DRY!' : figures.length ? 'BRING OUT THE SUN' : 'NOBODY UNDER THE EAVES')
           : phase === 'countdown' ? 'HERE COMES THE SUN…'
-            : phase === 'melt' ? (anyCracked ? "IT'S GOING TO GO…" : 'DRIP… DRIP…')
+            : phase === 'melt' ? (anyCracked ? "IT'S GOING TO GO…" : 'RUN FOR IT!')
               : phase === 'fall' ? 'LOOK OUT!'
                 : 'ICED!';
       ctx.save();

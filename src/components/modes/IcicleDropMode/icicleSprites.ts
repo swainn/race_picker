@@ -500,6 +500,10 @@ export interface FigureOptions {
   flinch: number; cheer: boolean; now: number;
   /** Christmas mode: a Santa hat in place of the bobble hat. */
   santaHat?: boolean;
+  /** Running: the stride phase in radians (one full stride per 2π). Leave out to stand. */
+  stride?: number;
+  /** Which way a runner is heading: 1 right, -1 left. */
+  facing?: number;
 }
 
 /** Face disc centre and radius, at scale 1, relative to the shoulders frame. */
@@ -508,7 +512,7 @@ const FACE_R = 13;
 /** The hat's cuff sits this far above the face's centre. */
 const HAT_CUFF_ABOVE_FACE = 11;
 
-/** One bundled-up participant standing with boots at (spot.x, spot.footY). */
+/** One bundled-up participant, standing or running, with boots at (spot.x, spot.footY). */
 export function drawFigure(ctx: CanvasRenderingContext2D, spot: DropSpot, o: FigureOptions): void {
   const f = clamp01(o.flinch);
   const edge = darken(o.color, 0.45);
@@ -526,40 +530,71 @@ export function drawFigure(ctx: CanvasRenderingContext2D, spot: DropSpot, o: Fig
   const shiver = f > 0 ? Math.sin(o.now / 28) * f * 1.3 : 0;
   const hop = o.cheer ? -Math.abs(Math.sin(o.now / 150)) * 6 : 0;
   const duck = f * 8;
+  const running = o.stride !== undefined;
+  const swing = running ? Math.sin(o.stride ?? 0) : 0;
+  const dir = (o.facing ?? 1) < 0 ? -1 : 1;
+  // Two bounces per stride, one on each footfall.
+  const bob = running ? -Math.abs(Math.cos(o.stride ?? 0)) * 2.5 : 0;
   ctx.translate(shiver, hop);
 
-  // Boots
-  ctx.fillStyle = '#2b1d14';
-  ctx.beginPath();
-  ctx.roundRect(-12, -6, 10, 6, 2.5);
-  ctx.roundRect(2, -6, 10, 6, 2.5);
-  ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.5)';
-  ctx.fillRect(-11, -6, 8, 1.5);
-  ctx.fillRect(3, -6, 8, 1.5);
-
-  // Snow trousers, bending at the knee as they duck
   const legTop = -17 + duck;
-  ctx.fillStyle = '#2e3a4c';
-  ctx.beginPath();
-  ctx.roundRect(-9, legTop, 18, -5 - legTop, 2);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(0,0,0,0.35)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(0, legTop + 2);
-  ctx.lineTo(0, -5);
-  ctx.stroke();
+  if (running) {
+    // One leg reaches ahead as the other trails; the trailing boot kicks up.
+    for (const side of [-1, 1]) {
+      const reach = swing * side * dir;            // 1 fully ahead, -1 fully behind
+      const bx = side * 4 + reach * dir * 9;
+      const by = -3 - Math.max(0, -reach) * 6;
+      ctx.strokeStyle = '#2e3a4c';
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(side * 4, legTop + bob + 2);
+      ctx.lineTo(bx, by - 3);
+      ctx.stroke();
+      ctx.fillStyle = '#2b1d14';
+      ctx.beginPath();
+      ctx.roundRect(bx - 5 + dir * 1.5, by - 3, 10, 6, 2.5);
+      ctx.fill();
+    }
+  } else {
+    // Boots
+    ctx.fillStyle = '#2b1d14';
+    ctx.beginPath();
+    ctx.roundRect(-12, -6, 10, 6, 2.5);
+    ctx.roundRect(2, -6, 10, 6, 2.5);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.fillRect(-11, -6, 8, 1.5);
+    ctx.fillRect(3, -6, 8, 1.5);
 
-  // Everything from the waist up drops with the duck.
-  ctx.translate(0, duck);
+    // Snow trousers, bending at the knee as they duck
+    ctx.fillStyle = '#2e3a4c';
+    ctx.beginPath();
+    ctx.roundRect(-9, legTop, 18, -5 - legTop, 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, legTop + 2);
+    ctx.lineTo(0, -5);
+    ctx.stroke();
+  }
+
+  // Everything from the waist up drops with the duck, and bounces and leans into a run.
+  ctx.translate(0, duck + bob);
+  if (running) {
+    ctx.translate(0, -16);
+    ctx.rotate(dir * 0.1);
+    ctx.translate(0, 16);
+  }
 
   // Where the mittens end up
   const wave = o.cheer ? Math.sin(o.now / 110) * 3 : 0;
   const hand = (side: number): [number, number] => {
     if (o.cheer) return [side * (23 + wave * side), -70];
     const restX = side * 19;
-    const restY = -18;
+    // A runner's arms pump, each opposite its leg.
+    const restY = running ? -24 - swing * side * dir * 8 : -18;
     const overX = side * 7;
     const overY = -77;
     return [restX + (overX - restX) * f, restY + (overY - restY) * f];

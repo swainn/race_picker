@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { MAX_PARTICIPANTS } from '../../../constants';
 import type { Entry } from '../../../types';
 import {
-  CRACK_SPAN, DRIP, ICE, MAX_FAKE_OUTS, WOBBLE,
-  crackPulseAt, dripRateAt, fakeOutsFor, fallTipY, layoutSpots, pickDropped, planMelt, rowsFor, wobbleAt,
+  CRACK_SPAN, DRIP, ICE, MAX_FAKE_OUTS, RUN, RUN_END, WOBBLE,
+  crackPulseAt, dripRateAt, fakeOutsFor, fallTipY, icicleXs, layoutSpots, pickDropped, planMelt, planRuns,
+  rowsFor, runnerDir, runnerDistance, runnerX, wobbleAt,
 } from './icicleEngine';
 
 const COUNTS = Array.from({ length: MAX_PARTICIPANTS }, (_, i) => i + 1);
@@ -15,14 +16,13 @@ describe('layoutSpots', () => {
     expect(layoutSpots(-3)).toEqual([]);
   });
 
-  it('keeps every figure on the canvas, under an icicle that clears its hat', () => {
+  it('keeps every figure on the canvas, under an eave whose icicles clear its hat', () => {
     for (const n of COUNTS) for (const s of layoutSpots(n)) {
       const half = (ICE.FIGURE_W * s.scale) / 2;
       expect(s.x - half, `${n}`).toBeGreaterThanOrEqual(ICE.LINE_L - 1e-6);
       expect(s.x + half, `${n}`).toBeLessThanOrEqual(ICE.LINE_R + 1e-6);
       expect(s.footY, `${n}`).toBeLessThanOrEqual(ICE.FRONT_Y);
       expect(s.eaveY, `${n}`).toBeGreaterThanOrEqual(ICE.ROOF_MIN_Y);
-      // One x for figure and icicle, so "directly above" only needs the y order.
       expect(s.tipY, `${n}`).toBeGreaterThan(s.eaveY);
       expect(s.headY, `${n}`).toBeLessThan(s.footY);
       expect(s.headY - s.tipY, `${n}`).toBeGreaterThanOrEqual(ICE.MIN_CLEARANCE);
@@ -236,5 +236,110 @@ describe('the curves', () => {
         expect(dripRateAt(ev, chosen, t), `${n}/${seed}`).toBe(dripRateAt(ev, bystander, t));
       }
     }
+  });
+});
+
+describe('planRuns', () => {
+  const STEPS = Array.from({ length: 201 }, (_, k) => (RUN_END * k) / 200);
+
+  it('hangs the fringe inside the strip, evenly', () => {
+    const xs = icicleXs();
+    expect(xs).toHaveLength(ICE.ICICLES_PER_ROW);
+    for (let k = 0; k < xs.length; k++) {
+      expect(xs[k]).toBeGreaterThan(ICE.LINE_L);
+      expect(xs[k]).toBeLessThan(ICE.LINE_R);
+      if (k > 0) expect(xs[k] - xs[k - 1]).toBeCloseTo(xs[1] - xs[0], 9);
+    }
+  });
+
+  it('lands the chosen runner exactly under the falling icicle, in every seat (fairness)', () => {
+    const xs = icicleXs();
+    for (const n of COUNTS.filter((c) => c >= 2)) for (const seed of SEEDS) for (let chosen = 0; chosen < n; chosen++) {
+      const spots = layoutSpots(n);
+      const { runs, icicle } = planRuns(spots, chosen, seeded(seed * 100 + chosen));
+      expect(runs, `${n}/${seed}/${chosen}`).toHaveLength(n);
+      expect(icicle >= 0 && icicle < xs.length, `${n}/${seed}/${chosen}: icicle ${icicle}`).toBe(true);
+      expect(runnerX(runs[chosen], RUN_END), `${n}/${seed}/${chosen}`).toBeCloseTo(xs[icicle], 6);
+    }
+  });
+
+  it('keeps everyone else in the tier clear of the drop', () => {
+    const xs = icicleXs();
+    for (const n of COUNTS.filter((c) => c >= 2)) for (const seed of SEEDS) for (let chosen = 0; chosen < n; chosen++) {
+      const spots = layoutSpots(n);
+      const { runs, icicle } = planRuns(spots, chosen, seeded(seed * 100 + chosen));
+      const clear = ICE.FIGURE_W * spots[chosen].scale * RUN.CLEAR;
+      runs.forEach((run, i) => {
+        if (i === chosen || spots[i].row !== spots[chosen].row) return;
+        expect(Math.abs(runnerX(run, RUN_END) - xs[icicle]), `${n}/${seed}/${chosen}: ${i}`)
+          .toBeGreaterThanOrEqual(clear - 1e-6);
+      });
+    }
+  });
+
+  it('still steers a bystander away when every redraw lands on the drop', () => {
+    // A rand stuck on one value gives every runner in the tier the same beat and pace.
+    for (const stuck of [0, 0.3, 0.5, 0.99]) {
+      const spots = layoutSpots(10);
+      const { runs, icicle } = planRuns(spots, 4, () => stuck);
+      const hitX = icicleXs()[icicle];
+      expect(runnerX(runs[4], RUN_END)).toBeCloseTo(hitX, 6);
+      const clear = ICE.FIGURE_W * spots[4].scale * RUN.CLEAR;
+      runs.forEach((run, i) => {
+        if (i !== 4) expect(Math.abs(runnerX(run, RUN_END) - hitX), `${stuck}: ${i}`).toBeGreaterThanOrEqual(clear - 1e-6);
+      });
+    }
+  });
+
+  it('starts everyone at their spot and keeps them on the strip at a running pace', () => {
+    for (const n of [2, 7, 10, 11, 23, MAX_PARTICIPANTS]) for (const seed of SEEDS) {
+      const spots = layoutSpots(n);
+      const { runs } = planRuns(spots, seed % n, seeded(seed));
+      runs.forEach((run, i) => {
+        const s = spots[i];
+        const half = (ICE.FIGURE_W * s.scale) / 2;
+        expect(runnerX(run, 0), `${n}/${seed}: ${i}`).toBeCloseTo(s.x, 6);
+        expect(run.hi - run.lo, `${n}/${seed}: ${i}`)
+          .toBeGreaterThanOrEqual((ICE.LINE_R - ICE.LINE_L - 2 * half) * RUN.MIN_RANGE - 1e-6);
+        const speed = run.v * (run.hi - run.lo);
+        expect(speed, `${n}/${seed}: ${i}`).toBeGreaterThan(RUN.SPEED_MIN * s.scale * 0.6);
+        expect(speed, `${n}/${seed}: ${i}`).toBeLessThan(RUN.SPEED_MAX * s.scale * 1.4);
+        let prev = runnerX(run, 0);
+        for (const t of STEPS) {
+          const x = runnerX(run, t);
+          expect(x, `${n}/${seed}: ${i}@${t}`).toBeGreaterThanOrEqual(ICE.LINE_L + half - 1e-6);
+          expect(x, `${n}/${seed}: ${i}@${t}`).toBeLessThanOrEqual(ICE.LINE_R - half + 1e-6);
+          // No teleporting: a step never covers more ground than the pace allows.
+          expect(Math.abs(x - prev), `${n}/${seed}: ${i}@${t}`).toBeLessThanOrEqual(speed * (RUN_END / 200) + 1e-6);
+          prev = x;
+        }
+      });
+    }
+  });
+
+  it('faces the way it is moving, and counts the ground it covers', () => {
+    const spots = layoutSpots(8);
+    const { runs } = planRuns(spots, 2, seeded(5));
+    for (const run of runs) {
+      let turns = 0;
+      for (let k = 1; k < STEPS.length; k++) {
+        const [a, b] = [STEPS[k - 1], STEPS[k]];
+        if (runnerDir(run, a) !== runnerDir(run, b)) { turns++; continue; }
+        expect(Math.sign(runnerX(run, b) - runnerX(run, a))).toBe(runnerDir(run, a));
+      }
+      expect(turns).toBeGreaterThan(0); // back and forth, not one pass
+      expect(runnerDistance(run, 0)).toBe(0);
+      expect(runnerDistance(run, RUN_END)).toBeCloseTo(run.v * (run.hi - run.lo) * RUN_END, 6);
+      expect(runnerDistance(run, RUN_END * 2)).toBe(runnerDistance(run, RUN_END));
+    }
+  });
+
+  it('drops nothing on a lone runner or an empty lodge, and repeats for the same rand', () => {
+    expect(planRuns([], 0, seeded(1))).toEqual({ runs: [], icicle: -1 });
+    const alone = planRuns(layoutSpots(1), 0, seeded(1));
+    expect(alone.icicle).toBe(-1);
+    expect(alone.runs).toHaveLength(1);
+    expect(planRuns(layoutSpots(12), 0, seeded(1)).icicle).toBeGreaterThanOrEqual(0);
+    expect(planRuns(layoutSpots(12), 3, seeded(9))).toEqual(planRuns(layoutSpots(12), 3, seeded(9)));
   });
 });
