@@ -1,4 +1,6 @@
 import type { AbducteeKind } from './alienAbductionSettingsStore';
+import { isFestive } from '../../../utils/festiveStore';
+import { drawSantaHat } from '../../../utils/festiveDraw';
 
 /** Drawing helpers for the little folks running around the field.
  *  Every sprite is drawn in a local space where (0, 0) is the feet on the
@@ -701,6 +703,19 @@ export function drawDisguise(ctx: CanvasRenderingContext2D, color: string): void
   ctx.restore();
 }
 
+/** Christmas mode: where each creature's head is (centre and radius), in the sprite's frame. */
+const HAT_ANCHOR: Record<AbducteeKind, { x: number; y: number; r: number }> = {
+  human: { x: 1, y: -27, r: 5 },
+  cow: { x: 13, y: -22, r: 5.2 },
+  horse: { x: 16, y: -31.5, r: 4.4 },
+  chicken: { x: 6, y: -20, r: 4.4 },
+  sheep: { x: 12, y: -19.5, r: 4.4 },
+  pig: { x: 11, y: -20, r: 5.4 },
+  cat: { x: 10, y: -20, r: 5.2 },
+  dog: { x: 11, y: -20, r: 5.2 },
+  robot: { x: 0, y: -29.5, r: 5.6 },
+};
+
 /** Draw an abductee with its feet at (0, 0), facing +x. */
 export function drawAbductee(
   ctx: CanvasRenderingContext2D,
@@ -709,4 +724,9 @@ export function drawAbductee(
   options: SpriteOptions
 ): void {
   SPRITES[kind](ctx, color, options);
+  // Appearance only; read as the frame is painted.
+  if (isFestive()) {
+    const h = HAT_ANCHOR[kind];
+    drawSantaHat(ctx, h.x, h.y, h.r);
+  }
 }

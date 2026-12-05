@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { isFestive } from '../../../utils/festiveStore';
+import { drawSnowflake, festiveColor } from '../../../utils/festiveDraw';
 import type { Entry } from '../../../types';
 import { generateColor } from '../../../utils/colors';
 import { getPreferredEntryImage } from '../../../utils/entryImages';
@@ -1113,8 +1115,15 @@ export const AlienAbductionGame: React.FC<Props> = ({
         ctx.fill();
 
         // Motes riding the pull upward
+        const snowy = isFestive();
         motesRef.current.forEach((mote) => {
           ctx.globalAlpha = 0.65 * (mote.life / mote.maxLife) * fade;
+          if (snowy) {
+            // Christmas mode: the beam draws snowflakes up with it.
+            ctx.globalAlpha = Math.min(1, ctx.globalAlpha * 1.4);
+            drawSnowflake(ctx, mote.x, mote.y, mote.size * 2.2, mote.y * 0.04);
+            return;
+          }
           ctx.fillStyle = '#d6ffe9';
           ctx.beginPath();
           ctx.arc(mote.x, mote.y, mote.size, 0, Math.PI * 2);
@@ -1189,12 +1198,19 @@ export const AlienAbductionGame: React.FC<Props> = ({
       ctx.fill();
 
       // Rim lights chasing around the saucer
+      const xmasRim = isFestive();
       for (let i = 0; i < 9; i++) {
         const t = i / 9;
         const lx = cx - SHIP_HALF_WIDTH + 12 + t * (SHIP_HALF_WIDTH * 2 - 24);
         const ly = cy + 7 + Math.sin(t * Math.PI) * 4;
         const lit = (Math.sin(now / 160 - i * 0.7) + 1) / 2;
-        ctx.fillStyle = `rgba(255,${120 + lit * 120},${60 + lit * 90},${0.35 + lit * 0.65})`;
+        if (xmasRim) {
+          // Christmas mode: the chase runs in red, green, cream and gold.
+          ctx.globalAlpha = 0.4 + lit * 0.6;
+          ctx.fillStyle = festiveColor(i);
+        } else {
+          ctx.fillStyle = `rgba(255,${120 + lit * 120},${60 + lit * 90},${0.35 + lit * 0.65})`;
+        }
         ctx.beginPath();
         ctx.arc(lx, ly, 2.6, 0, Math.PI * 2);
         ctx.fill();
