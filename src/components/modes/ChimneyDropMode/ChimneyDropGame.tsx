@@ -30,6 +30,7 @@ import {
   drawSparkles,
   drawTerrace,
 } from './chimneySprites';
+import { isFestive } from '../../../utils/festiveStore';
 import { useChimneyDropSettings, chimneySpeedFactor } from './chimneyDropSettingsStore';
 import * as audio from './chimneyAudio';
 import './ChimneyDropGame.css';
@@ -376,6 +377,8 @@ export function ChimneyDropGame(props: Props) {
             hopeful: flying && !house.delivered ? Math.max(0, 1 - dist / HOPE_RADIUS) : 0,
             delivered: house.delivered,
             sinceDelivery: house.delivered ? now - deliveredAtRef.current : 0,
+            // Read every frame so toggling Christmas mode never restarts the loop.
+            roofLights: isFestive() ? now : undefined,
           });
         }
       }

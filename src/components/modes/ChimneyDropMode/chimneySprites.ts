@@ -1,4 +1,5 @@
 import { CHIMNEY, type PassDir } from './chimneyEngine';
+import { drawLightString } from '../../../utils/festiveDraw';
 
 /**
  * Canvas drawing for Santa's Chimney Drop. Everything here is pure painting:
@@ -241,6 +242,11 @@ export interface HouseOptions {
   hopeful: number;
   delivered: boolean;
   sinceDelivery: number;
+  /**
+   * Christmas mode: the clock (ms) for strings of lights along the roof's two
+   * slopes. Omit for none. The delivery's own lights take over on that house.
+   */
+  roofLights?: number;
 }
 
 const HALF_W = CHIMNEY.HOUSE_W / 2;
@@ -273,6 +279,12 @@ export function drawHouse(
   drawWall(ctx, parseColor(o.color), warm);
   drawRoof(ctx, parseColor(o.roof));
   if (o.delivered) drawFairyLights(ctx, since);
+  else if (o.roofLights !== undefined) {
+    // Offset by position so neighbouring houses twinkle out of step.
+    const clock = o.roofLights + x * 7 + y * 13;
+    drawLightString(ctx, -HALF_W + 3, EAVE_Y + 2, -1, RIDGE_TOP + 3, 4, clock);
+    drawLightString(ctx, 1, RIDGE_TOP + 3, HALF_W - 3, EAVE_Y + 2, 4, clock + 500);
+  }
   drawDoor(ctx);
   drawWindow(ctx, o, warm);
   drawPlate(ctx, o.name, o.delivered);
