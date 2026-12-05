@@ -1,4 +1,5 @@
 import { RINK } from './curlingEngine';
+import { drawLightString, drawSantaHat } from '../../../utils/festiveDraw';
 
 /**
  * Canvas drawing for Penguin Curling, seen from straight above. Everything
@@ -212,7 +213,7 @@ function drawTitle(ctx: CanvasRenderingContext2D): void {
 }
 
 /** Snowbanks, the sheet of ice with its house and lines, the title and falling snow. */
-export function drawRink(ctx: CanvasRenderingContext2D, now: number): void {
+export function drawRink(ctx: CanvasRenderingContext2D, now: number, festive = false): void {
   // Snow everywhere; the sheet is laid on top
   const snow = ctx.createLinearGradient(0, 0, 0, H);
   snow.addColorStop(0, '#f6f9fd');
@@ -297,6 +298,9 @@ export function drawRink(ctx: CanvasRenderingContext2D, now: number): void {
   }
   ctx.fill();
 
+  // Christmas mode: lights strung along the far bank (the near one carries the caption).
+  if (festive) drawLightString(ctx, RINK.L + 8, RINK.T - 5, RINK.R - 8, RINK.T - 5, 22, now);
+
   drawTitle(ctx);
 
   for (const f of FLAKES) {
@@ -321,6 +325,8 @@ export interface PenguinOptions {
   cheering: boolean;
   /** Clock in milliseconds. */
   now: number;
+  /** Christmas mode: a Santa hat on the face disc. */
+  hat?: boolean;
 }
 
 /** One flipper, from a shoulder at (`px`, `py`), pointing along `a` (radians, penguin frame). */
@@ -471,6 +477,8 @@ export function drawPenguin(ctx: CanvasRenderingContext2D, x: number, y: number,
     ctx.fillText(text, fx, fy + 0.5);
     ctx.textBaseline = 'alphabetic';
   }
+  // Upright like the disc it sits on, whichever way the penguin points.
+  if (o.hat) drawSantaHat(ctx, fx, fy, fr);
 }
 
 /**

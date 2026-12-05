@@ -17,6 +17,7 @@ import {
   type PenguinPlan,
   type Vec,
 } from './curlingEngine';
+import { isFestive } from '../../../utils/festiveStore';
 import { drawBonk, drawMeasure, drawNameLabel, drawPenguin, drawRink } from './curlingSprites';
 import { usePenguinCurlingSettings, curlingSpeedFactor } from './penguinCurlingSettingsStore';
 import * as audio from './curlingAudio';
@@ -338,7 +339,9 @@ export function PenguinCurlingGame(props: Props) {
     // ---- Drawing ---------------------------------------------------------
     const draw = (now: number) => {
       const phase = phaseRef.current;
-      drawRink(ctx, now);
+      // Read every frame so toggling Christmas mode never restarts the loop.
+      const festive = isFestive();
+      drawRink(ctx, now, festive);
 
       const penguins = penguinsRef.current;
       const plan = phase === 'ready' ? null : planRef.current;
@@ -374,6 +377,7 @@ export function PenguinCurlingGame(props: Props) {
             spin: p.spin,
             cheering: (phase === 'cheer' || phase === 'done') && p.i === chosen,
             now,
+            hat: festive,
           });
         }
       }
