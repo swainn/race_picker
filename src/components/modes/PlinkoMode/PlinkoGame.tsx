@@ -1429,7 +1429,17 @@ export const PlinkoGame: React.FC<Props> = ({
       }
 
       ctx.restore();
-      if (festive) drawSantaHat(ctx, player.x, player.y, player.radius);
+      if (festive) {
+        // Balls start bunched along the drop line, where full-size hats would
+        // merge into one red band: size each hat to the room its ball has.
+        let room = Infinity;
+        for (const other of players) {
+          if (other !== player) room = Math.min(room, Math.hypot(other.x - player.x, other.y - player.y));
+        }
+        const hatR = player.radius * Math.max(0.45, Math.min(1, room / (player.radius * 2.2)));
+        // Keep the brim on top of the ball whatever the hat's size.
+        drawSantaHat(ctx, player.x, player.y - 0.8 * (player.radius - hatR), hatR);
+      }
     }
     
     animId = requestAnimationFrame(draw);
