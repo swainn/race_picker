@@ -4,6 +4,8 @@ import { generateColor } from '../../../utils/colors';
 import { useReplayRecorder } from '../../../hooks/useReplayRecorder';
 import { WinnerDialog } from '../../shared/WinnerDialog/WinnerDialog';
 import { kungFuTheme } from '../themes';
+import { isFestive, useFestive } from '../../../utils/festiveStore';
+import { drawSnowfall } from '../../../utils/festiveDraw';
 import { KF, MOVES, MOVE_IDS, SPECIAL_IDS, MOVE_ICON, abilityLabel, type MoveId, type MoveDef } from './kungFuMoves';
 import { decideIntent, type AiFighter, type Defense } from './kungFuAi';
 import {
@@ -227,6 +229,10 @@ export function KungFuGame({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentionally keyed on the isRacing/raceState transition only
   }, [isRacing, raceState]);
 
+  // The idle pad is drawn once from an effect, so it depends on the Christmas
+  // switch; the animated loops below read isFestive() every frame instead.
+  const festive = useFestive();
+
   // ---- Static render while idle (ready): show the fighters on the pad ---
   useEffect(() => {
     if (raceState !== 'ready') return;
@@ -236,8 +242,8 @@ export function KungFuGame({
     else fightersRef.current = [];
     const now = performance.now();
     drawBackground(ctx, KF.CANVAS_W, KF.CANVAS_H);
-    drawPlatform(ctx, KF.PLATFORM_CX, KF.PLATFORM_CY, platformRRef.current, 0);
-    for (const f of [...fightersRef.current].sort((a, b) => a.y - b.y)) drawFighter(ctx, f, now);
+    drawPlatform(ctx, KF.PLATFORM_CX, KF.PLATFORM_CY, platformRRef.current, 0, festive ? now : undefined);
+    for (const f of [...fightersRef.current].sort((a, b) => a.y - b.y)) drawFighter(ctx, f, now, festive);
     ctx.save();
     ctx.font = 'bold 11px system-ui, sans-serif';
     ctx.textAlign = 'center';
@@ -251,7 +257,7 @@ export function KungFuGame({
     }
     ctx.restore();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- redraw the idle pad whenever the roster or state changes
-  }, [raceState, entries]);
+  }, [raceState, entries, festive]);
 
   // ---- Reveal countdown -------------------------------------------------
   useEffect(() => {
@@ -263,11 +269,13 @@ export function KungFuGame({
     const loop = () => {
       const now = Date.now();
       const elapsed = now - revealStartRef.current;
+      const xmas = isFestive();
       drawBackground(ctx, KF.CANVAS_W, KF.CANVAS_H);
-      drawPlatform(ctx, KF.PLATFORM_CX, KF.PLATFORM_CY, platformRRef.current, 0);
+      drawPlatform(ctx, KF.PLATFORM_CX, KF.PLATFORM_CY, platformRRef.current, 0, xmas ? now : undefined);
       for (const f of [...fightersRef.current].sort((a, b) => a.y - b.y)) {
-        drawFighter(ctx, f, now);
+        drawFighter(ctx, f, now, xmas);
       }
+      if (xmas) drawSnowfall(ctx, KF.CANVAS_W, KF.CANVAS_H, now, 30);
 
       const remaining = KF.REVEAL_MS - elapsed;
       const count = Math.ceil(remaining / 800);
@@ -536,11 +544,13 @@ export function KungFuGame({
 
     const drawScene = (platformR: number, shrinking: number, now: number) => {
       const fighters = fightersRef.current;
+      const xmas = isFestive();
       drawBackground(ctx, KF.CANVAS_W, KF.CANVAS_H);
-      drawPlatform(ctx, KF.PLATFORM_CX, KF.PLATFORM_CY, platformR, shrinking);
+      drawPlatform(ctx, KF.PLATFORM_CX, KF.PLATFORM_CY, platformR, shrinking, xmas ? now : undefined);
       for (const p of projectilesRef.current) drawProjectile(ctx, p.x, p.y, p.radius, p.color);
-      for (const f of [...fighters].sort((a, b) => a.y - b.y)) drawFighter(ctx, f, now);
+      for (const f of [...fighters].sort((a, b) => a.y - b.y)) drawFighter(ctx, f, now, xmas);
       for (const f of fxRef.current) drawFx(ctx, f);
+      if (xmas) drawSnowfall(ctx, KF.CANVAS_W, KF.CANVAS_H, now, 30);
       // Name labels (outside any mirror transform so text never reverses).
       ctx.save();
       ctx.font = 'bold 11px system-ui, sans-serif';
@@ -859,9 +869,11 @@ export function KungFuGame({
         ctx.translate(KF.PLATFORM_CX, KF.PLATFORM_CY);
         ctx.scale(zoom, zoom);
         ctx.translate(-fx, -fy);
+        const xmas = isFestive();
+        const wall = performance.now();
         drawBackground(ctx, KF.CANVAS_W, KF.CANVAS_H);
-        drawPlatform(ctx, KF.PLATFORM_CX, KF.PLATFORM_CY, frame.platformR, 1);
-        for (const f of [...frame.fighters].sort((a, b) => a.y - b.y)) drawFighter(ctx, f, performance.now());
+        drawPlatform(ctx, KF.PLATFORM_CX, KF.PLATFORM_CY, frame.platformR, 1, xmas ? wall : undefined);
+        for (const f of [...frame.fighters].sort((a, b) => a.y - b.y)) drawFighter(ctx, f, wall, xmas);
         for (const p of frame.projectiles) drawProjectile(ctx, p.x, p.y, p.radius, p.color);
         for (const f of frame.fx) drawFx(ctx, f);
         ctx.restore();

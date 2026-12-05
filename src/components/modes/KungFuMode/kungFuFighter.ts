@@ -10,6 +10,7 @@
  * body in the participant color, white limb strokes.
  */
 import { KF, MOVES, type MoveId } from './kungFuMoves';
+import { drawBulbsAlong, drawSantaHat } from '../../../utils/festiveDraw';
 
 export type FighterState =
   | 'idle'
@@ -76,7 +77,9 @@ export function drawPlatform(
   cx: number,
   cy: number,
   r: number,
-  dangerPulse: number
+  dangerPulse: number,
+  /** Christmas mode: the clock (ms) for a ring of lights under the rim. Omit for none. */
+  lightsNow?: number
 ): void {
   const sideDrop = r * 0.5;
   const ry = r * KF.PLATFORM_SQUASH; // vertical squash for the perspective ellipse
@@ -121,6 +124,21 @@ export function drawPlatform(
   ctx.beginPath();
   ctx.ellipse(cx, cy, r * 0.62, ry * 0.62, 0, 0, Math.PI * 2);
   ctx.stroke();
+
+  // Christmas mode: bulbs strung round the front of the pillar, just under the rim.
+  if (lightsNow !== undefined) {
+    const n = Math.max(6, Math.round((Math.PI * r) / 18));
+    const at = (k: number) => {
+      const a = (Math.PI * k) / n; // 0..π is the half of the rim facing the viewer
+      return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * ry + 7 };
+    };
+    for (let k = 0; k < n; k++) {
+      const a = at(k);
+      const b = at(k + 1);
+      // One bulb at the middle of each short chord.
+      drawBulbsAlong(ctx, a.x, a.y, b.x, b.y, Math.hypot(b.x - a.x, b.y - a.y), lightsNow, k, 2.2);
+    }
+  }
 }
 
 /** Soft contact shadow under a fighter, on the platform plane. */
@@ -137,7 +155,7 @@ function drawShadow(ctx: CanvasRenderingContext2D, x: number, y: number, scale: 
  * and the whole figure is flipped via scale(facing,1). The caller draws name
  * labels separately, OUTSIDE this transform, so text never mirrors.
  */
-export function drawFighter(ctx: CanvasRenderingContext2D, f: FighterView, now: number): void {
+export function drawFighter(ctx: CanvasRenderingContext2D, f: FighterView, now: number, santaHat = false): void {
   if (f.state === 'out') return;
 
   const fall = f.state === 'falling' ? Math.max(0, f.fallScale) : 1;
@@ -371,6 +389,9 @@ export function drawFighter(ctx: CanvasRenderingContext2D, f: FighterView, now: 
   ctx.moveTo(cx - 4, cy - 12);
   ctx.quadraticCurveTo(cx - 9, cy - 9 + flick, cx - 10, cy - 5 - flick);
   ctx.stroke();
+  // Christmas mode: a hat above the headband. It stays in the figure's frame,
+  // so it spins and tumbles with the fighter.
+  if (santaHat) drawSantaHat(ctx, cx, cy - 12.5, 5);
 
   // Shield dome — a glowing protective bubble while shielding.
   if (f.state === 'shielding') {
