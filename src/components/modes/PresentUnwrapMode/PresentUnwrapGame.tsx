@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { Entry } from '../../../types';
 import { generateColor } from '../../../utils/colors';
 import { getPreferredEntryImage } from '../../../utils/entryImages';
+import { isFestive } from '../../../utils/festiveStore';
 import { WinnerDialog } from '../../shared/WinnerDialog/WinnerDialog';
 import type { WinnerTheme } from '../themes';
 import {
@@ -303,7 +304,8 @@ export function PresentUnwrapGame(props: Props) {
       const revealing = phase === 'reveal' || phase === 'done';
 
       drawRoom(ctx, now);
-      drawGarland(ctx, tags.map((tag) => tag.spot), now);
+      // Read every frame so toggling Christmas mode never restarts the loop.
+      drawGarland(ctx, tags.map((tag) => tag.spot), now, isFestive());
 
       // Hope builds on every tag that survives another layer.
       const glow = phase === 'ready' || layers === 0 ? 0 : Math.min(1, tear / layers);

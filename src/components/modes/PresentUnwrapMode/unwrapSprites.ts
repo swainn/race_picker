@@ -1,4 +1,5 @@
 import { UNWRAP, type TagSpot } from './unwrapEngine';
+import { drawBauble, festiveColor } from '../../../utils/festiveDraw';
 
 /**
  * Canvas drawing for Present Unwrap. Everything here is pure painting: the
@@ -1115,8 +1116,36 @@ function drawCord(ctx: CanvasRenderingContext2D, cordY: (x: number) => number, n
   }
 }
 
+/**
+ * Christmas mode: a bauble hanging from the cord in each gap between two tags
+ * of a row, and one outside each end tag. A gap too narrow to fit one is left bare.
+ */
+function drawGarlandBaubles(
+  ctx: CanvasRenderingContext2D,
+  row: readonly TagSpot[],
+  cordY: (x: number) => number,
+  seed: number,
+): void {
+  if (row.length === 0) return;
+  const xs = row.map((t) => t.x).sort((a, b) => a - b);
+  const tagW = UNWRAP.TAG_W * row[0].scale;
+  const r = Math.max(3, 5.5 * row[0].scale);
+  const hang = (x: number, i: number) => drawBauble(ctx, x, cordY(x) + r + 5, r, festiveColor(seed * 3 + i));
+  for (let i = 1; i < xs.length; i++) {
+    if (xs[i] - xs[i - 1] >= tagW + 2 * r + 6) hang((xs[i] + xs[i - 1]) / 2, i);
+  }
+  const outside = tagW / 2 + r + 8;
+  if (xs[0] - outside > UNWRAP.LINE_L + r) hang(xs[0] - outside, 0);
+  if (xs[xs.length - 1] + outside < UNWRAP.LINE_R - r) hang(xs[xs.length - 1] + outside, xs.length);
+}
+
 /** The cord each row of tags hangs from. */
-export function drawGarland(ctx: CanvasRenderingContext2D, spots: readonly TagSpot[], now: number): void {
+export function drawGarland(
+  ctx: CanvasRenderingContext2D,
+  spots: readonly TagSpot[],
+  now: number,
+  festive = false,
+): void {
   ctx.save();
   if (spots.length === 0) {
     // Nobody to hang: the bare garland where the one row would be.
@@ -1130,7 +1159,9 @@ export function drawGarland(ctx: CanvasRenderingContext2D, spots: readonly TagSp
   for (const [row, s] of rows) {
     const midY = s.y - archY(0, s.x);
     const off = (UNWRAP.TAG_H * s.scale) / 2 + STRING;
-    drawCord(ctx, (x) => archY(midY, x) - off, now, row);
+    const cordY = (x: number) => archY(midY, x) - off;
+    drawCord(ctx, cordY, now, row);
+    if (festive) drawGarlandBaubles(ctx, spots.filter((t) => t.row === row), cordY, row);
   }
   ctx.restore();
 }
