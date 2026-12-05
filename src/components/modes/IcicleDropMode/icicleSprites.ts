@@ -1,4 +1,5 @@
 import { ICE, ICE_T, type DropSpot } from './icicleEngine';
+import { drawLightString, drawSantaHat } from '../../../utils/festiveDraw';
 
 /**
  * Canvas drawing for Icicle Drop. Everything here is pure painting: the caller
@@ -263,7 +264,13 @@ function drawEave(ctx: CanvasRenderingContext2D, eaveY: number, sun: number, see
 }
 
 /** Sky, sun, log wall, windows and one snow-capped eave per tier. sun is 0 (overcast) to 1 (out). */
-export function drawLodge(ctx: CanvasRenderingContext2D, now: number, eaveYs: readonly number[], sun: number): void {
+export function drawLodge(
+  ctx: CanvasRenderingContext2D,
+  now: number,
+  eaveYs: readonly number[],
+  sun: number,
+  festive = false,
+): void {
   const W = ICE.CANVAS_W;
   const H = ICE.CANVAS_H;
   const s = clamp01(sun);
@@ -394,7 +401,11 @@ export function drawLodge(ctx: CanvasRenderingContext2D, now: number, eaveYs: re
   snowBankPath(ctx, -4, W + 4, H + 2, ICE.FRONT_Y - 4, 503);
   ctx.fill();
 
-  for (let i = 0; i < eaves.length; i++) drawEave(ctx, eaves[i], s, i + 1);
+  for (let i = 0; i < eaves.length; i++) {
+    drawEave(ctx, eaves[i], s, i + 1);
+    // Christmas mode: lights strung under the eave; the icicles hang in front of them.
+    if (festive) drawLightString(ctx, 8, eaves[i] + 1, W - 8, eaves[i] + 1, 24, now + i * 300);
+  }
 
   // A low winter light on everything once the sun is out
   if (s > 0) {
@@ -405,7 +416,12 @@ export function drawLodge(ctx: CanvasRenderingContext2D, now: number, eaveYs: re
 }
 
 /** A bobble hat whose cuff is centred at (0, cuffY) in the current transform. */
-function drawHat(ctx: CanvasRenderingContext2D, color: string, cuffY: number): void {
+function drawHat(ctx: CanvasRenderingContext2D, color: string, cuffY: number, santa = false): void {
+  if (santa) {
+    // In place of the figure's own hat, so it ducks and tilts with the head.
+    drawSantaHat(ctx, 0, cuffY + HAT_CUFF_ABOVE_FACE, FACE_R);
+    return;
+  }
   const edge = darken(color, 0.45);
   // Crown
   ctx.fillStyle = color;
@@ -482,11 +498,15 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, maxW: number): str
 export interface FigureOptions {
   color: string; initials: string; name: string; avatar: HTMLImageElement | null;
   flinch: number; cheer: boolean; now: number;
+  /** Christmas mode: a Santa hat in place of the bobble hat. */
+  santaHat?: boolean;
 }
 
 /** Face disc centre and radius, at scale 1, relative to the shoulders frame. */
 const FACE_Y = -53;
 const FACE_R = 13;
+/** The hat's cuff sits this far above the face's centre. */
+const HAT_CUFF_ABOVE_FACE = 11;
 
 /** One bundled-up participant standing with boots at (spot.x, spot.footY). */
 export function drawFigure(ctx: CanvasRenderingContext2D, spot: DropSpot, o: FigureOptions): void {
@@ -664,7 +684,7 @@ export function drawFigure(ctx: CanvasRenderingContext2D, spot: DropSpot, o: Fig
   ctx.arc(0, FACE_Y, FACE_R, 0, Math.PI * 2);
   ctx.stroke();
 
-  drawHat(ctx, o.color, -64);
+  drawHat(ctx, o.color, FACE_Y - HAT_CUFF_ABOVE_FACE, o.santaHat);
 
   // Mittens last, so a flinch's hands sit on top of the hat
   for (const side of [-1, 1]) {
@@ -880,7 +900,7 @@ export function drawSnowPuff(ctx: CanvasRenderingContext2D, spot: DropSpot, t: n
 }
 
 /** The snow mound with the participant's hat on top, in `color`. */
-export function drawBuried(ctx: CanvasRenderingContext2D, spot: DropSpot, color: string): void {
+export function drawBuried(ctx: CanvasRenderingContext2D, spot: DropSpot, color: string, santaHat = false): void {
   ctx.save();
   ctx.translate(spot.x, spot.footY);
   ctx.scale(spot.scale, spot.scale);
@@ -943,7 +963,7 @@ export function drawBuried(ctx: CanvasRenderingContext2D, spot: DropSpot, color:
   ctx.save();
   ctx.translate(-1, -56);
   ctx.rotate(-0.22);
-  drawHat(ctx, color, 0);
+  drawHat(ctx, color, 0, santaHat);
   ctx.restore();
 
   // Fresh snow spilling over the hat brim

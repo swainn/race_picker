@@ -26,6 +26,7 @@ import {
   drawLodge,
   drawSnowPuff,
 } from './icicleSprites';
+import { isFestive } from '../../../utils/festiveStore';
 import { useIcicleDropSettings, icicleSpeedFactor } from './icicleDropSettingsStore';
 import * as audio from './icicleAudio';
 import './IcicleDropGame.css';
@@ -392,7 +393,9 @@ export function IcicleDropGame(props: Props) {
 
       const sun = over ? 1 : phase === 'ready' ? 0 : phase === 'countdown' ? phaseURef.current : 1;
       const eaveYs = [...new Set(figures.map((f) => f.spot.eaveY))];
-      drawLodge(ctx, now, eaveYs, sun);
+      // Read every frame so toggling Christmas mode never restarts the loop.
+      const festive = isFestive();
+      drawLodge(ctx, now, eaveYs, sun, festive);
 
       // How far through the melt each curve should read.
       const meltT = phase === 'melt' ? meltTRef.current
@@ -430,7 +433,7 @@ export function IcicleDropGame(props: Props) {
         figures.forEach((fig, i) => {
           if (fig.spot.row !== row) return;
           if (fig.buried) {
-            drawBuried(ctx, fig.spot, fig.color);
+            drawBuried(ctx, fig.spot, fig.color, festive);
             return;
           }
           drawFigure(ctx, fig.spot, {
@@ -441,6 +444,7 @@ export function IcicleDropGame(props: Props) {
             flinch: phase === 'melt' ? crackPulseAt(events, i, meltT) : 0,
             cheer: over,
             now,
+            santaHat: festive,
           });
         });
       }
