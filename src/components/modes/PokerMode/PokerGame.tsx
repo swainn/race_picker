@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react';
+import { isFestive } from '../../../utils/festiveStore';
+import { drawBulbsAlong, drawSantaHat, festiveColor } from '../../../utils/festiveDraw';
 import type { Entry } from '../../../types';
 import { generateColor } from '../../../utils/colors';
 import { getPreferredEntryImage } from '../../../utils/entryImages';
@@ -454,8 +456,8 @@ export function PokerGame(props: Props) {
         ctx.font = `${Math.round(w * (big ? 0.42 : 0.46))}px system-ui, sans-serif`;
         ctx.fillText(SUIT_SYMBOL[card.suit], x + w / 2, y + h * (big ? 0.7 : 0.71));
       } else {
-        // Face down.
-        ctx.fillStyle = '#2c3f78';
+        // Face down. Christmas mode: red backs in the hand, green on the board.
+        ctx.fillStyle = isFestive() ? festiveColor(w >= 34 ? 1 : 0) : '#2c3f78';
         roundRect(x, y, w, h, Math.max(3, w * 0.12));
         ctx.fill();
         ctx.shadowBlur = 0;
@@ -498,7 +500,20 @@ export function PokerGame(props: Props) {
       ctx.ellipse(TABLE_CX, TABLE_CY, FELT_RX - 14, FELT_RY - 14, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      void now;
+      // Christmas mode: a ring of bulbs along the middle of the rail.
+      if (isFestive()) {
+        const n = 44;
+        const at = (k: number) => {
+          const a = (Math.PI * 2 * k) / n;
+          return { x: TABLE_CX + Math.cos(a) * (FELT_RX + 11), y: TABLE_CY + Math.sin(a) * (FELT_RY + 11) };
+        };
+        for (let k = 0; k < n; k++) {
+          const a = at(k);
+          const b = at(k + 1);
+          // One bulb at the middle of each short chord.
+          drawBulbsAlong(ctx, a.x, a.y, b.x, b.y, Math.hypot(b.x - a.x, b.y - a.y), now, k, 2.6);
+        }
+      }
     };
 
     const drawCommunity = (now: number) => {
@@ -601,6 +616,7 @@ export function PokerGame(props: Props) {
       ctx.beginPath();
       ctx.arc(ax, ay, 11, 0, Math.PI * 2);
       ctx.stroke();
+      if (isFestive()) drawSantaHat(ctx, ax, ay, 10);
 
       // Name
       ctx.fillStyle = '#fff';
