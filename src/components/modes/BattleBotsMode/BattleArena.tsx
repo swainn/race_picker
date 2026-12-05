@@ -122,6 +122,8 @@ interface Props {
 const CANVAS_WIDTH = 400;
 const CANVAS_HEIGHT = 600;
 const BOT_RADIUS = 12;
+/** Christmas mode: where a label or bar sits so it clears the Santa hat's tip. */
+const ABOVE_HAT_Y = -Math.round(BOT_RADIUS * 2.5) - 2;
 const BASE_SPEED = 160; // pixels per second
 const MAX_HP = 100;
 const ARENA_MARGIN = 50;
@@ -1352,9 +1354,10 @@ export const BattleArena: React.FC<Props> = ({
         ctx.textBaseline = 'bottom';
         ctx.strokeStyle = 'rgba(0,0,0,0.8)';
         ctx.lineWidth = 2;
-        ctx.strokeText(weaponText, 0, -BOT_RADIUS - 4);
+        const weaponY = festive ? ABOVE_HAT_Y : -BOT_RADIUS - 4;
+        ctx.strokeText(weaponText, 0, weaponY);
         ctx.fillStyle = bot.attack.color;
-        ctx.fillText(weaponText, 0, -BOT_RADIUS - 4);
+        ctx.fillText(weaponText, 0, weaponY);
 
         // Name below bot (same position as during battle)
         ctx.font = '9px Arial';
@@ -1364,6 +1367,8 @@ export const BattleArena: React.FC<Props> = ({
 
         ctx.restore();
       }
+
+      if (festive) drawSnowfall(ctx, CANVAS_WIDTH, CANVAS_HEIGHT, performance.now(), 30);
 
       // Countdown: 3, 2, 1
       const countNum = 3 - Math.floor(elapsed / 1000); // 3, 2, 1
@@ -1551,7 +1556,7 @@ export const BattleArena: React.FC<Props> = ({
           const barWidth = BOT_RADIUS * 2;
           const barHeight = 3;
           const barX = -BOT_RADIUS;
-          const barY = -BOT_RADIUS - 6;
+          const barY = festive ? ABOVE_HAT_Y - barHeight : -BOT_RADIUS - 6;
           const hpFrac = Math.max(0, bot.hp / bot.maxHp);
           ctx.fillStyle = 'rgba(0,0,0,0.5)';
           ctx.fillRect(barX, barY, barWidth, barHeight);
@@ -2345,7 +2350,7 @@ export const BattleArena: React.FC<Props> = ({
           const barWidth = 30;
           const barHeight = 4;
           const barX = bot.x - barWidth / 2;
-          const barY = bot.y - BOT_RADIUS - 12;
+          const barY = bot.y + (festive ? ABOVE_HAT_Y - barHeight - 1 : -BOT_RADIUS - 12);
           const hpFrac = bot.hp / bot.maxHp;
 
           // Background
