@@ -1,4 +1,6 @@
 import { OBSTACLES, YARD } from './turkeyEngine';
+import { isFestive } from '../../../utils/festiveStore';
+import { drawLightString, drawSantaHat, drawSnowCap } from '../../../utils/festiveDraw';
 
 /**
  * Canvas drawing for Turkey Escape, seen from straight above. Everything here
@@ -116,6 +118,10 @@ export function drawYard(ctx: CanvasRenderingContext2D, now: number, gateOpen: n
     ctx.stroke();
   }
 
+  // Christmas mode: lights along the barn's roof edge. Appearance only; read
+  // as the frame is painted.
+  if (isFestive()) drawLightString(ctx, 6, barnH - 1, W - 6, barnH - 1, 30, now);
+
   drawFence(ctx, gateOpen);
 }
 
@@ -161,6 +167,13 @@ function drawFence(ctx: CanvasRenderingContext2D, gateOpen: number): void {
   }
   post(gl, YARD.B, true);
   post(gr, YARD.B, true);
+
+  // Christmas mode: snow lying along the top and bottom rails (the gateway stays clear).
+  if (isFestive()) {
+    drawSnowCap(ctx, YARD.L, YARD.T - 2, spanX, 4);
+    drawSnowCap(ctx, YARD.L, YARD.B - 2, gl - 8 - YARD.L, 4);
+    drawSnowCap(ctx, gr + 8, YARD.B - 2, YARD.R - gr - 8, 4);
+  }
 
   // The gate, hinged on the left post and swinging out toward the viewer
   const open = Math.max(0, Math.min(1, gateOpen));
@@ -417,6 +430,8 @@ export function drawTurkey(ctx: CanvasRenderingContext2D, x: number, y: number, 
   ctx.beginPath();
   ctx.arc(fx, fy, fr, 0, TAU);
   ctx.stroke();
+  // Upright like the face it sits on, whichever way the turkey runs.
+  if (isFestive()) drawSantaHat(ctx, fx, fy, fr);
 
   // Sweat flying off a turkey that is really running for it
   if (panic > 0.5 && !o.caught) {
