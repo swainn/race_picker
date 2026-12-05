@@ -1,4 +1,6 @@
 import { DIR, MAZE, cellCenter, type Maze, type MazeLayout } from './mazeEngine';
+import { isFestive } from '../../../utils/festiveStore';
+import { drawLightString, drawSantaHat, drawSnowCap } from '../../../utils/festiveDraw';
 
 /**
  * Canvas drawing for Corn Maze. Everything here is pure painting: the caller
@@ -170,6 +172,13 @@ export function drawField(ctx: CanvasRenderingContext2D, layout: MazeLayout, now
     drawPumpkin(ctx, exit.x + dx, pumpkinY + hash(dx, 3) * 4, r);
   }
   drawScarecrow(ctx, exit.x + 160, H - 2, now);
+
+  // Christmas mode: a string of lights over the way out. Appearance only; read
+  // as the frame is painted.
+  if (isFestive()) {
+    const y = MAZE_BOTTOM + WALL / 2 + 1;
+    drawLightString(ctx, exit.x - gap - 4, y, exit.x + gap + 4, y, Math.max(3, Math.round(gap / 5)), now);
+  }
 }
 
 /** One row of corn between two points, in three passes so neighbours overlap cleanly. */
@@ -202,7 +211,7 @@ function wallSegments(maze: Maze): Segment[] {
 }
 
 /** Every corn wall of the maze, with the exit gap open. Paint once per maze. */
-export function drawWalls(ctx: CanvasRenderingContext2D, maze: Maze): void {
+export function drawWalls(ctx: CanvasRenderingContext2D, maze: Maze, snowy = false): void {
   const segs = wallSegments(maze);
   // Longer rows of corn carry more leaves and tassels, so the planting looks
   // just as dense whatever the size of the maze.
@@ -268,6 +277,19 @@ export function drawWalls(ctx: CanvasRenderingContext2D, maze: Maze): void {
       ctx.beginPath();
       ctx.arc(cx, cy, 1.1, 0, Math.PI * 2);
       ctx.fill();
+    }
+  }
+
+  // Christmas mode: snow lying along the top of every row. This layer is
+  // painted once and cached, so the caller keys its cache on `snowy`.
+  if (snowy) {
+    for (const s of segs) {
+      const len = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+      ctx.save();
+      ctx.translate(s.x1, s.y1);
+      ctx.rotate(Math.atan2(s.y2 - s.y1, s.x2 - s.x1));
+      drawSnowCap(ctx, 1, 0.5, len - 2, 2.6);
+      ctx.restore();
     }
   }
   ctx.restore();
@@ -378,8 +400,12 @@ export function drawRunner(ctx: CanvasRenderingContext2D, x: number, y: number, 
   ctx.arc(0, 0, r, 0, Math.PI * 2);
   ctx.stroke();
 
+  // Christmas mode: a hat on the token; the "?" moves up to clear it.
+  const hat = isFestive();
+  if (hat) drawSantaHat(ctx, 0, 0, r);
+
   if (o.puzzled) {
-    const lift = -r - 9 + Math.sin(o.now / 220) * 1.5;
+    const lift = (hat ? -2.6 * r - 6 : -r - 9) + Math.sin(o.now / 220) * 1.5;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = '900 14px "Arial Black", system-ui, sans-serif';

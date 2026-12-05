@@ -14,6 +14,7 @@ import {
   type Maze,
 } from './mazeEngine';
 import { planRace, poseAt, type RacePlan, type RunnerPose } from './mazeRace';
+import { isFestive } from '../../../utils/festiveStore';
 import { drawExitBurst, drawField, drawRunner, drawWalls, runnerSize } from './mazeSprites';
 import { mazeTimeScale, useCornMazeSettings } from './cornMazeSettingsStore';
 import * as audio from './mazeAudio';
@@ -68,6 +69,8 @@ interface WallLayer {
   canvas: HTMLCanvasElement;
   maze: Maze;
   scale: number;
+  /** Painted with Christmas-mode snow on the rows. */
+  snowy: boolean;
 }
 
 /** Shortest unique-ish initials, same approach as the other modes. */
@@ -222,7 +225,9 @@ export function CornMazeGame(props: Props) {
     /** The corn is painted once per maze and per device scale, then blitted. */
     const wallLayer = (maze: Maze, scale: number): HTMLCanvasElement | null => {
       const have = wallRef.current;
-      if (have && have.maze === maze && have.scale === scale) return have.canvas;
+      // Christmas mode puts snow on the corn, so the switch is part of the key.
+      const snowy = isFestive();
+      if (have && have.maze === maze && have.scale === scale && have.snowy === snowy) return have.canvas;
       const layer = have?.canvas ?? document.createElement('canvas');
       layer.width = canvas.width;
       layer.height = canvas.height;
@@ -231,8 +236,8 @@ export function CornMazeGame(props: Props) {
       lctx.setTransform(1, 0, 0, 1, 0, 0);
       lctx.clearRect(0, 0, layer.width, layer.height);
       lctx.setTransform(scale, 0, 0, scale, 0, 0);
-      drawWalls(lctx, maze);
-      wallRef.current = { canvas: layer, maze, scale };
+      drawWalls(lctx, maze, snowy);
+      wallRef.current = { canvas: layer, maze, scale, snowy };
       return layer;
     };
 
