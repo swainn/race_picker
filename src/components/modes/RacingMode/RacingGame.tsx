@@ -521,7 +521,9 @@ export const RacingGame: React.FC<Props> = ({ entries, allEntries, eliminatedIds
       ctx.restore();
 
       if (festive) {
-        const hatR = Math.min(9, trackHeight * 0.28);
+        // Never below 7 px: on a full grid the lanes are thin, and a hat that
+        // scaled all the way down with them stopped reading as a hat.
+        const hatR = Math.max(7, Math.min(9, trackHeight * 0.28));
         drawSantaHat(ctx, racer.x, laneY - hatR * 0.4, hatR);
       }
     });
