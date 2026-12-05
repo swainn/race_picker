@@ -4,6 +4,8 @@ import { getEntryImages, pickRandomEntryImage } from '../../../utils/entryImages
 import { shuffle } from '../../../utils/array';
 import { WinnerDialog } from '../../shared/WinnerDialog/WinnerDialog';
 import { lightCyclesTheme } from '../themes';
+import { isFestive } from '../../../utils/festiveStore';
+import { drawBulbsAlong, drawSnowflake } from '../../../utils/festiveDraw';
 import './LightCycles.css';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -1213,6 +1215,8 @@ export const LightCycles: React.FC<Props> = ({
     let raf: number;
     const draw = () => {
       const wallNow = Date.now();
+      // Read every frame so toggling Christmas mode never restarts the loop.
+      const festive = isFestive();
       // Clear background
       ctx.fillStyle = '#03060d';
       ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
@@ -1229,14 +1233,14 @@ export const LightCycles: React.FC<Props> = ({
       }
 
       if (inReplay) {
-        drawReplay(ctx, replayDataRef.current!, wallNow, playerImagesRef.current);
+        drawReplay(ctx, replayDataRef.current!, wallNow, playerImagesRef.current, festive);
       } else if (phase === 'reveal') {
         drawReveal(ctx, cyclesRef.current, wallNow - phaseStartRef.current, playerImagesRef.current);
       } else if (phase === 'countdown') {
-        drawScene(ctx, cyclesRef.current, discsRef.current, pickupsRef.current, effectsRef.current, wallNow);
+        drawScene(ctx, cyclesRef.current, discsRef.current, pickupsRef.current, effectsRef.current, wallNow, festive);
         drawCountdown(ctx, wallNow - phaseStartRef.current);
       } else {
-        drawScene(ctx, cyclesRef.current, discsRef.current, pickupsRef.current, effectsRef.current, wallNow);
+        drawScene(ctx, cyclesRef.current, discsRef.current, pickupsRef.current, effectsRef.current, wallNow, festive);
         if (fightTextRef.current.opacity > 0) drawGoFlash(ctx, fightTextRef.current);
       }
 
@@ -1586,10 +1590,11 @@ function drawScene(
   pickups: PowerUpPickup[],
   effects: Effect[],
   wallNow: number,
+  festive = false,
 ) {
   // Trails
   for (const c of cycles) {
-    drawTrails(ctx, c, c.alive, wallNow);
+    drawTrails(ctx, c, c.alive, wallNow, festive);
   }
   // Pickups
   for (const p of pickups) {
@@ -1606,11 +1611,14 @@ function drawScene(
   }
   // Effects
   for (const e of effects) {
-    drawEffect(ctx, e);
+    drawEffect(ctx, e, festive);
   }
 }
 
-function drawTrails(ctx: CanvasRenderingContext2D, c: Cycle, alive: boolean, wallNow: number) {
+/** Christmas mode: bulbs every this many px along a trail. */
+const TRAIL_BULB_GAP = 14;
+
+function drawTrails(ctx: CanvasRenderingContext2D, c: Cycle, alive: boolean, wallNow: number, festive = false) {
   ctx.save();
   ctx.shadowColor = c.color;
   ctx.shadowBlur = alive ? 10 : 5;
@@ -1635,6 +1643,20 @@ function drawTrails(ctx: CanvasRenderingContext2D, c: Cycle, alive: boolean, wal
     ctx.stroke();
   }
   ctx.restore();
+
+  // Christmas mode: the trail is a string of lights. The bulbs go on after the
+  // glow is restored away, and fade with the trail.
+  if (festive) {
+    ctx.save();
+    ctx.globalAlpha = fade;
+    c.trail.forEach((s, i) => {
+      drawBulbsAlong(ctx, s.x1, s.y1, s.x2, s.y2, TRAIL_BULB_GAP, wallNow, c.entry.id + i);
+    });
+    if (alive) {
+      drawBulbsAlong(ctx, c.liveStart.x, c.liveStart.y, c.x, c.y, TRAIL_BULB_GAP, wallNow, c.entry.id + c.trail.length);
+    }
+    ctx.restore();
+  }
 }
 
 function drawCycleSprite(ctx: CanvasRenderingContext2D, c: Cycle, wallNow: number) {
@@ -1779,7 +1801,7 @@ function drawDisc(ctx: CanvasRenderingContext2D, d: Disc, wallNow: number) {
   ctx.restore();
 }
 
-function drawEffect(ctx: CanvasRenderingContext2D, e: Effect) {
+function drawEffect(ctx: CanvasRenderingContext2D, e: Effect, festive = false) {
   const alpha = e.life / e.maxLife;
   ctx.save();
   ctx.globalAlpha = Math.max(0, alpha);
@@ -1823,6 +1845,9 @@ function drawEffect(ctx: CanvasRenderingContext2D, e: Effect) {
     ctx.beginPath();
     ctx.arc(e.x, e.y, (e.radius ?? 8) * (1 + (1 - alpha) * 1.2), 0, Math.PI * 2);
     ctx.stroke();
+  } else if (festive) {
+    // Christmas mode: a crash scatters snowflakes instead of sparks.
+    drawSnowflake(ctx, e.x, e.y, (e.radius ?? 1.5) * 2.2, e.x * 0.13 + e.life * 0.004);
   } else {
     // particle
     ctx.shadowColor = e.color;
@@ -1999,6 +2024,7 @@ function drawReplay(
   data: { frames: FrameSnapshot[]; targetEntryId: number; targetX: number; targetY: number },
   wallNow: number,
   imageMap: Map<string, HTMLImageElement>,
+  festive = false,
 ) {
   void imageMap;
   if (data.frames.length === 0) return;
@@ -2070,6 +2096,14 @@ function drawReplay(
       ctx.stroke();
     }
     ctx.restore();
+    if (festive) {
+      c.trail.forEach((s, i) => {
+        drawBulbsAlong(ctx, s.x1, s.y1, s.x2, s.y2, TRAIL_BULB_GAP, wallNow, c.entryId + i);
+      });
+      if (c.alive) {
+        drawBulbsAlong(ctx, c.liveStart.x, c.liveStart.y, c.x, c.y, TRAIL_BULB_GAP, wallNow, c.entryId + c.trail.length);
+      }
+    }
   }
   // Cycles
   for (const c of snap.cycles) {

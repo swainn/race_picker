@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FESTIVE_COLORS, drawBauble, drawLightString, drawSantaHat, drawSnowCap, drawSnowfall,
-  festiveColor, snowflakeAt,
+  FESTIVE_COLORS, drawBauble, drawBulbsAlong, drawCandyStripe, drawLightString, drawSantaHat,
+  drawSnowCap, drawSnowfall, drawSnowflake, festiveColor, snowflakeAt,
 } from './festiveDraw';
 
 /** Records every call and assignment; enough of a 2D context for balance checks. */
@@ -45,6 +45,9 @@ describe('canvas helpers', () => {
     ['drawSnowCap', (ctx) => drawSnowCap(ctx, 0, 20, 200)],
     ['drawLightString', (ctx) => drawLightString(ctx, 0, 0, 300, 0, 12, 1234)],
     ['drawSnowfall', (ctx) => drawSnowfall(ctx, 400, 600, 5000)],
+    ['drawBulbsAlong', (ctx) => drawBulbsAlong(ctx, 0, 0, 120, 0, 12, 1234, 3)],
+    ['drawSnowflake', (ctx) => drawSnowflake(ctx, 10, 10, 4, 0.3)],
+    ['drawCandyStripe', (ctx) => drawCandyStripe(ctx, 0, 0, 0, 40, 4)],
   ];
 
   it.each(helpers)('%s paints something and restores the context', (_name, run) => {
@@ -63,6 +66,25 @@ describe('canvas helpers', () => {
       // an assignment (the set trap stores it on the target) instead.
       expect('shadowBlur' in ctx).toBe(false);
     }
+  });
+
+  it('paints nothing for a line too short for a bulb, a zero flake or a zero-length stripe', () => {
+    const { ctx, calls } = fakeCtx();
+    drawBulbsAlong(ctx, 0, 0, 3, 0, 12, 0);
+    drawSnowflake(ctx, 0, 0, 0);
+    drawCandyStripe(ctx, 5, 5, 5, 5, 4);
+    expect(calls).toHaveLength(0);
+  });
+
+  it('keeps the bulbs a growing line already has', () => {
+    const arcs = (len: number) => {
+      const xs: number[] = [];
+      const { ctx } = fakeCtx();
+      (ctx as unknown as { arc: (x: number) => void }).arc = (x) => { xs.push(x); };
+      drawBulbsAlong(ctx, 0, 0, len, 0, 10, 0);
+      return [...new Set(xs)];
+    };
+    expect(arcs(100).slice(0, 5)).toEqual(arcs(50));
   });
 
   it('does nothing for a zero-size hat', () => {

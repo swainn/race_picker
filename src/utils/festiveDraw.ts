@@ -241,6 +241,113 @@ export function drawLightString(
   ctx.restore();
 }
 
+/**
+ * Twinkling bulbs centred on the line (x1, y1) → (x2, y2), one every `spacing`
+ * px measured from the start, so a line that grows at its far end keeps the
+ * bulbs it already has. `seed` shifts the colours and twinkle so neighbouring
+ * lines differ; `r` is the bulb radius. No wire is drawn: the caller's own
+ * line is the wire.
+ */
+export function drawBulbsAlong(
+  ctx: CanvasRenderingContext2D,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  spacing: number,
+  now: number,
+  seed = 0,
+  r = 2,
+): void {
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  if (!(spacing > 0) || !(r > 0) || !(len >= spacing / 2)) return;
+  const ux = (x2 - x1) / len;
+  const uy = (y2 - y1) / len;
+  ctx.save();
+  const baseAlpha = ctx.globalAlpha;
+  const t = now / 1000;
+  for (let i = 0, d = spacing / 2; d <= len; i++, d += spacing) {
+    const k = i + Math.trunc(seed) * 7;
+    const bx = x1 + ux * d;
+    const by = y1 + uy * d;
+    const rate = 1.2 + 1.2 * hash01(k, 0x2b7e15);
+    const glow = 0.5 + 0.5 * Math.sin(t * rate * Math.PI * 2 + hash01(k, 0x9e3779) * Math.PI * 2);
+    ctx.fillStyle = festiveColor(k);
+    // Halo instead of shadowBlur.
+    ctx.globalAlpha = baseAlpha * 0.28 * glow;
+    ctx.beginPath();
+    ctx.arc(bx, by, r * 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = baseAlpha * (0.6 + 0.4 * glow);
+    ctx.beginPath();
+    ctx.arc(bx, by, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/** A six-armed snowflake of radius `r` centred on (x, y), turned by `spin` radians. */
+export function drawSnowflake(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  spin = 0,
+): void {
+  if (!(r > 0)) return;
+  ctx.save();
+  ctx.strokeStyle = SNOW_WHITE;
+  ctx.lineCap = 'round';
+  ctx.lineWidth = Math.max(0.6, r * 0.22);
+  ctx.beginPath();
+  for (let k = 0; k < 3; k++) {
+    const a = spin + (k * Math.PI) / 3;
+    const cx = Math.cos(a) * r;
+    const cy = Math.sin(a) * r;
+    ctx.moveTo(x - cx, y - cy);
+    ctx.lineTo(x + cx, y + cy);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+/**
+ * A candy-cane bar from (x1, y1) to (x2, y2), `width` px thick: white with
+ * slanted red stripes.
+ */
+export function drawCandyStripe(
+  ctx: CanvasRenderingContext2D,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  width: number,
+): void {
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  if (!(len > 0) || !(width > 0)) return;
+  ctx.save();
+  ctx.translate(x1, y1);
+  ctx.rotate(Math.atan2(y2 - y1, x2 - x1));
+  ctx.fillStyle = SNOW_WHITE;
+  ctx.fillRect(0, -width / 2, len, width);
+  ctx.fillStyle = HAT_RED;
+  const pitch = width * 1.6;
+  for (let s = 0; s < len; s += pitch) {
+    const e = Math.min(len, s + pitch / 2);
+    ctx.beginPath();
+    ctx.moveTo(s, width / 2);
+    ctx.lineTo(e, width / 2);
+    ctx.lineTo(Math.min(len, e + width * 0.6), -width / 2);
+    ctx.lineTo(Math.min(len, s + width * 0.6), -width / 2);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.strokeStyle = SOFT_OUTLINE;
+  ctx.lineWidth = Math.max(0.5, width * 0.12);
+  ctx.strokeRect(0, -width / 2, len, width);
+  ctx.restore();
+}
+
 export interface Flake { x: number; y: number; r: number; alpha: number }
 
 const SWAY_PX = 12;
