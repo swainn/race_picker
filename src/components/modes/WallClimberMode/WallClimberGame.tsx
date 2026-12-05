@@ -897,7 +897,13 @@ export const WallClimberGame: React.FC<Props> = ({ entries, allEntries, eliminat
           }
         }
 
+        // Someone has to top out: once a single climber is left on the wall,
+        // rocks and birds can no longer knock them off. (A collision between
+        // two climbers above only ever drops the trailing one.)
+        const stillClimbing = () => withCollisions.reduce((n, r) => n + (r.knockedOut ? 0 : 1), 0);
+
         for (let i = 0; i < withCollisions.length; i++) {
+          if (stillClimbing() <= 1) break;
           const racer = withCollisions[i];
           if (racer.finished || racer.knockedOut) continue;
           const lanePos = racer.lateralPos ?? racer.laneIndex;
