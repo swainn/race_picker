@@ -183,6 +183,18 @@ function hatFor(kind: CritterKind, photo: boolean): { cy: number; r: number } {
 }
 
 /**
+ * A hat's cone stands taller than the head it sits on, so a fully sunk critter
+ * would leave its tip poking out of the hole. This is how far to lower a hat
+ * centred at `cy` with radius `r`: nothing while the head is above ground, then
+ * easing in so the tip is just under the hole's edge once the critter is down.
+ */
+function hatTuck(cy: number, r: number, pop: number): number {
+  const tipAtRest = cy - 2.4 * r + WHAC.MOLE_RISE;
+  const excess = Math.max(0, WHAC.HOLE_RY + 3 - tipAtRest);
+  return excess * Math.max(0, Math.min(1, (0.35 - pop) / 0.35));
+}
+
+/**
  * One mole, with the hole's centre at local (0, 0). The caller is expected to
  * have clipped to the hole mouth, so the lower half simply disappears.
  */
@@ -355,7 +367,7 @@ export function drawMole(
 
     if (o.hat && !o.hit) {
       const h = hatFor(o.kind, true);
-      drawSantaHat(ctx, 0, h.cy, h.r);
+      drawSantaHat(ctx, 0, h.cy + hatTuck(h.cy, h.r, o.pop), h.r);
     }
     ctx.restore();
     return;
@@ -441,7 +453,7 @@ export function drawMole(
 
   if (o.hat && !o.hit) {
     const h = hatFor(o.kind, false);
-    drawSantaHat(ctx, 0, h.cy, h.r);
+    drawSantaHat(ctx, 0, h.cy + hatTuck(h.cy, h.r, o.pop), h.r);
   }
 
   ctx.restore();
@@ -735,7 +747,8 @@ function drawBareAvatar(
     // Hat on the top of the picture, scaled to its width.
     if (o.hat && !o.hit) {
       const r = Math.max(8, Math.min(w, BOX) * 0.3);
-      drawSantaHat(ctx, 0, -6 - h + r * 0.8 + 4, r);
+      const hatCy = -6 - h + r * 0.8 + 4;
+      drawSantaHat(ctx, 0, hatCy + hatTuck(hatCy, r, o.pop), r);
     }
   } else {
     // Nothing to show but a name: a plain token, no border.
@@ -748,7 +761,7 @@ function drawBareAvatar(
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(initials.slice(0, 3), 0, cy + 1);
-    if (o.hat && !o.hit) drawSantaHat(ctx, 0, cy, 22);
+    if (o.hat && !o.hit) drawSantaHat(ctx, 0, cy + hatTuck(cy, 22, o.pop), 22);
   }
 
   // No crossed-out eyes here. The picture is the participant, not a cartoon
