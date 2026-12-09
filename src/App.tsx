@@ -6,7 +6,7 @@ import { SettingsModal } from './components/shared/SettingsModal/SettingsModal';
 import { MODE_LIST, MODE_REGISTRY } from './components/modes/registry';
 import type { GameMode, ModeWinnerExtras } from './components/modes/types';
 import { loadFromStorage } from './utils/storage';
-import { useGlobalMuted, setGlobalMuted } from './utils/globalAudioStore';
+import { useAudioSettings, updateAudioSettings } from './utils/globalAudioStore';
 import { useFestive, setFestive } from './utils/festiveStore';
 import { FestiveLayer, FestiveLights } from './components/shared/FestiveLayer/FestiveLayer';
 import './App.css';
@@ -83,7 +83,8 @@ function App() {
   const [showManagementModal, setShowManagementModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showHeaderMenu, setShowHeaderMenu] = useState(false);
-  const globalMuted = useGlobalMuted();
+  const audio = useAudioSettings();
+  const globalMuted = !audio.musicOn && !audio.sfxOn;
   const festive = useFestive();
   const [groupNameInput, setGroupNameInput] = useState('');
   const [gameMode, setGameMode] = useState<GameMode>(() =>
@@ -330,7 +331,7 @@ function App() {
                       role="menuitemcheckbox"
                       aria-checked={!globalMuted}
                       className="header-menu-item"
-                      onClick={() => setGlobalMuted(!globalMuted)}
+                      onClick={() => updateAudioSettings({ musicOn: globalMuted, sfxOn: globalMuted })}
                     >
                       {globalMuted ? '🔇 Sound: Off' : '🔊 Sound: On'}
                     </button>
