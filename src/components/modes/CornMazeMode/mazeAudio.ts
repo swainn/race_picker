@@ -3,12 +3,22 @@
  * The mode's own sound/music toggles are enforced here; the app-wide mute
  * lives inside utils/synth.
  */
-import { getAudioContext, noise, resumeAudio as resumeSharedAudio, tone } from '../../../utils/synth';
+import {
+  createMusicSink,
+  getAudioContext,
+  noise,
+  resumeAudio as resumeSharedAudio,
+  SFX_BASE_GAIN,
+  tone,
+} from '../../../utils/synth';
 import { isGlobalMuted } from '../../../utils/globalAudioStore';
+import { createSongPlayer } from '../../../utils/music';
+import { MAZE_SONG } from './mazeSong';
 
 let muted = false;
 let musicMuted = false;
-let trackTimer: number | null = null;
+/** The song plays at SFX_BASE_GAIN, the level the old loop had on the SFX bus. */
+const player = createSongPlayer(createMusicSink(SFX_BASE_GAIN));
 
 export function resumeMazeAudio(): void {
   resumeSharedAudio();
@@ -62,30 +72,12 @@ export function playCheer(): void {
   );
 }
 
-/** A slow, slightly mysterious plucked pattern that loops under the maze. */
+/** A slow, wandering plucked song that plays under the maze. */
 export function startTrack(): void {
-  if (musicMuted || trackTimer !== null) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
-
-  // D dorian, wandering up and back without ever quite resolving.
-  const NOTES = [147, 220, 175, 262, 196, 220, 165, 247];
-  let step = 0;
-  const beat = () => {
-    if (musicMuted || isGlobalMuted()) return;
-    const f = NOTES[step % NOTES.length];
-    // A pluck: fast attack, falling slightly flat as it dies.
-    tone(f * 2, 0.32, 'triangle', 0.045, f * 1.98);
-    if (step % 4 === 0) tone(f / 2, 0.6, 'sine', 0.05, f / 2);
-    step++;
-  };
-  beat();
-  trackTimer = window.setInterval(beat, 360);
+  if (musicMuted) return;
+  player.start(MAZE_SONG);
 }
 
 export function stopTrack(): void {
-  if (trackTimer !== null) {
-    window.clearInterval(trackTimer);
-    trackTimer = null;
-  }
+  player.stop();
 }
