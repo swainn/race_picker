@@ -5,9 +5,9 @@
  * steps).
  *
  * One step is 300 ms (the old loop's beat): 2 steps a beat, 8 steps a bar,
- * one bar per line below. A triangle plays the tune in F#4-D6 (the old
- * loop's G4-E5 register), a quiet sine holds chord tones underneath where
- * there is one, a sine bass sits in E3-D4, and soft hats tick where noted.
+ * one bar per line below. A triangle plays the tune in G4-G6 (the old
+ * loop's G4-E5 register to start), a quiet sine holds chord tones underneath
+ * where there is one, a sine bass sits in G2-E4, and soft hats tick where noted.
  * The song moves through Em and D major rather than staying home, and has
  * a stripped-bare breakdown before the tune returns.
  *
@@ -31,8 +31,8 @@ export const UNWRAP_SONG: Song = {
       // G, D. The box winding up: a few notes over a slow bass.
       name: 'Intro',
       lead: [
-        0, 0, 0, 0, 67, 0, 71, 0, //   G
-        74, 0, 71, 0, 69, 0, 0, 0, //   D
+        0, 0, 0, 74, 0, 0, 71, 0, //   G   (a late D, then B)
+        69, 0, 0, 0, 67, 0, 0, 0, //   D   (down to G)
       ],
       bass: [
         55, 0, 0, 0, 55, 0, 0, 0, //    G3
@@ -175,20 +175,20 @@ export const UNWRAP_SONG: Song = {
       ],
     },
     {
-      // G, Em, C | D, G. Slow and sparse, one bass note a bar, the box
-      // running down and turning back to the intro.
+      // G, C, Am | D, G. A winding-down box: repeated notes spreading out,
+      // the bass dropping to a low G first, then going quiet.
       name: 'Outro',
       lead: [
-        79, 0, 0, 0, 74, 0, 71, 0, //   G
-        76, 0, 71, 0, 67, 0, 0, 0, //   Em
-        72, 0, 0, 0, 69, 0, 74, 0, //   C | D
-        71, 0, 0, 0, 67, 0, 0, 0, //    G
+        79, 79, 0, 79, 0, 0, 74, 0, //   G   (repeated notes)
+        76, 0, 76, 0, 0, 72, 0, 0, //     C
+        72, 0, 0, 69, 0, 0, 0, 66, //     Am | D
+        67, 0, 0, 0, 0, 0, 0, 0, //       G   (a last note)
       ],
       bass: [
-        55, 0, 0, 0, 0, 0, 0, 0,   // G3
-        52, 0, 0, 0, 0, 0, 0, 0,   // E3
-        60, 0, 0, 0, 0, 0, 0, 0,   // C4
-        55, 0, 0, 0, 0, 0, 0, 0,   // G3
+        43, 0, 0, 0, 55, 0, 0, 0,   // G2 G3
+        48, 0, 0, 0, 55, 0, 0, 0,   // C3 G3
+        57, 0, 0, 0, 0, 0, 50, 0,   // A3 D3
+        55, 0, 0, 0, 0, 0, 0, 0,    // G3
       ],
       perc: [
         0, 0, 1, 0, 0, 0, 1, 0,
