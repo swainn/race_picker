@@ -3,12 +3,22 @@
  * The mode's own sound/music toggles are enforced here; the app-wide mute
  * lives inside utils/synth.
  */
-import { getAudioContext, noise, resumeAudio as resumeSharedAudio, tone } from '../../../utils/synth';
+import {
+  createMusicSink,
+  getAudioContext,
+  noise,
+  resumeAudio as resumeSharedAudio,
+  SFX_BASE_GAIN,
+  tone,
+} from '../../../utils/synth';
 import { isGlobalMuted } from '../../../utils/globalAudioStore';
+import { createSongPlayer } from '../../../utils/music';
+import { TREAT_SONG } from './treatSong';
 
 let muted = false;
 let musicMuted = false;
-let trackTimer: number | null = null;
+/** The song plays at SFX_BASE_GAIN, the level the old loop had on the SFX bus. */
+const player = createSongPlayer(createMusicSink(SFX_BASE_GAIN));
 
 export function resumeTreatAudio(): void {
   resumeSharedAudio();
@@ -71,29 +81,12 @@ export function playCheer(): void {
   );
 }
 
-/** A spooky two-bar vamp that loops under the scene. */
+/** The doorstep creep (see treatSong.ts), looping under the scene. */
 export function startTrack(): void {
-  if (musicMuted || trackTimer !== null) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
-
-  // A minor-key ostinato: the old Halloween trick of a tritone in the bass.
-  const NOTES = [196, 233, 196, 277, 196, 233, 185, 233];
-  let step = 0;
-  const beat = () => {
-    if (musicMuted || isGlobalMuted()) return;
-    const f = NOTES[step % NOTES.length];
-    tone(f, 0.3, 'triangle', 0.05, f);
-    if (step % 4 === 0) tone(f / 2, 0.5, 'sine', 0.05, f / 2);
-    step++;
-  };
-  beat();
-  trackTimer = window.setInterval(beat, 330);
+  if (musicMuted) return;
+  player.start(TREAT_SONG);
 }
 
 export function stopTrack(): void {
-  if (trackTimer !== null) {
-    window.clearInterval(trackTimer);
-    trackTimer = null;
-  }
+  player.stop();
 }
