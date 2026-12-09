@@ -4,10 +4,10 @@
  * for note (C then Dm; the bass walks C E G E | D F G F).
  *
  * One step is a 16th (117 ms): 4 steps a beat, 16 a bar, one bar per line
- * below. A square lead plays in C5-D6 (the peak reaches D6, five semitones
- * above the old top note) over a triangle bass in D3-A3, as the old loop
- * had (the bass goes a couple of semitones below or above it for Am, Em
- * and E). Every note is a short blip.
+ * below. A square lead plays in G4-D6 (mostly C5-D6; the peak reaches D6,
+ * five semitones above the old top note) over a triangle bass in B2-A3 (the
+ * old loop's bass was C3-G3; Am, Em and the cadence go a little outside it).
+ * Every note is a short blip.
  *
  * Intro 2 bars · A 8 · B 8 · Bridge 4 · C 6 · A² 8
  * = 36 bars = 576 steps × 0.1171875 s = 67.5 s.
@@ -39,6 +39,16 @@ function offbeat(a: number, b: number, c: number, d: number): number[] {
   return [0, a, 0, 0, 0, b, 0, 0, 0, c, 0, 0, 0, d, 0, 0];
 }
 
+/** Chord blips on beats 1 and 3 of a bar (steps 0 and 8). */
+function stab(a: number, b: number): number[] {
+  return [a, 0, 0, 0, 0, 0, 0, 0, b, 0, 0, 0, 0, 0, 0, 0];
+}
+
+/** Half a bar of bass: a root blip on beat 1 and a fifth two steps after beat 2 (steps 0 and 6). */
+function sp(root: number, fifth: number): number[] {
+  return [root, 0, 0, 0, 0, 0, fifth, 0];
+}
+
 const NONE: PercHit[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 /** Snare taps on beats 2 and 4. */
 const BACK: PercHit[] = [0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0];
@@ -47,13 +57,15 @@ const BACKK: PercHit[] = [3, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0];
 const KICK2: PercHit[] = [3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0];
 /** The shared hat on every even step. */
 const HATS: PercHit[] = [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0];
+/** A kick on every beat, hats on the offbeats. */
+const FOUR: PercHit[] = [3, 0, 1, 0, 3, 0, 1, 0, 3, 0, 1, 0, 3, 0, 1, 0];
 /** Kick on beats 1 and 3, snare on 2 and 4, hats between. */
 const GROOVE: PercHit[] = [3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0];
 /** A snare build: a tap a beat, then every other step, then every step. */
 const BUILD: PercHit[] = [2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2, 0, 2, 2, 2, 2];
 
 const INTRO_LEAD = [
-  72, 0, 0, 0, 0, 0, 0, 0, 67, 0, 0, 0, 0, 0, 0, 0, //  C   (two lone horn calls)
+  72, 0, 0, 0, 0, 0, 67, 0, 0, 0, 0, 0, 0, 0, 0, 0, //  C   (two lone horn calls)
   72, 0, 0, 0, 76, 0, 0, 0, 79, 0, 0, 0, 0, 0, 0, 0, // C   (a rising arpeggio, one blip a beat)
 ];
 
@@ -69,14 +81,14 @@ const A_LEAD = [
 ];
 
 const B_LEAD = [
-  76, 0, 79, 0, 84, 0, 79, 0, 76, 0, 81, 0, 84, 0, 81, 0, //  C Am   (every other step)
-  84, 0, 81, 0, 77, 0, 81, 0, 86, 0, 83, 0, 79, 0, 83, 0, //  F G
-  84, 0, 79, 0, 76, 0, 79, 0, 81, 0, 76, 0, 72, 0, 76, 0, //  C Am
-  77, 0, 81, 0, 77, 0, 74, 0, 79, 0, 83, 0, 79, 0, 0, 0, //   F G
-  74, 0, 77, 0, 81, 0, 86, 0, 83, 0, 79, 0, 74, 0, 79, 0, //  Dm G
-  76, 0, 79, 0, 84, 0, 86, 0, 84, 0, 81, 0, 79, 0, 76, 0, //  C Am
-  77, 0, 74, 0, 77, 0, 81, 0, 79, 0, 77, 0, 74, 0, 71, 0, //  F G
-  76, 0, 72, 0, 79, 0, 76, 0, 84, 0, 0, 0, 72, 0, 0, 0, //    C C
+  84, 0, 0, 79, 76, 0, 0, 0, 81, 0, 0, 84, 81, 0, 0, 0, //  C Am   (a dotted jig rhythm: steps 0, 3, 4)
+  84, 0, 0, 81, 77, 0, 0, 0, 86, 0, 0, 83, 79, 0, 0, 0, //  F G
+  76, 0, 0, 79, 84, 0, 0, 0, 84, 0, 0, 81, 76, 0, 0, 0, //  C Am
+  77, 0, 0, 81, 84, 0, 0, 0, 83, 0, 0, 86, 83, 0, 0, 0, //  F G
+  81, 0, 0, 77, 74, 0, 0, 0, 79, 0, 0, 83, 86, 0, 0, 0, //  Dm G
+  84, 0, 0, 86, 84, 0, 0, 0, 81, 0, 0, 79, 76, 0, 0, 0, //  C Am
+  81, 0, 0, 84, 86, 0, 0, 0, 83, 0, 0, 79, 74, 0, 0, 0, //  F G
+  76, 0, 0, 79, 84, 0, 0, 0, 79, 0, 0, 76, 72, 0, 0, 0, //  C C
 ];
 
 const BRIDGE_LEAD = [
@@ -144,32 +156,33 @@ export const HARBOR_SONG: Song = {
       perc: [...HATS, ...HATS, ...HATS, ...HATS, ...HATS, ...HATS, ...HATS, ...HATS],
     },
     {
-      // C Am | F G | C Am | F G | Dm G | C Am | F G | C. The lead moves to
-      // every other step, higher, and chord blips fill the odd steps in
-      // thirds and fifths; the bass pulses; a kick-snare groove under it.
+      // C Am | F G | C Am | F G | Dm G | C Am | F G | C. The lead plays a
+      // dotted jig rhythm (blips on steps 0, 3 and 4 of each half bar),
+      // higher; a chord blip on beats 1 and 3, a root and fifth in the bass
+      // (steps 0 and 6), and a kick on every beat with offbeat hats.
       name: 'B',
       lead: B_LEAD,
       harmony: [
-        ...offbeat(64, 67, 64, 69), // C Am
-        ...offbeat(65, 69, 62, 67), // F G
-        ...offbeat(64, 67, 64, 69), // C Am
-        ...offbeat(65, 69, 62, 67), // F G
-        ...offbeat(65, 69, 62, 67), // Dm G
-        ...offbeat(64, 67, 64, 69), // C Am
-        ...offbeat(65, 69, 62, 67), // F G
-        ...offbeat(64, 67, 64, 67), // C
+        ...stab(64, 69), // C Am
+        ...stab(65, 67), // F G
+        ...stab(64, 69), // C Am
+        ...stab(65, 67), // F G
+        ...stab(62, 67), // Dm G
+        ...stab(64, 69), // C Am
+        ...stab(65, 67), // F G
+        ...stab(64, 64), // C
       ],
       bass: [
-        ...rf(48, 55), ...rf(57, 52),
-        ...rf(53, 48), ...rf(55, 50),
-        ...rf(48, 55), ...rf(57, 52),
-        ...rf(53, 48), ...rf(55, 50),
-        ...rf(50, 57), ...rf(55, 50),
-        ...rf(48, 55), ...rf(57, 52),
-        ...rf(53, 48), ...rf(55, 50),
-        ...rf(48, 55), ...rf(48, 55),
+        ...sp(48, 55), ...sp(57, 52),
+        ...sp(53, 48), ...sp(55, 50),
+        ...sp(48, 55), ...sp(57, 52),
+        ...sp(53, 48), ...sp(55, 50),
+        ...sp(50, 57), ...sp(55, 50),
+        ...sp(48, 55), ...sp(57, 52),
+        ...sp(53, 48), ...sp(55, 50),
+        ...sp(48, 55), ...sp(48, 55),
       ],
-      perc: [...GROOVE, ...GROOVE, ...GROOVE, ...GROOVE, ...GROOVE, ...GROOVE, ...GROOVE, ...GROOVE],
+      perc: [...FOUR, ...FOUR, ...FOUR, ...FOUR, ...FOUR, ...FOUR, ...FOUR, ...FOUR],
     },
     {
       // Am | F | Dm | G. The hats stop: the lead plays an off-beat 3-3-2
@@ -181,7 +194,7 @@ export const HARBOR_SONG: Song = {
         57, 0, 0, 0, 55, 0, 0, 0, 52, 0, 0, 0, 55, 0, 0, 0,
         53, 0, 0, 0, 52, 0, 0, 0, 50, 0, 0, 0, 52, 0, 0, 0,
         50, 0, 0, 0, 52, 0, 0, 0, 53, 0, 0, 0, 52, 0, 0, 0,
-        55, 0, 0, 0, 47, 0, 0, 0, 50, 0, 0, 0, 55, 0, 0, 0,
+        55, 0, 0, 0, 47, 0, 0, 0, 55, 0, 0, 0, 47, 0, 0, 0,
       ],
       perc: [...BACK, ...BACK, ...BACKK, ...BUILD],
     },

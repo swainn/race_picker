@@ -4,8 +4,8 @@
  * loop, note for note (A minor, then F and G; the bass pumps A, then F, G).
  *
  * One step is a 16th (101 ms): 4 steps a beat, 16 a bar, one bar per line
- * below. A square lead plays in E5-G6 (the peak reaches G6, five semitones
- * above the old top note) over a triangle bass in E2-C3, as the old loop had
+ * below. A square lead plays in C5-G6 (mostly E5-G6; the peak reaches G6,
+ * five semitones above the old top note) over a triangle bass in E2-C3, as the old loop had
  * (E major and C reach a few semitones beyond it). Every note is a short blip.
  *
  * Intro 2 bars · A 8 · B 8 · Bridge 4 · C 8 · A² 8 · Coda 2
@@ -28,9 +28,14 @@ function pm(root: number): number[] {
   return [root, 0, root, 0, root, 0, root, 0];
 }
 
-/** Chord-tone blips between the lead's notes (steps 3, 7, 11, 15). */
-function between(a: number, b: number, c: number, d: number): number[] {
-  return [0, 0, 0, a, 0, 0, 0, b, 0, 0, 0, c, 0, 0, 0, d];
+/** Half a bar of bass: the root on steps 0, 4 and 6. */
+function po(root: number): number[] {
+  return [root, 0, 0, 0, root, 0, root, 0];
+}
+
+/** Half a bar of chord blips on steps 1 and 4, between the lead's notes. */
+function pair(a: number, b: number): number[] {
+  return [0, a, 0, 0, b, 0, 0, 0];
 }
 
 const NONE: PercHit[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -38,15 +43,19 @@ const NONE: PercHit[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 const HATS: PercHit[] = [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0];
 /** Kick on beats 1 and 3, snare on 2 and 4, hats between. */
 const GROOVE: PercHit[] = [3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0];
+/** Half-time: kick on beat 1, snare on beat 3, hats between. */
+const HALF: PercHit[] = [3, 0, 1, 0, 1, 0, 1, 0, 2, 0, 1, 0, 1, 0, 2, 1];
+/** A driving bar: kick and snare with a hat pair before each. */
+const DRIVE: PercHit[] = [3, 0, 1, 0, 2, 0, 1, 1, 3, 0, 1, 0, 2, 0, 1, 1];
+/** Kick, snare and a roll that fills the bar. */
+const CLOSE: PercHit[] = [3, 0, 0, 0, 2, 0, 2, 0, 3, 0, 2, 2, 2, 2, 2, 2];
 /** A hat on each beat. */
 const BEATS: PercHit[] = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0];
-/** A snare build: a tap a beat, then every other step, then every step. */
-const BUILD: PercHit[] = [2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2, 0, 2, 2, 2, 2];
 /** A kick, a snare tap and a short roll. */
 const FILL: PercHit[] = [3, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 2, 0, 2, 2];
 
 const INTRO_LEAD = [
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 76, 0, 79, 0, //  Am  (a two-note call at the end of the bar)
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 76, 0, 0, 79, 0, 0, //  Am  (a two-note call at the end of the bar)
   81, 0, 0, 0, 76, 0, 0, 0, 81, 0, 79, 0, 76, 0, 0, 0, // Am (the call, answered)
 ];
 
@@ -62,32 +71,32 @@ const A_LEAD = [
 ];
 
 const B_LEAD = [
-  84, 0, 81, 0, 84, 0, 89, 0, 83, 0, 79, 0, 83, 0, 86, 0, //  F G   (every other step)
-  81, 0, 84, 0, 88, 0, 84, 0, 86, 0, 83, 0, 81, 0, 76, 0, //  Am Am
-  89, 0, 86, 0, 84, 0, 81, 0, 86, 0, 83, 0, 79, 0, 83, 0, //  F G
-  81, 0, 88, 0, 84, 0, 81, 0, 83, 0, 80, 0, 76, 0, 80, 0, //  Am E
-  84, 0, 88, 0, 84, 0, 79, 0, 86, 0, 83, 0, 79, 0, 83, 0, //  C G
-  77, 0, 81, 0, 84, 0, 89, 0, 88, 0, 83, 0, 80, 0, 76, 0, //  F E
-  88, 0, 84, 0, 81, 0, 84, 0, 79, 0, 83, 0, 86, 0, 83, 0, //  Am G
-  77, 0, 81, 0, 84, 0, 81, 0, 79, 0, 83, 0, 86, 0, 0, 0, //   F G
+  84, 0, 81, 84, 0, 89, 84, 0, 83, 0, 79, 83, 0, 86, 83, 0, //  F G   (a charleston rhythm: steps 0, 2, 3, 5, 6)
+  81, 0, 76, 81, 0, 84, 88, 0, 88, 0, 84, 88, 0, 81, 76, 0, //  Am Am
+  77, 0, 81, 84, 0, 81, 77, 0, 86, 0, 83, 79, 0, 83, 86, 0, //  F G
+  84, 0, 81, 76, 0, 81, 84, 0, 83, 0, 80, 76, 0, 80, 83, 0, //  Am E
+  88, 0, 84, 79, 0, 84, 88, 0, 79, 0, 83, 86, 0, 91, 86, 0, //  C G
+  89, 0, 84, 81, 0, 77, 81, 0, 76, 0, 80, 83, 0, 88, 83, 0, //  F E
+  81, 0, 84, 88, 0, 84, 81, 0, 83, 0, 86, 83, 0, 79, 83, 0, //  Am G
+  77, 0, 81, 84, 0, 81, 84, 0, 86, 0, 83, 0, 79, 0, 0, 0, //   F G
 ];
 
 const BRIDGE_LEAD = [
   81, 81, 0, 0, 81, 81, 0, 0, 79, 79, 0, 0, 76, 76, 0, 0, //  Am  (stuttered pairs, then a drop)
   77, 77, 0, 0, 81, 81, 0, 0, 84, 84, 0, 0, 81, 81, 0, 0, //  F
   79, 79, 79, 0, 83, 83, 83, 0, 86, 86, 0, 0, 83, 0, 79, 0, // G
-  83, 0, 0, 80, 0, 0, 83, 0, 86, 0, 0, 83, 0, 0, 88, 88, //  E
+  83, 0, 80, 0, 0, 83, 0, 0, 80, 0, 83, 0, 0, 88, 0, 88, //  E
 ];
 
 const C_LEAD = [
-  84, 86, 84, 79, 76, 79, 84, 79, 86, 88, 86, 83, 79, 83, 86, 83, //  C G   (running 16ths)
-  88, 84, 81, 84, 88, 91, 88, 84, 89, 84, 81, 77, 81, 84, 89, 84, //  Am F
-  79, 0, 84, 0, 88, 0, 84, 0, 83, 0, 86, 0, 91, 0, 86, 0, //          C G
-  89, 88, 84, 81, 77, 81, 84, 81, 83, 80, 76, 80, 83, 88, 83, 80, //  F E
-  81, 0, 0, 81, 0, 0, 84, 0, 83, 0, 0, 83, 0, 0, 86, 0, //            Am G
-  84, 0, 0, 84, 0, 0, 89, 0, 86, 0, 0, 86, 0, 0, 91, 0, //            F G
-  88, 86, 84, 79, 84, 79, 76, 79, 81, 84, 88, 84, 81, 84, 88, 0, //  C Am
-  84, 0, 81, 0, 77, 0, 81, 0, 83, 0, 0, 0, 79, 0, 0, 0, //            F G
+  84, 0, 79, 0, 76, 0, 79, 84, 86, 0, 83, 0, 79, 0, 83, 86, //  C G   (blips on steps 0, 2, 4, 6, 7)
+  88, 0, 84, 0, 81, 0, 84, 88, 84, 0, 81, 0, 77, 0, 81, 84, //  Am F
+  79, 79, 79, 0, 84, 84, 84, 0, 83, 83, 83, 0, 86, 86, 86, 0, // C G (repeated notes in threes)
+  89, 0, 0, 0, 84, 0, 0, 0, 88, 0, 0, 0, 83, 0, 80, 0, //        F E
+  72, 74, 76, 77, 79, 81, 83, 84, 79, 81, 83, 84, 86, 88, 89, 91, // Am G (a run up in 16ths)
+  89, 89, 0, 86, 86, 0, 84, 84, 86, 86, 0, 83, 83, 0, 79, 79, //  F G
+  84, 88, 91, 88, 84, 0, 0, 0, 81, 0, 84, 0, 88, 0, 84, 81, //    C Am
+  84, 0, 81, 0, 77, 0, 0, 0, 83, 0, 0, 0, 79, 0, 0, 0, //          F G
 ];
 
 const A2_LEAD = [
@@ -146,37 +155,38 @@ export const MARKET_SONG: Song = {
       perc: [...HATS, ...HATS, ...HATS, ...HATS, ...HATS, ...HATS, ...HATS, ...HATS],
     },
     {
-      // F G | Am | F G | Am E | C G | F E | Am G | F G. The lead moves to
-      // every other step and leaps up to F6, with chord blips on the odd
-      // steps; the bass pulses; a kick-snare groove under it.
+      // F G | Am | F G | Am E | C G | F E | Am G | F G. The lead plays a
+      // charleston rhythm (steps 0, 2, 3, 5, 6 of each half bar) and leaps up
+      // to G6; two chord blips a half bar answer it on steps 1 and 4; the
+      // bass blips on steps 0, 4 and 6; a half-time kick and snare.
       name: 'B',
       lead: B_LEAD,
       harmony: [
-        ...between(69, 72, 67, 71), // F G
-        ...between(64, 72, 64, 69), // Am
-        ...between(69, 72, 67, 71), // F G
-        ...between(64, 72, 68, 71), // Am E
-        ...between(67, 72, 67, 71), // C G
-        ...between(69, 72, 68, 71), // F E
-        ...between(64, 72, 67, 71), // Am G
-        ...between(69, 72, 67, 71), // F G
+        ...pair(69, 72), ...pair(67, 71), // F G
+        ...pair(64, 69), ...pair(64, 72), // Am
+        ...pair(72, 69), ...pair(71, 67), // F G
+        ...pair(69, 64), ...pair(68, 71), // Am E
+        ...pair(67, 72), ...pair(71, 67), // C G
+        ...pair(69, 72), ...pair(71, 68), // F E
+        ...pair(64, 72), ...pair(67, 71), // Am G
+        ...pair(69, 72), ...pair(71, 67), // F G
       ],
       bass: [
-        ...pm(41), ...pm(43),
-        ...pm(45), ...pm(45),
-        ...pm(41), ...pm(43),
-        ...pm(45), ...pm(40),
-        ...pm(48), ...pm(43),
-        ...pm(41), ...pm(40),
-        ...pm(45), ...pm(43),
-        ...pm(41), ...pm(43),
+        ...po(41), ...po(43),
+        ...po(45), ...po(45),
+        ...po(41), ...po(43),
+        ...po(45), ...po(40),
+        ...po(48), ...po(43),
+        ...po(41), ...po(40),
+        ...po(45), ...po(43),
+        ...po(41), ...po(43),
       ],
-      perc: [...GROOVE, ...GROOVE, ...GROOVE, ...GROOVE, ...GROOVE, ...GROOVE, ...GROOVE, ...GROOVE],
+      perc: [...HALF, ...HALF, ...HALF, ...HALF, ...HALF, ...HALF, ...HALF, ...HALF],
     },
     {
       // Am | F | G | E. The hats stop: the lead stutters in pairs, the bass
-      // blips on beat 1 only, a hat on each beat, and a snare build closes
-      // the last bar.
+      // blips on beat 1 only, a hat on each beat, and a kick, snare and roll
+      // close the last bar.
       name: 'Bridge',
       lead: BRIDGE_LEAD,
       bass: [
@@ -185,12 +195,13 @@ export const MARKET_SONG: Song = {
         43, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         40, 0, 0, 0, 40, 0, 0, 0, 40, 0, 40, 0, 40, 0, 40, 40,
       ],
-      perc: [...BEATS, ...BEATS, ...BEATS, ...BUILD],
+      perc: [...BEATS, ...BEATS, ...BEATS, ...CLOSE],
     },
     {
-      // C G | Am F | C G | F E | Am G | F G | C Am | F G. Running 16ths and
-      // leaps up to G6, then a lead with a blip every third step; a pumping
-      // bass and the groove.
+      // C G | Am F | C G | F E | Am G | F G | C Am | F G. Blips on steps 0,
+      // 2, 4, 6 and 7 up to G6, repeated notes in threes, wide leaps with a
+      // gap, a run up in 16ths, paired calls; a pumping bass and a driving
+      // kick-snare pattern.
       name: 'C',
       lead: C_LEAD,
       bass: [
@@ -203,7 +214,7 @@ export const MARKET_SONG: Song = {
         ...pm(48), ...pm(45),
         ...pm(41), ...pm(43),
       ],
-      perc: [...GROOVE, ...GROOVE, ...GROOVE, ...GROOVE, ...GROOVE, ...GROOVE, ...GROOVE, ...GROOVE],
+      perc: [...DRIVE, ...DRIVE, ...DRIVE, ...DRIVE, ...DRIVE, ...DRIVE, ...DRIVE, ...DRIVE],
     },
     {
       // Am F G | Am F G | Am | F G | Am E | F G | C G Am | F G Am. The old
