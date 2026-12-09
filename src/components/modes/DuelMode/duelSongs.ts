@@ -8,6 +8,7 @@
 import type { Song } from '../../../utils/music';
 import type { StageId } from './duelEngine';
 import type { DuelThemeId } from './duelThemes';
+import { ALLEY_SONG } from './songs/alley';
 import { ARENA_SONG } from './songs/arena';
 import { BEACH_SONG } from './songs/beach';
 import { CASINO_SONG } from './songs/casino';
@@ -15,16 +16,15 @@ import { CITY_SONG } from './songs/city';
 import { DESERT_SONG } from './songs/desert';
 import { DOJO_SONG } from './songs/dojo';
 import { FROZEN_SONG } from './songs/frozen';
+import { GRAVEYARD_SONG } from './songs/graveyard';
 import { HARBOR_SONG } from './songs/harbor';
 import { JUNGLE_SONG } from './songs/jungle';
-import { GALAXY_TRACKS, LEGACY_SONGS, TRACKS, legacyLoopSong } from './songs/legacyTracks';
+import { GALAXY_TRACKS, LEGACY_SONGS, legacyLoopSong } from './songs/legacyTracks';
 import { MARKET_SONG } from './songs/market';
 import { SPACE_SONG } from './songs/space';
 import { TRAIN_SONG } from './songs/train';
 import { VOLCANO_SONG } from './songs/volcano';
 import { WATERFALL_SONG } from './songs/waterfall';
-
-const legacy = (stage: StageId): Song => legacyLoopSong(TRACKS[stage]);
 
 export const STAGE_SONGS: Record<StageId, Song> = {
   city: CITY_SONG,
@@ -41,8 +41,8 @@ export const STAGE_SONGS: Record<StageId, Song> = {
   beach: BEACH_SONG,
   waterfall: WATERFALL_SONG,
   train: TRAIN_SONG,
-  alley: legacy('alley'),
-  graveyard: legacy('graveyard'),
+  alley: ALLEY_SONG,
+  graveyard: GRAVEYARD_SONG,
 };
 
 export const GALAXY_SONGS: Partial<Record<StageId, Song>> = Object.fromEntries(
