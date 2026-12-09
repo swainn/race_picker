@@ -1,5 +1,5 @@
 /**
- * Waterfall's song: a drumless G mixolydian ripple at 112 bpm, about 77 s
+ * Waterfall's song: a drumless G major ripple (with an F♮ and a D major chord) at 112 bpm, about 77 s
  * before it repeats. The A section's first bar is the stage's old 16-step
  * loop, note for note (G5 A5 C6 A5 D6 C6 A5 G5 over G2, then E5 G5 A5 G5
  * D5 E5 G5 over F2, with a bass of G2 D3 G2 | F2 C3 F2).
@@ -118,16 +118,16 @@ export const WATERFALL_SONG: Song = {
     },
     {
       // Em | C | G | D | Em | C | Am D | G. A tune over the chords, one
-      // chord a bar; the harmony echoes a third below, twice a bar.
+      // chord a bar; two or three harmony blips a bar, mostly chord tones below the tune.
       name: 'B',
       lead: B_LEAD,
       harmony: [
-        ...fill('..x.......x.....', [76, 79]),
-        ...fill('..x.......x.....', [79, 76]),
+        ...fill('..x........x....', [76, 79]),
+        ...fill('..x........x....', [79, 76]),
         ...fill('.x.....x........', [79, 74]),
         ...fill('.x.....x........', [78, 74]),
-        ...fill('...x.......x....', [76, 79]),
-        ...fill('...x.......x....', [76, 72]),
+        ...fill('...x........x...', [76, 79]),
+        ...fill('...x........x...', [76, 72]),
         ...fill('.x.....x......x.', [81, 78, 74]),
         ...fill('....x.......x...', [74, 79]),
       ],
@@ -179,7 +179,7 @@ export const WATERFALL_SONG: Song = {
       ],
     },
     {
-      // G. Three drips and a root, then silence into the A.
+      // G. Four drips and a root, then silence into the A.
       name: 'Outro',
       lead: [
         ...fill('x..x....x.x.....', [86, 83, 79, 74]),

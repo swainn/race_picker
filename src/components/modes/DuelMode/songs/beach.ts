@@ -150,8 +150,8 @@ export const BEACH_SONG: Song = {
     },
     {
       // F | B♭ | Gm | C | F | Dm | B♭ | C. A tune over the chords, one chord a
-      // bar; a harmony blip lands off the beat, three a bar, with a kick and
-      // snare groove under the hats.
+      // bar; three harmony blips a bar land on uneven steps (4, 9 and 14, or 1,
+      // 6/7 and 9/11), with a kick and snare groove under the hats.
       name: 'B',
       lead: B_LEAD,
       harmony: [
@@ -175,7 +175,7 @@ export const BEACH_SONG: Song = {
     {
       // Dm | Gm | B♭ | C. A breakdown: no hats, no harmony. The lead is a
       // pair of blips then a skip, rising on each chord; the bass only
-      // blips twice a bar until the third bar. A kick thumps the last bar in.
+      // blips twice a bar until the third bar. Kicks scatter through the last bar.
       name: 'Bridge',
       lead: BRIDGE_LEAD,
       bass: [
@@ -186,7 +186,7 @@ export const BEACH_SONG: Song = {
       ],
       perc: [
         ...NO_PERC, ...NO_PERC, ...NO_PERC,
-        ...hits('x...x...x.x.x.x.', 3),
+        ...hits('x.....x..x....xx', 3),
       ],
     },
     {

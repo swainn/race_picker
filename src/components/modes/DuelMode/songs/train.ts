@@ -8,7 +8,7 @@
  * One step is a 16th (100 ms): 4 steps a beat, 16 a bar, one bar per line
  * below. A square lead plays in D5-D6 (the old loop sat in D5-A5) over a
  * triangle bass in C2-G3 (the old loop's was C2-D3). Hats drive the
- * Intro and A; the Bridge stalls to a halt and builds again.
+ * Intro and A; the Bridge thins to a few blips, then restarts with kicks.
  *
  * Intro 4 bars · A 8 · B 8 · Bridge 4 · C 8 · Interlude 4 · A² 8
  * = 44 bars = 704 steps × 0.1 s = 70.4 s.
@@ -38,7 +38,7 @@ function gallop(r1: number, o1: number, r2: number, o2: number): number[] {
   return [r1, 0, r1, 0, o1, 0, r1, r1, r2, 0, r2, 0, o2, 0, r2, r2];
 }
 
-/** A bar jumping between a root and its octave, one chord a half: root . oct . . root oct . */
+/** A bar jumping between a root and a high tone (an octave up, or a fifth down), one chord a half. */
 function jump(r1: number, o1: number, r2: number, o2: number): number[] {
   return [r1, 0, o1, 0, 0, r1, o1, 0, r2, 0, o2, 0, 0, r2, o2, 0];
 }
@@ -78,11 +78,11 @@ const BRIDGE_LEAD = [
   ...fill('x.......x.x.....', [86, 82, 79]), //          Gm
   ...fill('x...x.......x.x.', [81, 77, 74, 77]), //      Dm
   ...fill('x.....x.........', [82, 79]), //              Gm
-  ...fill('x...x...x.x.xxxx', [81, 76, 81, 85, 81, 85, 81, 85]), // A  (the engine starts again)
+  ...fill('xx..xx..xxx.x...', [81, 85, 81, 85, 76, 81, 85, 81]), // A  (a stuttering restart)
 ];
 
 const C_LEAD = [
-  77, 81, 84, 77, 81, 84, 81, 84, 86, 77, 81, 84, 86, 84, 81, 0, //   F   (three on, one off)
+  77, 81, 84, 77, 81, 84, 81, 84, 86, 77, 81, 84, 86, 84, 81, 0, //   F   (a run of 16ths)
   ...fill('xxx.xxx.xxx.xxx.', [79, 84, 79, 76, 79, 84, 84, 79, 76, 79, 84, 79]), // C
   ...fill('xxx.xxx.xxx.xxx.', [81, 86, 81, 77, 81, 86, 74, 77, 81, 86, 81, 77]), // Dm
   ...fill('xxx.xxx.xxx.xxx.', [82, 86, 82, 77, 82, 86, 82, 77, 74, 77, 82, 86]), // B♭
@@ -122,8 +122,8 @@ export const TRAIN_SONG: Song = {
   percGain: 0.05,
   sections: [
     {
-      // Dm. The engine pulling out: a lone whistle, bass quarters, then the
-      // octave chug and a lead of quarter-note blips.
+      // Dm. The engine pulling out: a lone whistle over a few root blips, then
+      // the octave chug and a lead of quarter-note blips.
       name: 'Intro',
       lead: [
         ...fill('............x...', [86]),
@@ -151,19 +151,17 @@ export const TRAIN_SONG: Song = {
         38, 50, 38, 50, 38, 50, 38, 50, 36, 48, 36, 48, 38, 50, 38, 50,
         ...pair(38, 50, 46, 41), ...pair(43, 55, 45, 52), ...pair(38, 50, 45, 52),
         ...gallop(41, 53, 36, 48), ...pair(46, 41, 45, 52), ...pair(43, 55, 45, 52),
-        ...pair(38, 50, 38, 50).slice(0, 8), ...fill('x..x..x.........', [38, 38, 38]).slice(0, 8),
+        38, 50, 38, 50, 38, 50, 38, 50, 38, 0, 0, 38, 0, 0, 38, 0,
       ],
-      perc: rep(hits('x.x.x.x.x.x.x.x.', 1), 7).concat(hits('x.x.x.x.x.x.x.x.', 1)).map(
-        (p, i) => (i % 16 === 0 || i % 16 === 8 ? 3 : p)
-      ) as PercHit[],
+      perc: rep([3, 0, 1, 0, 1, 0, 3, 0, 3, 0, 1, 0, 1, 0, 1, 3] as PercHit[], 8),
     },
     {
       // B♭ | F | C | Dm | B♭ | F | A | Dm. The tune: a few blips a bar over
-      // the chords, a harmony blip or two off the beat, the bass galloping.
+      // the chords, three or four harmony blips a bar on uneven steps, the bass galloping.
       name: 'B',
       lead: B_LEAD,
       harmony: [
-        ...fill('.x...x....x....x', [74, 77, 70, 74]).slice(0, 16),
+        ...fill('.x...x....x....x', [74, 77, 70, 74]),
         ...fill('.x...x....x....x', [72, 77, 69, 72]),
         ...fill('..x....x..x.....', [72, 76, 79]),
         ...fill('...x...x....x...', [74, 77, 69]),
@@ -177,28 +175,28 @@ export const TRAIN_SONG: Song = {
         ...gallop(38, 50, 38, 50), ...gallop(46, 53, 46, 53), ...gallop(41, 53, 41, 53),
         ...gallop(45, 52, 45, 52), ...gallop(38, 50, 38, 50),
       ],
-      perc: rep([3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 1] as PercHit[], 8),
+      perc: rep([3, 0, 0, 1, 0, 0, 2, 0, 3, 1, 0, 0, 2, 0, 1, 0] as PercHit[], 8),
     },
     {
-      // Gm | Dm | Gm | A. The station: the chug stalls, then picks up
-      // again; hats only appear at the end. The bass is one root a bar.
+      // Gm | Dm | Gm | A. The station: the chug thins out, then picks up
+      // again; the Bridge's last bar is a kick-only stutter. The bass is a few root and fifth blips a bar.
       name: 'Bridge',
       lead: BRIDGE_LEAD,
       bass: [
         ...fill('xx......x...x...', [43, 43, 38, 43]),
         ...fill('x.x....x........', [38, 45, 38]),
-        ...fill('x.x.....x.x.....', [43, 50, 43, 50]),
-        ...fill('x...x...x.x.xxxx', [45, 45, 45, 45, 45, 45, 45, 45]),
+        ...fill('x.x....xx.......', [43, 50, 43, 43]),
+        ...fill('x.x...x.x.x.....', [45, 45, 45, 45, 45]),
       ],
       perc: [
         ...NO_PERC, ...NO_PERC,
         ...hits('....x.......x...', 1),
-        ...hits('x...x...x.x.xxxx', 1),
+        ...hits('x.......x.x..x.x', 3),
       ],
     },
     {
       // F | C | Dm | B♭ | F | C | B♭ | A. Major turn: runs of three blips
-      // and a rest, then pairs; the bass jumps between root and octave, with 16th hats.
+      // and a rest, then pairs; the bass jumps between a root and a high tone, with 16th hats.
       name: 'C',
       lead: C_LEAD,
       bass: [
@@ -206,11 +204,11 @@ export const TRAIN_SONG: Song = {
         ...jump(46, 41, 46, 41), ...jump(41, 53, 41, 53), ...jump(48, 43, 48, 43),
         ...jump(46, 41, 46, 41), ...jump(45, 52, 45, 52),
       ],
-      perc: rep([3, 1, 1, 1, 2, 1, 1, 1, 3, 1, 1, 1, 2, 1, 1, 1] as PercHit[], 8),
+      perc: rep([3, 1, 1, 1, 1, 1, 2, 1, 3, 1, 3, 1, 1, 1, 2, 1] as PercHit[], 8),
     },
     {
-      // Dm | Gm | A | A. A whistle: a few high blips over a pedal bass,
-      // kicks on the beat, snares off.
+      // Dm | Gm | A | A. A whistle: a few high blips over sparse root and fifth blips;
+      // a kick-and-hat groove off the beat.
       name: 'Interlude',
       lead: INTERLUDE_LEAD,
       bass: [
@@ -220,8 +218,9 @@ export const TRAIN_SONG: Song = {
         ...fill('x.x.x...x.x.x...', [45, 52, 45, 52, 45, 52]),
       ],
       perc: [
-        ...hits('x.....x.x.....x.', 3), ...hits('x.....x.x.....x.', 3),
-        ...hits('x.....x.x.....x.', 3), ...hits('.x.x.x.x.x.x.x.x', 1),
+        ...rep([3, 0, 0, 1, 0, 0, 1, 0, 3, 0, 0, 0, 1, 0, 3, 0] as PercHit[], 2),
+        ...([3, 0, 0, 1, 0, 0, 1, 0, 3, 0, 0, 0, 2, 0, 3, 0] as PercHit[]),
+        ...([1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 3] as PercHit[]),
       ],
     },
     {
