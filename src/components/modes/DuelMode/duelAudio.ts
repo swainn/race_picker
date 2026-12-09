@@ -1,7 +1,7 @@
 /** Synth SFX + an 8-bit chiptune soundtrack for Street Duel — no asset files,
  *  built on the shared synth foundation (`utils/synth`). The mode's own
  *  sound/music settings are enforced here; the app-wide mute is enforced
- *  inside the synth (and checked directly for the music scheduler). */
+ *  inside the synth, which also gates the song player's sink. */
 import type { StageId } from './duelEngine';
 import type { SuperKind, WeaponKind } from './duelCharacters';
 import type { DuelThemeId } from './duelThemes';

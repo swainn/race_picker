@@ -4,7 +4,7 @@
  * loop, note for note.
  *
  * One step is a 16th (119 ms): 4 steps a beat, 16 a bar, one bar per line
- * below. A square lead plays in G4–E5 (the climaxes reach A5, five semitones
+ * below. A square lead plays in F4–A5 (the climaxes reach A5, five semitones
  * above the old top note), and a triangle bass pumps roots in
  * E2–D3 on a syncopated stomp, as the old loop did. Every note is a short
  * blip. Hats tick on the even steps.
@@ -47,9 +47,9 @@ const A_LEAD = [
   74, 0, 72, 0, 69, 72, 74, 0, 76, 0, 74, 72, 67, 0, 69, 0, // F | G
   76, 0, 79, 0, 76, 74, 72, 0, 69, 0, 72, 0, 69, 0, 0, 0, //   Am
   72, 0, 76, 0, 79, 76, 72, 0, 74, 0, 79, 0, 74, 0, 71, 0, //   C | G
-  69, 0, 72, 0, 76, 74, 72, 0, 74, 0, 72, 0, 69, 0, 67, 0, //   Am | F G
+  69, 0, 72, 0, 76, 74, 72, 0, 74, 0, 72, 0, 69, 0, 67, 0, //   Am | G
   72, 0, 74, 76, 79, 0, 76, 74, 72, 0, 74, 0, 76, 0, 79, 0, // Am | C
-  76, 0, 74, 72, 69, 0, 72, 69, 67, 0, 69, 0, 0, 0, 0, 0, //   F G | Am (comes to rest)
+  77, 0, 74, 72, 69, 0, 72, 69, 67, 0, 69, 0, 0, 0, 0, 0, //   F | Am (comes to rest)
 ];
 
 const B_LEAD = [
@@ -129,7 +129,7 @@ export const JUNGLE_SONG: Song = {
       perc: [...rep(KICKS, 2), ...rep(HATS, 2)],
     },
     {
-      // Am | F G, Am | Am, F | G, Am, C | G, Am | F G, Am | C, F G | Am.
+      // Am | F G, Am | Am, F | G, Am, C | G, Am | G, Am | C, F | Am.
       // The old loop, then an answer built on the same pentatonic notes.
       name: 'A',
       lead: A_LEAD,
@@ -153,7 +153,7 @@ export const JUNGLE_SONG: Song = {
       harmony: B_HARMONY,
       bass: [
         ...bar(45, 45),
-        ...bar(38 + 12, 38 + 12),
+        ...bar(50, 50),
         ...bar(40, 40),
         ...bar(45, 45),
         ...bar(41, 41),
@@ -178,7 +178,7 @@ export const JUNGLE_SONG: Song = {
     },
     {
       // C G Am F | C G Am F-G. Bouncing syncopated phrases with a high peak
-      // on A5, the bass walking between chords; no harmony; full drums.
+      // on A5, a root stomp on each chord; no harmony; full drums.
       name: 'C',
       lead: C_LEAD,
       bass: [

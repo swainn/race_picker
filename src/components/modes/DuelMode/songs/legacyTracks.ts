@@ -164,10 +164,13 @@ export const GALAXY_TRACKS: Partial<Record<StageId, Track>> = {
   },
 };
 
+/** Every song `legacyLoopSong` has made; duelSongs.ts's PENDING_SONGS. */
+export const LEGACY_SONGS = new Set<Song>();
+
 /** One old 16-step track as a one-section song, sounding as the old scheduler did. */
 export function legacyLoopSong(track: Track): Song {
   const perc: PercHit[] = track.lead.map((_, i) => (track.hats && i % 2 === 0 ? 1 : 0));
-  return {
+  const song: Song = {
     name: 'legacy loop',
     bpm: track.bpm,
     stepsPerBeat: 4,
@@ -178,4 +181,6 @@ export function legacyLoopSong(track: Track): Song {
     percGain: 0.05,
     sections: [{ name: 'Loop', lead: track.lead, bass: track.bass, perc }],
   };
+  LEGACY_SONGS.add(song);
+  return song;
 }

@@ -4,7 +4,7 @@
  * loop, note for note.
  *
  * One step is a 16th (107 ms): 4 steps a beat, 16 a bar, one bar per line
- * below. A square lead plays in C5–C6 (the climaxes reach F6, five semitones
+ * below. A square lead plays in A4–C6 (the climaxes reach F6, five semitones
  * above the old top note)
  * and a triangle bass plays roots and fifths in F2–G3, as the old loop did.
  * Every note is a short blip. Hats tick on the even steps.
@@ -129,7 +129,7 @@ export const CITY_SONG: Song = {
   sections: [
     {
       // C, F, G, G: a slow arpeggio climbing each chord; bass on the beats,
-      // a kick on beats 1 and 3 in the last two bars.
+      // hats on the even steps in the last two bars.
       name: 'Intro',
       lead: INTRO_LEAD,
       bass: [

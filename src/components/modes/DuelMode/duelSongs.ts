@@ -12,7 +12,7 @@ import { CITY_SONG } from './songs/city';
 import { DESERT_SONG } from './songs/desert';
 import { DOJO_SONG } from './songs/dojo';
 import { JUNGLE_SONG } from './songs/jungle';
-import { GALAXY_TRACKS, TRACKS, legacyLoopSong } from './songs/legacyTracks';
+import { GALAXY_TRACKS, LEGACY_SONGS, TRACKS, legacyLoopSong } from './songs/legacyTracks';
 import { SPACE_SONG } from './songs/space';
 
 const legacy = (stage: StageId): Song => legacyLoopSong(TRACKS[stage]);
@@ -40,11 +40,8 @@ export const GALAXY_SONGS: Partial<Record<StageId, Song>> = Object.fromEntries(
   Object.entries(GALAXY_TRACKS).map(([stage, track]) => [stage, legacyLoopSong(track)])
 );
 
-/** Songs still on the old one-bar loop; the validity test skips them. */
-export const PENDING_SONGS: ReadonlySet<Song> = new Set<Song>([
-  ...Object.values(STAGE_SONGS).filter((s) => s.name === 'legacy loop'),
-  ...Object.values(GALAXY_SONGS),
-]);
+/** Songs still on the old one-bar loop (identity, whichever map holds them); the validity test skips them. */
+export const PENDING_SONGS: ReadonlySet<Song> = LEGACY_SONGS;
 
 /** The song a stage plays under a given roster theme: the galaxy one if it has one. */
 export function songFor(stage: StageId, theme: DuelThemeId): Song {
