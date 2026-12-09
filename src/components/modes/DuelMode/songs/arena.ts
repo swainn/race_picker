@@ -4,8 +4,8 @@
  * loop, note for note (E5 calls over E2 then D2: E . . E G . E . | D . . D E . D .).
  *
  * One step is a 16th (109 ms): 4 steps a beat, 16 a bar, one bar per line
- * below. A square lead plays in D5-C6 (the peak is C6, five semitones above
- * the old top note) over a triangle bass in D2-C3 (the old loop's was D2-G2).
+ * below. A square lead plays in B4-C6 (the peak is C6, five semitones above
+ * the old top note) over a triangle bass in C2-B2 (the old loop's was D2-G2).
  * Every note is a short blip.
  *
  * Intro 2 bars · A 8 · B 8 · Bridge 4 · C 8 · A² 8
@@ -13,7 +13,7 @@
  */
 import type { PercHit, Song } from '../../../../utils/music';
 
-/** One bar of the old arena groove, one chord per half: root pair, gap, root pair (eight steps each). */
+/** One bar of the old arena groove, one chord per half: x x . x x x . x (eight steps each). */
 function stomp(first: number, second: number): number[] {
   return [first, first, 0, first, first, first, 0, first, second, second, 0, second, second, second, 0, second];
 }
@@ -23,9 +23,9 @@ function sync(first: number, second: number): number[] {
   return [first, 0, first, first, 0, first, 0, first, second, 0, second, second, 0, second, 0, second];
 }
 
-/** A bass bar, one chord per half: a root on the beat, then a pair on the next beat's last two steps. */
-function lope(first: number, second: number): number[] {
-  return [first, 0, 0, 0, 0, 0, first, first, second, 0, 0, 0, 0, 0, second, second];
+/** A bass bar, one chord per half: two root blips on steps 0 and 2, then rest. */
+function walk(first: number, second: number): number[] {
+  return [first, 0, first, 0, 0, 0, 0, 0, second, 0, second, 0, 0, 0, 0, 0];
 }
 
 /** A bass bar of four quarter-note roots (two chords of two beats each). */
@@ -33,9 +33,9 @@ function quarters(first: number, second: number): number[] {
   return [first, 0, 0, 0, first, 0, 0, 0, second, 0, 0, 0, second, 0, 0, 0];
 }
 
-/** Three chord-tone stabs: the and-of-beat-1's second step (2), the middle of beat 3 (10) and step 14. */
+/** Three chord-tone stabs, on steps 5, 8 and 14. */
 function stab(a: number, b: number, c: number): number[] {
-  return [0, 0, a, 0, 0, 0, 0, 0, 0, 0, b, 0, 0, 0, c, 0];
+  return [0, 0, 0, 0, 0, a, 0, 0, b, 0, 0, 0, 0, 0, c, 0];
 }
 
 const NONE: PercHit[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -53,7 +53,7 @@ const RUN: PercHit[] = [3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 3, 3, 3];
 const HITS: PercHit[] = [3, 0, 0, 0, 2, 2, 2, 0, 3, 0, 0, 0, 2, 2, 2, 2];
 
 const INTRO_LEAD = [
-  76, 0, 0, 0, 0, 0, 71, 0, 0, 0, 0, 0, 0, 0, 0, 0, //  Em  (two lone calls)
+  76, 0, 0, 0, 0, 0, 0, 0, 0, 0, 71, 0, 0, 0, 0, 0, //  Em  (two lone calls, on beat 1 and the middle of beat 3)
   76, 0, 0, 76, 0, 0, 79, 0, 0, 0, 0, 0, 76, 0, 0, 0, // Em  (a call, a rise to G, a return)
 ];
 
@@ -63,7 +63,7 @@ const A_LEAD = [
   84, 0, 0, 79, 0, 0, 76, 0, 78, 0, 0, 81, 0, 0, 78, 0, //    C D
   83, 0, 0, 79, 76, 0, 79, 0, 78, 0, 75, 0, 78, 0, 83, 0, //  Em B
   79, 0, 76, 0, 83, 0, 76, 0, 74, 0, 78, 0, 81, 0, 78, 0, //  Em D
-  83, 0, 79, 0, 74, 0, 79, 0, 84, 0, 79, 0, 76, 0, 79, 0, //  G C
+  83, 0, 79, 0, 74, 0, 0, 79, 84, 0, 79, 0, 0, 76, 0, 79, //  G C
   81, 0, 0, 81, 76, 0, 81, 0, 83, 0, 0, 78, 0, 0, 75, 0, //  Am B
   76, 0, 79, 0, 83, 0, 0, 79, 76, 0, 0, 0, 0, 0, 0, 0, //    Em
 ];
@@ -80,32 +80,32 @@ const B_LEAD = [
 ];
 
 const BRIDGE_LEAD = [
-  83, 82, 81, 0, 0, 0, 0, 0, 79, 78, 77, 0, 0, 0, 0, 0, //  E   (three-blip slides down, then silence)
+  83, 82, 81, 0, 0, 0, 0, 0, 79, 78, 76, 0, 0, 0, 0, 0, //  E   (three-blip slides down, then silence)
   81, 0, 0, 0, 79, 0, 0, 0, 78, 0, 0, 0, 76, 0, 0, 0, //    D   (a slow fall, a blip a beat)
-  84, 0, 83, 0, 81, 0, 79, 0, 78, 0, 76, 0, 75, 0, 74, 0, // G B (a scale down, every other step)
-  74, 0, 0, 74, 0, 0, 74, 0, 76, 0, 76, 0, 78, 0, 79, 81, // E   (repeated D, then a climb)
+  84, 0, 0, 83, 0, 0, 81, 0, 79, 0, 78, 0, 76, 0, 75, 74, // G B (a scale down, slowing in the second half)
+  74, 0, 0, 74, 0, 0, 74, 0, 76, 0, 76, 0, 78, 0, 79, 81, // E   (repeated D, then a climb; E7)
 ];
 
 const C_LEAD = [
-  79, 0, 0, 0, 83, 0, 79, 0, 74, 0, 0, 0, 79, 0, 83, 84, //  G D   (a blip a beat, then a run)
-  81, 0, 0, 0, 78, 0, 81, 0, 78, 0, 0, 0, 74, 0, 78, 81, //  D
-  83, 0, 0, 0, 79, 0, 76, 0, 79, 0, 0, 0, 76, 0, 79, 83, //  Em
-  79, 0, 0, 0, 76, 0, 79, 0, 84, 0, 0, 0, 79, 0, 76, 79, //  C
-  79, 0, 0, 0, 83, 0, 79, 0, 83, 0, 0, 0, 79, 0, 83, 79, //  G
-  78, 0, 0, 0, 81, 0, 78, 0, 74, 0, 0, 0, 78, 0, 81, 0, //  D
-  76, 0, 0, 0, 79, 0, 84, 0, 83, 0, 0, 0, 79, 0, 74, 0, //  C G
-  83, 0, 0, 0, 78, 0, 75, 0, 78, 0, 0, 0, 75, 0, 0, 0, //  B
+  83, 0, 0, 79, 74, 0, 0, 79, 78, 0, 0, 81, 78, 0, 0, 74, //  G D
+  81, 0, 0, 78, 74, 0, 0, 78, 74, 0, 0, 78, 81, 0, 0, 78, //  D
+  79, 0, 0, 76, 83, 0, 0, 79, 76, 0, 0, 83, 79, 0, 0, 76, //  Em
+  79, 0, 0, 84, 79, 0, 0, 76, 76, 0, 0, 79, 84, 0, 0, 79, //  C
+  83, 0, 0, 74, 79, 0, 0, 83, 79, 0, 0, 83, 79, 0, 0, 74, //  G
+  78, 0, 0, 74, 81, 0, 0, 78, 81, 0, 0, 78, 74, 0, 0, 81, //  D
+  79, 0, 0, 76, 84, 0, 0, 79, 83, 0, 0, 79, 74, 0, 0, 83, //  C G
+  78, 0, 0, 75, 83, 0, 0, 78, 83, 0, 0, 78, 75, 0, 0, 78, //  B
 ];
 
 const A2_LEAD = [
   76, 0, 0, 76, 79, 0, 76, 0, 74, 0, 0, 74, 76, 0, 74, 0, //  Em D   (the old loop again)
   79, 0, 0, 79, 76, 0, 74, 0, 83, 0, 0, 79, 0, 0, 74, 0, //  Em G
-  84, 0, 0, 84, 0, 0, 79, 0, 78, 0, 0, 81, 0, 0, 78, 0, //  C D
-  76, 0, 0, 79, 0, 76, 0, 0, 78, 0, 75, 0, 78, 0, 83, 0, //  Em B
+  79, 0, 84, 0, 0, 0, 79, 0, 78, 0, 81, 0, 0, 0, 78, 0, //  C D
+  79, 0, 83, 0, 0, 79, 0, 0, 83, 0, 78, 0, 0, 75, 0, 78, //  Em B
   83, 0, 79, 0, 76, 0, 0, 0, 81, 0, 78, 0, 74, 0, 0, 0, //  Em D   (falling)
   79, 0, 83, 0, 79, 0, 74, 0, 76, 0, 79, 0, 84, 0, 79, 0, //  G C
   81, 0, 0, 76, 0, 0, 81, 0, 78, 0, 83, 0, 78, 0, 75, 0, //  Am B
-  76, 0, 0, 0, 79, 0, 0, 0, 76, 0, 0, 0, 0, 0, 0, 0, //     Em  (comes to rest)
+  76, 0, 76, 0, 0, 0, 79, 0, 0, 0, 76, 0, 0, 0, 0, 0, //     Em  (comes to rest)
 ];
 
 export const ARENA_SONG: Song = {
@@ -132,14 +132,16 @@ export const ARENA_SONG: Song = {
     },
     {
       // Em D | Em G | C D | Em B | Em D | G C | Am B | Em. The old loop,
-      // then answers on the same stab shape; the old bass groove under every
-      // bar, hats on every even step.
+      // then answers on the same stab shape; the old loop's bass in bar 1,
+      // its rhythm (x x . x x x . x) under most later bars and a syncopated
+      // variant in bar 5; hats on every even step.
       name: 'A',
       lead: A_LEAD,
       bass: [
-        ...stomp(40, 38), ...stomp(40, 43),
+        40, 40, 0, 40, 40, 40, 0, 40, 38, 38, 0, 38, 43, 43, 0, 43, // the old loop's bass
+        ...stomp(40, 43),
         ...stomp(36, 38), ...stomp(40, 47),
-        ...stomp(40, 38), ...stomp(43, 36),
+        ...sync(40, 38), ...stomp(43, 36),
         ...stomp(45, 47),
         40, 40, 0, 40, 40, 40, 0, 40, 40, 0, 0, 0, 0, 0, 0, 0,
       ],
@@ -147,7 +149,7 @@ export const ARENA_SONG: Song = {
     },
     {
       // Am G | C Em | Am G | D B | Am C | G D | Am B | Em. The lead moves to
-      // pairs of blips and higher; three chord stabs a bar, on steps 2, 10 and 14;
+      // pairs of blips and higher; three chord stabs a bar, on steps 5, 8 and 14;
       // the bass syncs on the off-beat; a kick-snare stomp underneath.
       name: 'B',
       lead: B_LEAD,
@@ -170,29 +172,29 @@ export const ARENA_SONG: Song = {
       perc: [...STOMP, ...STOMP, ...STOMP, ...STOMP, ...STOMP, ...STOMP, ...STOMP, ...STOMP],
     },
     {
-      // E | D | G B | E. The hats stop: the lead slides down in three blips,
+      // E | D | G B | E7. The hats stop: the lead slides down in three blips,
       // falls a blip a beat, steps down a scale and climbs from repeated Ds;
       // the bass steps down a root a bar; snare rolls, then a run of kicks.
       name: 'Bridge',
       lead: BRIDGE_LEAD,
       bass: [
-        40, 0, 40, 0, 40, 0, 40, 0, 40, 0, 40, 0, 40, 0, 40, 0,
+        ...sync(40, 40),
         38, 0, 0, 0, 38, 0, 0, 0, 38, 0, 0, 0, 38, 0, 0, 0,
         43, 0, 0, 0, 43, 0, 0, 0, 47, 0, 0, 0, 47, 0, 0, 0,
-        40, 0, 40, 0, 40, 0, 40, 0, 47, 0, 0, 0, 47, 0, 0, 0,
+        40, 0, 40, 40, 0, 40, 0, 40, 47, 0, 0, 0, 47, 0, 0, 0,
       ],
       perc: [...HITS, ...FLOOR, ...HITS, ...RUN],
     },
     {
-      // G D | D | Em | C | G | D | C G | B. A new theme in G: a blip a beat
-      // with a run into the next bar, the bass a root on the beat and a pair before the next.
+      // G D | D | Em | C | G | D | C G | B. A new theme in G: four blips a
+      // half bar on steps 0, 3, 4 and 7; the bass plays two root blips a half bar.
       name: 'C',
       lead: C_LEAD,
       bass: [
-        ...lope(43, 38), ...lope(38, 38),
-        ...lope(40, 40), ...lope(36, 36),
-        ...lope(43, 43), ...lope(38, 38),
-        ...lope(36, 43), ...lope(47, 47),
+        ...walk(43, 38), ...walk(38, 38),
+        ...walk(40, 40), ...walk(36, 36),
+        ...walk(43, 43), ...walk(38, 38),
+        ...walk(36, 43), ...walk(47, 47),
       ],
       perc: [...FLOOR, ...FLOOR, ...FLOOR, ...FLOOR, ...FLOOR, ...FLOOR, ...FLOOR, ...FLOOR],
     },
@@ -202,9 +204,10 @@ export const ARENA_SONG: Song = {
       name: 'A²',
       lead: A2_LEAD,
       bass: [
-        ...stomp(40, 38), ...stomp(40, 43),
+        40, 40, 0, 40, 40, 40, 0, 40, 38, 38, 0, 38, 43, 43, 0, 43, // the old loop's bass
+        ...stomp(40, 43),
         ...stomp(36, 38), ...stomp(40, 47),
-        ...stomp(40, 38), ...stomp(43, 36),
+        ...sync(40, 38), ...stomp(43, 36),
         ...stomp(45, 47),
         40, 40, 0, 40, 40, 0, 0, 0, 40, 0, 0, 0, 0, 0, 0, 0,
       ],

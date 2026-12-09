@@ -5,11 +5,11 @@
  * C6 A5 C6, then the same shape on G over a bass of A2 E3 | G2 D3).
  *
  * One step is a 16th (115 ms): 4 steps a beat, 16 a bar, one bar per line
- * below. A triangle lead plays in G5-C7 (the peak is C7, five semitones
- * above the old top note) over a sine bass in D2-A3 (the old loop's was
+ * below. A triangle lead plays in G5-D7 (the peak is D7, five semitones
+ * above the old top note) over a sine bass in E2-A3 (the old loop's was
  * G2-E3). Every note is a short blip.
  *
- * Intro 2 bars · A 8 · B 8 · Bridge 4 · C 8 · A² 8
+ * Intro 2 bars · A 8 · B 8 · C 8 · Bridge 4 · A² 8
  * = 38 bars = 608 steps × 0.11538 s = 70.2 s.
  */
 import type { Song } from '../../../../utils/music';
@@ -19,9 +19,9 @@ function beats(a: number, b: number, c: number, d: number): number[] {
   return [a, 0, 0, 0, b, 0, 0, 0, c, 0, 0, 0, d, 0, 0, 0];
 }
 
-/** One bar of a wide bass, one chord per half: a root, then a high chord tone on beat 2's last step. */
+/** One bar of a wide bass, one chord per half: a root, then a high chord tone on step 5. */
 function wide(root1: number, high1: number, root2: number, high2: number): number[] {
-  return [root1, 0, 0, 0, 0, 0, high1, 0, root2, 0, 0, 0, 0, 0, high2, 0];
+  return [root1, 0, 0, 0, 0, high1, 0, 0, root2, 0, 0, 0, 0, high2, 0, 0];
 }
 
 /** One bar of a swaying bass, one chord per half: root . . root . . . root. */
@@ -29,9 +29,9 @@ function sway(first: number, second: number): number[] {
   return [first, 0, 0, first, 0, 0, 0, first, second, 0, 0, second, 0, 0, 0, second];
 }
 
-/** Two chord-tone drips a bar, on steps 3 and 11. */
+/** Two chord-tone drips a bar, on steps 5 and 12. */
 function drip(a: number, b: number): number[] {
-  return [0, 0, 0, a, 0, 0, 0, 0, 0, 0, 0, b, 0, 0, 0, 0];
+  return [0, 0, 0, 0, 0, a, 0, 0, 0, 0, 0, 0, b, 0, 0, 0];
 }
 
 const NONE = Array.from({ length: 16 }, () => 0);
@@ -89,7 +89,7 @@ const A2_LEAD = [
   96, 0, 93, 88, 0, 84, 0, 0, 93, 0, 89, 84, 0, 89, 0, 0, //         Am F
   91, 0, 95, 91, 0, 86, 0, 0, 88, 0, 91, 95, 0, 91, 0, 0, //         G Em
   89, 0, 93, 89, 0, 84, 0, 0, 92, 0, 88, 83, 0, 80, 0, 0, //         F E
-  81, 0, 0, 0, 88, 0, 0, 0, 81, 0, 0, 0, 0, 0, 0, 0, //              Am  (comes to rest)
+  81, 0, 0, 88, 0, 0, 0, 0, 0, 0, 81, 0, 0, 0, 0, 0, //              Am  (a chime, its fifth and a last chime)
 ];
 
 export const FROZEN_SONG: Song = {
@@ -105,10 +105,10 @@ export const FROZEN_SONG: Song = {
   sections: [
     {
       // Am: two lone chimes, then a falling arpeggio; the bass answers with
-      // a root blip a bar, then the old root-and-fifth.
+      // a root and its fifth in the first bar, then a root, a fifth and a root again.
       name: 'Intro',
       lead: INTRO_LEAD,
-      bass: [45, 0, 0, 0, 0, 0, 52, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...wide(45, 52, 45, 52)],
+      bass: [45, 0, 0, 0, 0, 0, 52, 0, 0, 0, 0, 0, 0, 0, 0, 0, 45, 0, 0, 0, 0, 0, 0, 52, 0, 0, 0, 0, 45, 0, 0, 0],
     },
     {
       // Am G | F G | Am Em | F Dm | Am G | F E | Dm E | Am. The old loop,
@@ -128,7 +128,7 @@ export const FROZEN_SONG: Song = {
     {
       // Am F | C G | Am F | Dm E | Am F | C G | Dm Am | E. A tune over the
       // chords: a blip a beat, a high chord tone on each repeat; a drip
-      // answers on steps 3 and 11; the bass is a root with a high chord tone.
+      // answers on steps 5 and 12; the bass is a root with a high chord tone.
       name: 'B',
       lead: B_LEAD,
       harmony: [
@@ -141,21 +141,7 @@ export const FROZEN_SONG: Song = {
         ...wide(45, 52, 41, 48), ...wide(48, 55, 43, 50),
         ...wide(45, 52, 41, 48), ...wide(50, 57, 40, 47),
         ...wide(45, 52, 41, 48), ...wide(48, 55, 43, 50),
-        ...wide(50, 57, 45, 52), ...wide(40, 47, 40, 47),
-      ],
-    },
-    {
-      // F | Dm | E | Am. Drip-and-echo gives way to flurries: two high
-      // chimes with a low echo, a rising three-note flurry each beat, the
-      // same flurries falling, then a single chime and a rise. The bass is
-      // a root, then a fifth.
-      name: 'Bridge',
-      lead: BRIDGE_LEAD,
-      bass: [
-        41, 0, 0, 0, 0, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0,
-        50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 57, 0, 0, 0, 0, 0,
-        40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 47, 0, 0, 0, 0, 0,
-        45, 0, 0, 0, 0, 0, 52, 0, 0, 0, 0, 0, 57, 0, 0, 0,
+        ...wide(50, 57, 45, 52), 40, 0, 0, 0, 0, 47, 0, 0, 40, 0, 0, 0, 0, 47, 0, 0,
       ],
     },
     {
@@ -169,6 +155,20 @@ export const FROZEN_SONG: Song = {
         ...sway(50, 46), ...sway(43, 45),
         ...sway(50, 46), ...sway(41, 48),
         ...sway(43, 45), ...sway(50, 52),
+      ],
+    },
+    {
+      // F | Dm | E | Am. The tune gives way to flurries: two high
+      // chimes with a low echo, a rising three-note flurry each beat, the
+      // same flurries falling, then a single chime and a rise. The bass is
+      // a root, then a fifth.
+      name: 'Bridge',
+      lead: BRIDGE_LEAD,
+      bass: [
+        41, 0, 0, 0, 0, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0,
+        50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 57, 0, 0, 0, 0, 0,
+        40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 47, 0, 0, 0, 0, 0,
+        45, 0, 0, 0, 0, 0, 52, 0, 0, 0, 0, 0, 57, 0, 0, 0,
       ],
     },
     {
