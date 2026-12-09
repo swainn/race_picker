@@ -1,13 +1,22 @@
 /**
  * Shared Web Audio synth foundation for all game-mode sound. One lazily
  * created AudioContext (resumed on the first user gesture to satisfy autoplay
- * policy), one master SFX bus, and a pre-baked white-noise buffer, plus the
- * two envelope primitives (`tone`, `noise`) every mode's SFX are built from.
+ * policy) and a pre-baked white-noise buffer, plus:
  *
- * Two master buses (SFX and music) follow the app-wide settings (globalAudioStore); the primitives are also gated by its sfxOn flag; per-mode
- * sound settings are enforced by each mode's own audio module on top.
+ * - Two master buses, SFX and music, whose gains follow the app-wide
+ *   on/off + volume settings in `globalAudioStore`. Modes hang their own
+ *   sub-buses off them with `createSfxBus` / `createMusicBus`.
+ * - An internal primitive bus (at `SFX_BASE_GAIN`, feeding the SFX master)
+ *   for the two envelope primitives (`tone`, `noise`) every mode's SFX are
+ *   built from; the primitives also return early when `sfxOn` is false.
+ * - `createMusicSink`, the Web Audio `NoteSink` the shared song player
+ *   (`music.ts`) plays songs through, on its own music sub-bus.
+ *
+ * Per-mode sound/music settings are enforced by each mode's own audio module
+ * on top of all this.
  */
 import { effectiveGain, getAudioSettings, subscribeAudioSettings } from './globalAudioStore';
+import { midiToHz, type NoteSink } from './music';
 
 /** Level of the `tone` / `noise` primitives, relative to the SFX master. */
 export const SFX_BASE_GAIN = 0.35;
@@ -136,4 +145,107 @@ export function noise(dur: number, gain: number, lowpassFrom: number, lowpassTo:
   g.connect(primitiveBus);
   src.start(t0);
   src.stop(t0 + dur + 0.02);
+}
+
+/**
+ * Relative level of each percussion hit, times the song's `percGain`
+ * (a hat at `percGain` matches Duel's hat).
+ */
+const PERC_WEIGHT = { 1: 1, 2: 1.6, 3: 3 } as const;
+
+/**
+ * A Web Audio `NoteSink` for the song player, on a music sub-bus at `level`.
+ * The bus is created on the first note or hit, never at import time. Notes
+ * and hits are dropped while music is off (the player keeps time regardless).
+ */
+export function createMusicSink(level: number): NoteSink {
+  let bus: GainNode | null = null;
+
+  function ready(): { c: AudioContext; out: GainNode } | null {
+    if (!getAudioSettings().musicOn) return null;
+    const c = getAudioContext();
+    if (!c) return null;
+    bus ??= createMusicBus(level);
+    return bus ? { c, out: bus } : null;
+  }
+
+  /** A noise burst through a filter, decaying from `peak` over `dur`. */
+  function noiseHit(
+    c: AudioContext,
+    out: GainNode,
+    time: number,
+    filterType: BiquadFilterType,
+    freq: number,
+    peak: number,
+    dur: number
+  ): void {
+    const buf = getNoiseBuffer();
+    if (!buf) return;
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const filt = c.createBiquadFilter();
+    filt.type = filterType;
+    filt.frequency.value = freq;
+    const g = c.createGain();
+    g.gain.setValueAtTime(peak, time);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+    src.connect(filt);
+    filt.connect(g);
+    g.connect(out);
+    src.start(time);
+    src.stop(time + dur + 0.01);
+  }
+
+  return {
+    now(): number | null {
+      return getAudioContext()?.currentTime ?? null;
+    },
+
+    note(midi, voice, time, durSec): void {
+      const r = ready();
+      if (!r) return;
+      const { c, out } = r;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = voice.wave;
+      const hz = midiToHz(midi);
+      osc.frequency.setValueAtTime(hz, time);
+      const slide = voice.slide ?? 1;
+      if (slide !== 1) osc.frequency.exponentialRampToValueAtTime(Math.max(1, hz * slide), time + durSec);
+      const peak = Math.max(0.0001, voice.gain);
+      const attack = Math.min(voice.attack ?? 0.01, durSec * 0.5);
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.exponentialRampToValueAtTime(peak, time + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + durSec);
+      osc.connect(g);
+      g.connect(out);
+      osc.start(time);
+      osc.stop(time + durSec + 0.02);
+    },
+
+    perc(hit, time, gain): void {
+      const r = ready();
+      if (!r) return;
+      const { c, out } = r;
+      const peak = Math.max(0.0001, gain * PERC_WEIGHT[hit]);
+      if (hit === 1) {
+        noiseHit(c, out, time, 'highpass', 6500, peak, 0.05); // hat
+      } else if (hit === 2) {
+        noiseHit(c, out, time, 'bandpass', 1800, peak, 0.12); // snare
+      } else {
+        // kick: a sine dropping 120 → 45 Hz
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(120, time);
+        osc.frequency.exponentialRampToValueAtTime(45, time + 0.15);
+        g.gain.setValueAtTime(peak, time);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + 0.15);
+        osc.connect(g);
+        g.connect(out);
+        osc.start(time);
+        osc.stop(time + 0.17);
+      }
+    },
+  };
 }
