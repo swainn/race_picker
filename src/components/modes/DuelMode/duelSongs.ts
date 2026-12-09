@@ -16,6 +16,9 @@ import { CITY_SONG } from './songs/city';
 import { DESERT_SONG } from './songs/desert';
 import { DOJO_SONG } from './songs/dojo';
 import { FROZEN_SONG } from './songs/frozen';
+import { GALAXY_DESERT_SONG } from './songs/galaxy/desert';
+import { GALAXY_FROZEN_SONG } from './songs/galaxy/frozen';
+import { GALAXY_SPACE_SONG } from './songs/galaxy/space';
 import { GRAVEYARD_SONG } from './songs/graveyard';
 import { HARBOR_SONG } from './songs/harbor';
 import { JUNGLE_SONG } from './songs/jungle';
@@ -45,9 +48,14 @@ export const STAGE_SONGS: Record<StageId, Song> = {
   graveyard: GRAVEYARD_SONG,
 };
 
-export const GALAXY_SONGS: Partial<Record<StageId, Song>> = Object.fromEntries(
-  Object.entries(GALAXY_TRACKS).map(([stage, track]) => [stage, legacyLoopSong(track)])
-);
+export const GALAXY_SONGS: Partial<Record<StageId, Song>> = {
+  ...Object.fromEntries(
+    Object.entries(GALAXY_TRACKS).map(([stage, track]) => [stage, legacyLoopSong(track)])
+  ),
+  space: GALAXY_SPACE_SONG,
+  desert: GALAXY_DESERT_SONG,
+  frozen: GALAXY_FROZEN_SONG,
+};
 
 /** Songs still on the old one-bar loop (identity, whichever map holds them); the validity test skips them. */
 export const PENDING_SONGS: ReadonlySet<Song> = LEGACY_SONGS;
