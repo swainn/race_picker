@@ -3,8 +3,9 @@
  * sound/music settings are enforced here; the app-wide mute lives inside
  * utils/synth and utils/globalAudioStore.
  */
-import { createMusicBus, getAudioContext, noise, resumeAudio as resumeSharedAudio, tone } from '../../../utils/synth';
-import { isGlobalMuted } from '../../../utils/globalAudioStore';
+import { createMusicSink, noise, resumeAudio as resumeSharedAudio, tone } from '../../../utils/synth';
+import { createSongPlayer } from '../../../utils/music';
+import { ANGRY_BIRDS_SONG } from './angryBirdsSong';
 
 let muted = false;
 let musicMuted = false;
@@ -78,71 +79,17 @@ export function playFanfare(): void {
 
 // ---- Marching theme ------------------------------------------------------
 
-const BPM = 150;
-/** Jaunty minor-key march, 0 = rest. */
-const LEAD = [64, 0, 64, 66, 67, 0, 66, 64, 62, 0, 64, 0, 59, 0, 0, 0];
-const BASS = [40, 0, 47, 0, 40, 0, 47, 0, 38, 0, 45, 0, 43, 0, 43, 0];
+/** The song plays at the level the old loop had on its private music bus. */
+const player = createSongPlayer(createMusicSink(0.28));
 
-let musicMaster: GainNode | null = null;
-let musicTimer: ReturnType<typeof setInterval> | null = null;
-let musicStep = 0;
-let nextNoteTime = 0;
-
-function mtof(m: number): number {
-  return 440 * Math.pow(2, (m - 69) / 12);
-}
-
-function musicBus(): GainNode | null {
-  if (!musicMaster) musicMaster = createMusicBus(0.28);
-  return musicMaster;
-}
-
-function noteAt(midi: number, wave: OscillatorType, time: number, dur: number, gain: number): void {
-  if (isGlobalMuted()) return; // scheduler keeps running; music resumes on unmute
-  const ctx = getAudioContext();
-  const bus = musicBus();
-  if (!ctx || !bus) return;
-  const osc = ctx.createOscillator();
-  const g = ctx.createGain();
-  osc.type = wave;
-  osc.frequency.setValueAtTime(mtof(midi), time);
-  g.gain.setValueAtTime(0.0001, time);
-  g.gain.exponentialRampToValueAtTime(gain, time + 0.01);
-  g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
-  osc.connect(g);
-  g.connect(bus);
-  osc.start(time);
-  osc.stop(time + dur + 0.02);
-}
-
-function scheduler(): void {
-  const ctx = getAudioContext();
-  if (!ctx) return;
-  const stepDur = 60 / BPM / 4;
-  while (nextNoteTime < ctx.currentTime + 0.12) {
-    const lead = LEAD[musicStep % LEAD.length];
-    if (lead) noteAt(lead, 'square', nextNoteTime, stepDur * 0.8, 0.04);
-    const bass = BASS[musicStep % BASS.length];
-    if (bass) noteAt(bass, 'triangle', nextNoteTime, stepDur * 1.7, 0.07);
-    nextNoteTime += stepDur;
-    musicStep++;
-  }
-}
-
+/** The march (see angryBirdsSong.ts), looping under play. */
 export function startTrack(): void {
-  if (musicMuted || musicTimer !== null) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
-  musicStep = 0;
-  nextNoteTime = ctx.currentTime + 0.06;
-  musicTimer = setInterval(scheduler, 25);
+  if (musicMuted) return;
+  player.start(ANGRY_BIRDS_SONG);
 }
 
 export function stopTrack(): void {
-  if (musicTimer !== null) {
-    clearInterval(musicTimer);
-    musicTimer = null;
-  }
+  player.stop();
 }
 
 /** A block giving way. Glass tinkles, wood cracks, stone thuds and crumbles. */
