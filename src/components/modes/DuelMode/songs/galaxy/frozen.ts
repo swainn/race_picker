@@ -67,8 +67,8 @@ const STORM: PercHit[] = [3, 1, 2, 1, 3, 1, 2, 1, 3, 1, 2, 3, 3, 1, 2, 1];
 const FROST: PercHit[] = [0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 2, 0];
 /** The Outro's last bar: a kick on step 4, a snare on 10 and a hat on 15. */
 const TAIL: PercHit[] = [0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1];
-/** The Breakdown's last bar: a kick on beat 3, a snare on 13 and a kick on the last step. */
-const SNAP: PercHit[] = [0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 2, 0, 3];
+/** The Breakdown's last bar: kicks on steps 5 and 8 and snares on 11 and 14. */
+const SNAP: PercHit[] = [0, 0, 0, 0, 0, 3, 0, 0, 3, 0, 0, 2, 0, 0, 2, 0];
 
 const INTRO_LEAD = [
   74, 0, 0, 0, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0, //   Dm  (two lone D's)

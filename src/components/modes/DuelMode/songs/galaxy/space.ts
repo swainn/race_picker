@@ -63,11 +63,11 @@ const BEAT: PercHit[] = [3, 0, 1, 1, 2, 0, 1, 0, 0, 3, 1, 0, 2, 0, 1, 3];
 const BATTLE: PercHit[] = [3, 0, 3, 0, 2, 0, 1, 3, 0, 3, 1, 2, 0, 3, 0, 2];
 /** The Bridge's roll bars: a hat on every beat's last step, a kick on beat 1. */
 const ROLL: PercHit[] = [3, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1];
-/** The Bridge's last bar: silence, then kicks on steps 12, 14 and 15. */
 /** Hats on steps 0, 3, 4, 6, 8, 12 and 14. */
 const BEATS: PercHit[] = [1, 0, 0, 1, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0];
 /** The Intro's second bar: snare taps on steps 6, 12 and 14. */
 const TAPS: PercHit[] = [0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 2, 0];
+/** The Bridge's last bar: silence, then kicks on steps 12, 14 and 15. */
 const LEAP: PercHit[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 3, 3];
 
 const INTRO_LEAD = [
