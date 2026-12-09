@@ -4,7 +4,7 @@
  * lives inside utils/synth.
  */
 import {
-  createMusicBus,
+  createMusicSink,
   createSfxBus,
   getAudioContext,
   noise,
@@ -12,6 +12,8 @@ import {
   tone,
 } from '../../../utils/synth';
 import { isGlobalMuted } from '../../../utils/globalAudioStore';
+import { createSongPlayer } from '../../../utils/music';
+import { ALIEN_ABDUCTION_SONG } from './alienAbductionSong';
 
 let muted = false;
 let musicMuted = false;
@@ -180,91 +182,20 @@ function beamBus(): GainNode | null {
   return beamMaster;
 }
 
-// ---- Music: a slow, uneasy night-sky loop -------------------------------
+// ---- Music: a slow, uneasy night-sky song -------------------------------
 
-interface Track {
-  bpm: number;
-  lead: number[]; // MIDI, 0 = rest
-  bass: number[];
-  leadWave: OscillatorType;
-  bassWave: OscillatorType;
-  leadGain: number;
-}
-
-/** Minor, sparse, hanging on the tritone — a field at night with something above it. */
-const NIGHT_SKY: Track = {
-  bpm: 76,
-  leadWave: 'triangle',
-  bassWave: 'sine',
-  leadGain: 0.05,
-  lead: [69, 0, 0, 72, 0, 0, 75, 0, 74, 0, 0, 72, 0, 68, 0, 0],
-  bass: [33, 0, 0, 0, 40, 0, 0, 0, 31, 0, 0, 0, 38, 0, 0, 0],
-};
-
-let musicMaster: GainNode | null = null;
-let musicTimer: ReturnType<typeof setInterval> | null = null;
-let musicStep = 0;
-let nextNoteTime = 0;
-
-function mtof(m: number): number {
-  return 440 * Math.pow(2, (m - 69) / 12);
-}
-
-function musicBus(): GainNode | null {
-  if (!musicMaster) musicMaster = createMusicBus(0.34);
-  return musicMaster;
-}
-
-function playNoteAt(midi: number, wave: OscillatorType, time: number, dur: number, gain: number): void {
-  if (isGlobalMuted()) return; // scheduler keeps running; music resumes on unmute
-  const ctx = getAudioContext();
-  const bus = musicBus();
-  if (!ctx || !bus) return;
-  const osc = ctx.createOscillator();
-  const g = ctx.createGain();
-  osc.type = wave;
-  osc.frequency.setValueAtTime(mtof(midi), time);
-  g.gain.setValueAtTime(0.0001, time);
-  g.gain.exponentialRampToValueAtTime(gain, time + 0.06);
-  g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
-  osc.connect(g);
-  g.connect(bus);
-  osc.start(time);
-  osc.stop(time + dur + 0.02);
-}
-
-function scheduler(): void {
-  const ctx = getAudioContext();
-  if (!ctx) return;
-  const t = NIGHT_SKY;
-  const stepDur = 60 / t.bpm / 4;
-  while (nextNoteTime < ctx.currentTime + 0.12) {
-    const lead = t.lead[musicStep % t.lead.length];
-    if (lead) playNoteAt(lead, t.leadWave, nextNoteTime, stepDur * 3.2, t.leadGain);
-    const bass = t.bass[musicStep % t.bass.length];
-    if (bass) playNoteAt(bass, t.bassWave, nextNoteTime, stepDur * 5, 0.085);
-    nextNoteTime += stepDur;
-    musicStep++;
-  }
-}
+const player = createSongPlayer(createMusicSink(0.34));
 
 /**
- * Start the loop. It deliberately plays on across rounds — it is a soundtrack
- * for the session, not a per-round cue — and stops at the finale, on mute, or
- * when the mode unmounts.
+ * Start the song (see alienAbductionSong.ts). It deliberately plays on across
+ * rounds — it is a soundtrack for the session, not a per-round cue — and stops
+ * at the finale, on mute, or when the mode unmounts.
  */
 export function startTrack(): void {
-  if (musicMuted || musicTimer !== null) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
-  musicStep = 0;
-  nextNoteTime = ctx.currentTime + 0.06;
-  musicTimer = setInterval(scheduler, 25);
+  if (musicMuted || player.isPlaying()) return;
+  player.start(ALIEN_ABDUCTION_SONG);
 }
 
 export function stopTrack(): void {
-  if (musicTimer !== null) {
-    clearInterval(musicTimer);
-    musicTimer = null;
-  }
+  player.stop();
 }

@@ -19,6 +19,6 @@ const songs = Object.entries(modules).flatMap(([file, m]) =>
     .map(([name, s]) => [`${file}:${name}`, s as Song] as const)
 );
 
-it('finds at least one song', () => expect(songs.length).toBeGreaterThan(0));
+it('finds every mode song', () => expect(songs.length).toBe(13));
 
 it.each(songs)('%s is a valid 60–90 s song', (_, s) => expect(validateSong(s)).toEqual([]));
