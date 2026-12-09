@@ -9,6 +9,7 @@ import type { Song } from '../../../utils/music';
 import type { StageId } from './duelEngine';
 import type { DuelThemeId } from './duelThemes';
 import { ARENA_SONG } from './songs/arena';
+import { BEACH_SONG } from './songs/beach';
 import { CASINO_SONG } from './songs/casino';
 import { CITY_SONG } from './songs/city';
 import { DESERT_SONG } from './songs/desert';
@@ -19,7 +20,9 @@ import { JUNGLE_SONG } from './songs/jungle';
 import { GALAXY_TRACKS, LEGACY_SONGS, TRACKS, legacyLoopSong } from './songs/legacyTracks';
 import { MARKET_SONG } from './songs/market';
 import { SPACE_SONG } from './songs/space';
+import { TRAIN_SONG } from './songs/train';
 import { VOLCANO_SONG } from './songs/volcano';
+import { WATERFALL_SONG } from './songs/waterfall';
 
 const legacy = (stage: StageId): Song => legacyLoopSong(TRACKS[stage]);
 
@@ -35,9 +38,9 @@ export const STAGE_SONGS: Record<StageId, Song> = {
   arena: ARENA_SONG,
   volcano: VOLCANO_SONG,
   frozen: FROZEN_SONG,
-  beach: legacy('beach'),
-  waterfall: legacy('waterfall'),
-  train: legacy('train'),
+  beach: BEACH_SONG,
+  waterfall: WATERFALL_SONG,
+  train: TRAIN_SONG,
   alley: legacy('alley'),
   graveyard: legacy('graveyard'),
 };
