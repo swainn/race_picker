@@ -11,7 +11,7 @@ import {
   SFX_BASE_GAIN,
   tone,
 } from '../../../utils/synth';
-import { isGlobalMuted } from '../../../utils/globalAudioStore';
+import { getAudioSettings } from '../../../utils/globalAudioStore';
 import { createSongPlayer } from '../../../utils/music';
 import { TURKEY_SONG } from './turkeySong';
 
@@ -74,7 +74,7 @@ export function playThud(): void {
 export function playCatch(): void {
   if (muted) return;
   const ctx = getAudioContext();
-  if (!ctx || isGlobalMuted()) return;
+  if (!ctx || !getAudioSettings().sfxOn) return;
   noise(0.12, 0.25, 3000, 700);
   [392, 494, 587, 784].forEach((f, i) =>
     setTimeout(() => {

@@ -11,7 +11,7 @@ import {
   SFX_BASE_GAIN,
   tone,
 } from '../../../utils/synth';
-import { isGlobalMuted } from '../../../utils/globalAudioStore';
+import { getAudioSettings } from '../../../utils/globalAudioStore';
 import { createSongPlayer } from '../../../utils/music';
 import { ICICLE_SONG } from './icicleSong';
 
@@ -84,7 +84,7 @@ export function playCreak(): void {
 export function playShatter(): void {
   if (muted) return;
   const ctx = getAudioContext();
-  if (!ctx || isGlobalMuted()) return;
+  if (!ctx || !getAudioSettings().sfxOn) return;
   noise(0.22, 0.16, 10000, 2500);
   [2637, 3136, 3520].forEach((f, i) =>
     later(() => {

@@ -78,16 +78,6 @@ describe('globalAudioStore', () => {
     expect(a.musicOn).toBe(true);
   });
 
-  it('isGlobalMuted is true only when both channels are off', async () => {
-    stubStorage();
-    const { isGlobalMuted, updateAudioSettings } = await import('./globalAudioStore');
-    expect(isGlobalMuted()).toBe(false);
-    updateAudioSettings({ musicOn: false });
-    expect(isGlobalMuted()).toBe(false);
-    updateAudioSettings({ sfxOn: false });
-    expect(isGlobalMuted()).toBe(true);
-  });
-
   describe('effectiveGain', () => {
     it('scales by volume squared and respects on/off', async () => {
       stubStorage();

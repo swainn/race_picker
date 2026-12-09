@@ -13,7 +13,7 @@ import {
 } from '../../../utils/synth';
 import { createSongPlayer } from '../../../utils/music';
 import { WHAC_A_MOLE_SONG } from './whacAMoleSong';
-import { isGlobalMuted } from '../../../utils/globalAudioStore';
+import { getAudioSettings } from '../../../utils/globalAudioStore';
 
 let muted = false;
 let musicMuted = false;
@@ -68,7 +68,7 @@ export function playBonk(): void {
 export function playKnockout(): void {
   if (muted) return;
   const ctx = getAudioContext();
-  if (!ctx || isGlobalMuted()) return;
+  if (!ctx || !getAudioSettings().sfxOn) return;
   const bus = sfxBus();
   if (!bus) return;
   const t0 = ctx.currentTime;

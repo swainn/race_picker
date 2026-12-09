@@ -90,8 +90,3 @@ export function effectiveGain(base: number, on: boolean, volume: number): number
   const v = cleanVolume(volume, 1);
   return base * v * v;
 }
-
-/** @deprecated transitional; removed in Task 21. */
-export function isGlobalMuted(): boolean {
-  return !current.musicOn && !current.sfxOn;
-}

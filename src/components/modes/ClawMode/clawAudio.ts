@@ -11,7 +11,7 @@ import {
   resumeAudio as resumeSharedAudio,
   tone,
 } from '../../../utils/synth';
-import { isGlobalMuted } from '../../../utils/globalAudioStore';
+import { getAudioSettings } from '../../../utils/globalAudioStore';
 import { createSongPlayer } from '../../../utils/music';
 import { CLAW_SONG } from './clawSong';
 
@@ -72,7 +72,7 @@ export function playChute(): void {
 export function playAwe(): void {
   if (muted) return;
   const ctx = getAudioContext();
-  if (!ctx || isGlobalMuted()) return;
+  if (!ctx || !getAudioSettings().sfxOn) return;
   const bus = sfxBus();
   if (!bus) return;
   const t0 = ctx.currentTime;
@@ -112,7 +112,7 @@ let motorOsc: OscillatorNode | null = null;
 let motorGain: GainNode | null = null;
 
 export function startMotor(): void {
-  if (muted || isGlobalMuted() || motorOsc) return;
+  if (muted || !getAudioSettings().sfxOn || motorOsc) return;
   const ctx = getAudioContext();
   const bus = sfxBus();
   if (!ctx || !bus) return;

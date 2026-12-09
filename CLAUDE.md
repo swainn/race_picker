@@ -52,6 +52,12 @@ Every mode is a self-contained folder under `src/components/modes/<ModeName>/` a
 - **`festiveTheme`** (`themes.ts`) — returns any mode's `WinnerTheme` in Christmas colours; `WinnerDialog` applies it when `useFestive()` is true.
 - **`festiveDraw`** — the only place festive canvas drawing lives (`drawSantaHat`, `drawBauble`, `drawSnowCap`, `drawLightString`, `drawBulbsAlong`, `drawSnowflake`, `drawCandyStripe`, `drawSnowfall`, `festiveColor`). Each helper wraps its work in `save()`/`restore()` and never uses `shadowBlur`. Modes call these rather than drawing their own.
 
+### Audio (`src/utils/globalAudioStore.ts`, `synth.ts`, `music.ts`)
+- Two master buses, **music** and **SFX**, follow `audioSettings` (`musicOn`/`musicVolume`, `sfxOn`/`sfxVolume`; `useAudioSettings`, `effectiveGain`). The header controls drive them; per-mode checkboxes still gate their own mode on top.
+- Sound effects go through `tone` / `noise` / `createSfxBus` in `synth.ts`. Music goes only through `createSongPlayer(createMusicSink(level))` (`music.ts` / `synth.ts`), playing a `<MODE>_SONG` defined in `<mode>Song.ts` (Kung Fu's live in `DuelMode/songs/*.ts` and `songs/galaxy/*.ts`, collected by `duelSongs.ts`).
+- Every song must pass `validateSong` (60-90 s, at least 4 sections).
+- Never connect a node to `ctx.destination` directly, and never let audio read `isFestive()`.
+
 ### Per-mode settings stores
 Mode settings that must persist (e.g. `wheelSettingsStore.ts`, `racingSettingsStore.ts`) use a **module-level singleton + `useSyncExternalStore`** pattern: a `current` value, a `Set` of listeners, getter/subscribe functions, and setters that write `localStorage` and notify. This keeps settings outside React tree state so the Settings panel and the live game read the same source. Follow this pattern for new persisted settings rather than lifting state into `App`.
 

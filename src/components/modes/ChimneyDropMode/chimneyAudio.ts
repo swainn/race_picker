@@ -11,7 +11,7 @@ import {
   SFX_BASE_GAIN,
   tone,
 } from '../../../utils/synth';
-import { isGlobalMuted } from '../../../utils/globalAudioStore';
+import { getAudioSettings } from '../../../utils/globalAudioStore';
 import { createSongPlayer } from '../../../utils/music';
 import { CHIMNEY_SONG } from './chimneySong';
 
@@ -73,7 +73,7 @@ export function playThud(): void {
 export function playChime(): void {
   if (muted) return;
   const ctx = getAudioContext();
-  if (!ctx || isGlobalMuted()) return;
+  if (!ctx || !getAudioSettings().sfxOn) return;
   [523, 659, 784, 1047].forEach((f, i) =>
     setTimeout(() => {
       if (!muted) tone(f, 0.3, 'triangle', 0.06, f * 1.01);

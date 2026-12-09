@@ -11,7 +11,7 @@ import {
   SFX_BASE_GAIN,
   tone,
 } from '../../../utils/synth';
-import { isGlobalMuted } from '../../../utils/globalAudioStore';
+import { getAudioSettings } from '../../../utils/globalAudioStore';
 import { createSongPlayer } from '../../../utils/music';
 import { UNWRAP_SONG } from './unwrapSong';
 
@@ -84,7 +84,7 @@ export function playPop(): void {
 export function playFanfare(): void {
   if (muted) return;
   const ctx = getAudioContext();
-  if (!ctx || isGlobalMuted()) return;
+  if (!ctx || !getAudioSettings().sfxOn) return;
   const e = epoch;
   [523, 659, 784, 1047, 1319].forEach((f, i) =>
     setTimeout(() => {

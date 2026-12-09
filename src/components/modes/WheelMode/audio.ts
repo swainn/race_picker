@@ -1,4 +1,4 @@
-import { isGlobalMuted } from '../../../utils/globalAudioStore';
+import { getAudioSettings } from '../../../utils/globalAudioStore';
 import { createSfxBus, getAudioContext as getSharedAudioContext } from '../../../utils/synth';
 
 export type SoundType =
@@ -55,7 +55,7 @@ function resolveSoundType(type: SoundType): Exclude<SoundType, 'random' | 'cycle
 let tickBus: GainNode | null = null;
 
 export function playTick(type: SoundType): void {
-  if (muted || isGlobalMuted()) return;
+  if (muted || !getAudioSettings().sfxOn) return;
   const ctx = getAudioContext();
   if (!ctx) return;
   if (!tickBus) tickBus = createSfxBus(1);

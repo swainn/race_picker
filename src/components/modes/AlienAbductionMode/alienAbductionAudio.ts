@@ -11,7 +11,7 @@ import {
   resumeAudio as resumeSharedAudio,
   tone,
 } from '../../../utils/synth';
-import { isGlobalMuted } from '../../../utils/globalAudioStore';
+import { getAudioSettings } from '../../../utils/globalAudioStore';
 import { createSongPlayer } from '../../../utils/music';
 import { ALIEN_ABDUCTION_SONG } from './alienAbductionSong';
 
@@ -132,7 +132,7 @@ let humGain: GainNode | null = null;
 
 /** A wavering theremin-ish drone that runs for as long as the beam is lit. */
 export function startBeamHum(): void {
-  if (muted || isGlobalMuted() || humOsc) return;
+  if (muted || !getAudioSettings().sfxOn || humOsc) return;
   const ctx = getAudioContext();
   if (!ctx) return;
   const bus = beamBus();

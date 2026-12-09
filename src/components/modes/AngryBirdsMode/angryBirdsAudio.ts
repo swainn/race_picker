@@ -1,6 +1,6 @@
 /**
  * Sound for Angry Birds, generated on the shared synth. The mode's own
- * sound/music settings are enforced here; the app-wide mute lives inside
+ * sound/music settings are enforced here; the master music and sound-effect switches live in
  * utils/synth and utils/globalAudioStore.
  */
 import { createMusicSink, noise, resumeAudio as resumeSharedAudio, tone } from '../../../utils/synth';
