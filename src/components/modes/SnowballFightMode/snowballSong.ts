@@ -3,7 +3,7 @@
  * it repeats. The A section's first bar is the mode's old 8-note loop.
  *
  * One step is 210 ms (the old loop's beat): 2 steps a beat, 8 steps a bar,
- * one bar per line below. A triangle plays the tune in C5–C7 (the old loop's
+ * one bar per line below. A triangle plays the tune in A4–G6 (the old loop's
  * C5–A5 arpeggio), a quieter triangle adds offbeat stabs or arpeggios, a
  * triangle bass plays roots and fifths in E2–D4, and sleigh-bell hats tick.
  *
@@ -36,9 +36,9 @@ export const SNOWBALL_SONG: Song = {
   bpm: 60 / (0.21 * 2), // ≈ 142.86: 210 ms a step, 2 steps a beat
   stepsPerBeat: 2,
   voices: {
-    lead: { wave: 'triangle', gain: 0.03, length: 0.6, attack: 0.005 },
+    lead: { wave: 'triangle', gain: 0.03, length: 0.571, attack: 0.005 },
     harmony: { wave: 'triangle', gain: 0.012, length: 0.9, attack: 0.005 },
-    bass: { wave: 'triangle', gain: 0.04, length: 1.8, attack: 0.008 },
+    bass: { wave: 'triangle', gain: 0.03, length: 1.8, attack: 0.008 },
   },
   percGain: 0.05,
   sections: [
@@ -68,7 +68,7 @@ export const SNOWBALL_SONG: Song = {
       ],
     },
     {
-      // C | Em, F | G. The hook, then a skipping answer; walking bass and
+      // C | Dm, Em, F, G. The hook, then a skipping answer; walking bass and
       // offbeat stabs join.
       name: 'A′',
       lead: [
@@ -78,13 +78,13 @@ export const SNOWBALL_SONG: Song = {
         79, 0, 83, 0, 86, 0, 83, 79, //    G
       ],
       harmony: [
-        0, 64, 0, 67, 0, 64, 0, 67, //  C
+        0, 64, 0, 67, 0, 65, 0, 69, //  C | Dm
         0, 67, 0, 71, 0, 67, 0, 71, //  Em
         0, 69, 0, 72, 0, 69, 0, 72, //  F
         0, 71, 0, 74, 0, 71, 0, 74, //  G
       ],
       bass: [
-        48, 0, 52, 0, 55, 0, 52, 0, // C3 E3 G3 E3
+        48, 0, 52, 0, 50, 0, 53, 0, // C3 E3 | D3 F3
         52, 0, 55, 0, 59, 0, 55, 0, // E3 G3 B3 G3
         53, 0, 57, 0, 60, 0, 57, 0, // F3 A3 C4 A3
         55, 0, 59, 0, 62, 0, 59, 0, // G3 B3 D4 B3
@@ -97,8 +97,8 @@ export const SNOWBALL_SONG: Song = {
       ],
     },
     {
-      // Am, Dm, E, Am. The relative minor: slow, lower, with a G♯; the bass
-      // holds long notes and the bells thin to beats 2 and 4.
+      // Am, Dm, E, Am. The relative minor: sparser, lower, with a G♯; the bass
+      // holds its notes and the bells thin to beats 2 and 4.
       name: 'B',
       lead: [
         69, 0, 0, 72, 0, 0, 76, 0, //  Am
@@ -171,7 +171,7 @@ export const SNOWBALL_SONG: Song = {
       ],
     },
     {
-      // Am, F, C, G. Snow settling: a few high bells over a slow, quiet
+      // Am, F, C, G. Snow settling: a few high bells over a sparse, quiet
       // arpeggio; no bass, no hats.
       name: 'Breakdown',
       lead: [
@@ -207,14 +207,14 @@ export const SNOWBALL_SONG: Song = {
       ],
     },
     {
-      // Dm, G, Em, Am. A climb in long steps over a walking bass, hats on
+      // Dm, G, Em, Am. A falling line in long-short pairs over a walking bass, hats on
       // the offbeats only.
       name: 'Bridge',
       lead: [
-        74, 0, 0, 77, 0, 0, 81, 0, //  Dm
-        79, 0, 0, 83, 0, 0, 86, 0, //  G
-        76, 0, 0, 79, 0, 0, 83, 0, //  Em
-        81, 0, 84, 0, 86, 0, 88, 0, //  Am (climbing)
+        86, 84, 0, 81, 79, 0, 77, 0, //  Dm (falling pairs)
+        79, 0, 83, 81, 0, 79, 0, 74, //  G
+        88, 0, 0, 86, 84, 83, 0, 0, //  Em
+        81, 83, 84, 0, 83, 0, 81, 0, //  Am (turning back up)
       ],
       bass: [
         50, 53, 57, 53, 50, 53, 57, 53, //  Dm
@@ -230,7 +230,7 @@ export const SNOWBALL_SONG: Song = {
       ],
     },
     {
-      // C, Am, F, G7. The bells slow down: long notes, one bass note a bar,
+      // C, Am, F, G7. The bells thin out: sparser notes, one bass note a bar,
       // the hats thinning to nothing, turning back to the intro.
       name: 'Outro',
       lead: [
