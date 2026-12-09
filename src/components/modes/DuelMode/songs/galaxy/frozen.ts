@@ -23,7 +23,6 @@ const CC: Chord = [36, 43];
 const BB: Chord = [46, 41];
 const AA: Chord = [45, 40];
 const GM: Chord = [43, 38];
-const FF: Chord = [41, 36];
 
 function rep<T>(bar: T[], times: number): T[] {
   return Array.from({ length: times }, () => bar).flat();
@@ -32,11 +31,6 @@ function rep<T>(bar: T[], times: number): T[] {
 /** The old gallop for one half bar: root, root, rest, root, fifth, rest, root, rest. */
 function gallop([root, fifth]: Chord): number[] {
   return [root, root, 0, root, fifth, 0, root, 0];
-}
-
-/** One half bar of eighth-note pulses on the root, with the fifth on its third. */
-function eighths([root, fifth]: Chord): number[] {
-  return [root, 0, root, 0, fifth, 0, root, 0];
 }
 
 /** One bar of stabs on a chord: root pairs on 0-1 and 8-9, fifth on 12, root on 14. */
@@ -63,14 +57,18 @@ const NONE: PercHit[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 const HATS: PercHit[] = [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0];
 /** Hats with a snare on beats 2 and 4 and hats on steps 3 and 11, no kick. */
 const CRACK: PercHit[] = [1, 0, 1, 1, 2, 0, 1, 0, 1, 0, 1, 1, 2, 0, 1, 0];
+/** The recap's groove: hats with snares on steps 2 and 10, and a hat pair on 12-13. */
+const RECAP: PercHit[] = [1, 0, 2, 0, 1, 0, 1, 0, 1, 0, 2, 0, 1, 1, 1, 0];
 /** The assault beat: kicks on 0, 3, 8, 12 and 15, snares on 5 and 14, hats on 2, 6 and 10. */
 const ASSAULT: PercHit[] = [3, 0, 1, 3, 0, 2, 1, 0, 3, 0, 1, 0, 3, 0, 2, 3];
 /** The climax beat: kicks on every beat's first sixteenth, snares and hats between. */
 const STORM: PercHit[] = [3, 1, 2, 1, 3, 1, 2, 1, 3, 1, 2, 3, 3, 1, 2, 1];
-/** The Breakdown: a lone kick on step 6. */
-const FROST: PercHit[] = [0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-/** The Breakdown's last bar: a kick on beat 3 and one on the last step. */
-const SNAP: PercHit[] = [0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 3];
+/** The Breakdown: kicks on steps 2 and 6, a snare on 14. */
+const FROST: PercHit[] = [0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 2, 0];
+/** The Outro's last bar: a kick on step 4, a snare on 10 and a hat on 15. */
+const TAIL: PercHit[] = [0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1];
+/** The Breakdown's last bar: a kick on beat 3, a snare on 13 and a kick on the last step. */
+const SNAP: PercHit[] = [0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 2, 0, 3];
 
 const INTRO_LEAD = [
   74, 0, 0, 0, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0, //   Dm  (two lone D's)
@@ -113,10 +111,10 @@ const C_LEAD = [
   84, 0, 79, 84, 0, 79, 84, 0, 0, 0, 0, 0, 76, 79, 84, 0, //  C
   81, 0, 0, 81, 77, 0, 0, 74, 81, 0, 0, 81, 77, 0, 74, 0, //  Dm
   81, 76, 73, 76, 81, 76, 73, 76, 81, 0, 0, 0, 0, 0, 0, 0, // A  (sixteenths, then a rest)
-  77, 0, 82, 0, 77, 0, 82, 0, 77, 0, 84, 0, 82, 0, 77, 0, //  Bb
+  77, 0, 82, 0, 0, 77, 82, 0, 77, 0, 0, 84, 82, 0, 77, 0, //  Bb
   79, 0, 84, 0, 0, 79, 0, 76, 72, 0, 76, 0, 79, 0, 0, 84, //  C
   81, 0, 0, 76, 73, 0, 0, 76, 81, 0, 81, 0, 0, 76, 0, 73, //  A
-  74, 0, 77, 0, 81, 0, 84, 0, 81, 0, 77, 0, 74, 0, 0, 0, //   Dm
+  74, 0, 0, 77, 0, 81, 0, 0, 81, 0, 84, 0, 0, 77, 74, 0, //   Dm
 ];
 
 const A2_LEAD = [
@@ -132,7 +130,7 @@ const A2_LEAD = [
 
 const OUTRO_LEAD = [
   74, 0, 0, 0, 0, 77, 0, 0, 0, 0, 0, 74, 0, 0, 0, 0, //  Dm  (three notes, falling)
-  74, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //    Dm  (one last D)
+  0, 0, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0, 0, 0, //    Dm  (one last D, a little late)
 ];
 
 export const GALAXY_FROZEN_SONG: Song = {
@@ -155,18 +153,19 @@ export const GALAXY_FROZEN_SONG: Song = {
     },
     {
       // Dm C | F A | Gm Dm | Bb A | Dm C | Bb F | Gm A | Dm. The old loop,
-      // then new clipped lines on the same stutter; the bass gallops
-      // (steady eighths in bar 5), hats with snares on beats 2 and 4.
+      // then new clipped lines on the same stutter; the bass changes
+      // its figure every bar (the gallop only in the old bar and the last
+      // bar's first half), hats with snares on beats 2 and 4.
       name: 'A',
       lead: A_LEAD,
       bass: [
         38, 38, 0, 38, 45, 0, 38, 0, 36, 36, 0, 36, 43, 0, 36, 0, // the old loop's bass
-        ...gallop(FF), ...gallop(AA),
-        ...eighths(GM), ...eighths([38, 45]),
+        41, 0, 0, 41, 0, 0, 0, 0, 45, 0, 0, 45, 0, 0, 0, 40,
+        43, 0, 0, 0, 43, 0, 38, 0, 0, 0, 38, 0, 0, 45, 0, 0,
         46, 0, 0, 46, 0, 0, 41, 0, 45, 0, 0, 45, 0, 0, 40, 0,
-        ...eighths(DM), ...eighths(CC),
+        38, 0, 0, 0, 0, 45, 0, 0, 36, 0, 0, 36, 0, 0, 0, 43,
         46, 0, 0, 0, 0, 0, 46, 0, 41, 0, 0, 0, 0, 0, 36, 0,
-        ...gallop(GM), ...gallop(AA),
+        43, 0, 43, 0, 0, 0, 0, 38, 45, 0, 0, 0, 40, 0, 45, 0,
         ...gallop(DM), 38, 0, 0, 0, 0, 0, 0, 0,
       ],
       perc: [...rep(CRACK, 7), ...HATS],
@@ -231,13 +230,14 @@ export const GALAXY_FROZEN_SONG: Song = {
         45, 0, 0, 0, 0, 40, 0, 0, 45, 0, 0, 0, 0, 40, 0, 45,
         ...pair(DM),
       ],
-      perc: [...rep(CRACK, 7), ...NONE],
+      perc: [...rep(RECAP, 7), ...NONE],
     },
     {
       // Dm Dm: three notes falling, then one last D.
       name: 'Outro',
       lead: OUTRO_LEAD,
       bass: [...pair(DM), 38, ...rep([0], 15)],
+      perc: [...HATS, ...TAIL],
     },
   ],
 };

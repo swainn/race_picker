@@ -1,19 +1,19 @@
 /**
- * Galaxy Space's song: a heroic C major fanfare at 152 bpm, about 70 s before
+ * Galaxy Space's song: a heroic C major fanfare at 152 bpm, about 66 s before
  * it repeats. The A section's first bar is the old galaxy loop, note for note
  * (the rising G to C leap, then C F G C in the bass, a root and a fifth
  * on every sixteenth).
  *
  * One step is a 16th (99 ms): 4 steps a beat, 16 a bar, one bar per line
- * below. A square lead plays in E5 to F6 (the peaks stay within five
+ * below. A square lead plays in C5 to F6 (the peaks stay within five
  * semitones of the old top note) over a triangle bass on roots and fifths
  * in F2-C4 (the old loop's range, F2 to G3, with an octave pump in C that
  * reaches C4). A harmony voice (the same square wave at half the lead's
  * gain) joins in B only. Every note is a short blip. Percussion is hats on
  * the even steps, with kicks and snares added.
  *
- * Intro 4 bars · A 8 · B 8 · C 8 · Bridge 4 · A² 8 · Outro 4
- * = 44 bars = 704 steps × 0.0987 s = 69.5 s.
+ * Intro 2 bars · A 8 · B 8 · C 8 · Bridge 4 · A² 8 · Coda 4
+ * = 42 bars = 672 steps × 0.0987 s = 66.3 s.
  */
 import type { PercHit, Song } from '../../../../../utils/music';
 
@@ -64,13 +64,15 @@ const BATTLE: PercHit[] = [3, 0, 3, 0, 2, 0, 1, 3, 0, 3, 1, 2, 0, 3, 0, 2];
 /** The Bridge's roll bars: a hat on every beat's last step, a kick on beat 1. */
 const ROLL: PercHit[] = [3, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1];
 /** The Bridge's last bar: silence, then kicks on steps 12, 14 and 15. */
+/** Hats on steps 0, 3, 4, 6, 8, 12 and 14. */
+const BEATS: PercHit[] = [1, 0, 0, 1, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0];
+/** The Intro's second bar: snare taps on steps 6, 12 and 14. */
+const TAPS: PercHit[] = [0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 2, 0];
 const LEAP: PercHit[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 3, 3];
 
 const INTRO_LEAD = [
-  79, 0, 0, 0, 0, 0, 0, 0, 84, 0, 0, 0, 0, 0, 0, 0, //     C  (the rising fourth, G up to C)
-  0, 0, 0, 0, 79, 0, 0, 0, 84, 0, 0, 0, 88, 0, 0, 0, //     C  (once more, then up to E)
-  81, 0, 0, 0, 0, 0, 0, 0, 84, 0, 0, 0, 89, 0, 0, 0, //     F  (A, C, F climbing)
-  83, 0, 0, 83, 0, 0, 86, 0, 0, 0, 0, 0, 79, 0, 0, 0, //     G  (two B's, a D, and G to land on)
+  79, 0, 0, 84, 0, 0, 88, 0, 0, 0, 0, 0, 0, 0, 0, 0, //     C    (G, C, E: the rising fourth, then up to E)
+  0, 0, 0, 0, 89, 0, 0, 0, 86, 0, 0, 83, 0, 0, 79, 0, //     F G  (F, D, B, then G to land on)
 ];
 
 const A_LEAD = [
@@ -79,7 +81,7 @@ const A_LEAD = [
   77, 0, 0, 81, 0, 84, 0, 81, 0, 0, 79, 0, 83, 0, 86, 0, //       F F G G
   84, 0, 79, 0, 81, 0, 76, 0, 77, 0, 81, 0, 83, 0, 86, 0, //      C Am Dm G
   79, 0, 84, 0, 86, 84, 83, 0, 79, 0, 84, 0, 83, 81, 79, 0, //    C F G C  (the old shape, taken higher)
-  88, 0, 0, 84, 0, 0, 81, 0, 79, 0, 83, 0, 86, 0, 83, 0, //       Am Am F G
+  88, 0, 0, 84, 0, 0, 81, 0, 79, 0, 83, 0, 86, 0, 83, 0, //       Am F G G
   84, 0, 81, 0, 77, 0, 81, 0, 86, 0, 83, 0, 79, 83, 86, 0, //     F F G G
   83, 0, 86, 0, 84, 0, 0, 0, 79, 0, 0, 0, 76, 0, 0, 0, //         G C C C  (comes to rest)
 ];
@@ -125,10 +127,10 @@ const A2_LEAD = [
 ];
 
 const OUTRO_LEAD = [
-  88, 0, 0, 0, 84, 0, 0, 79, 0, 0, 0, 0, 76, 0, 0, 0, //   C  (four calls, falling)
-  81, 0, 0, 0, 0, 0, 77, 0, 0, 0, 81, 0, 0, 0, 0, 0, //   F
-  83, 0, 0, 0, 86, 0, 0, 0, 83, 0, 0, 0, 79, 0, 0, 0, //   G
-  84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //      C  (one last call)
+  84, 0, 0, 79, 0, 0, 0, 0, 76, 0, 0, 0, 0, 0, 0, 0, //   C  (three calls, falling)
+  0, 0, 81, 0, 0, 77, 0, 0, 0, 0, 0, 0, 81, 0, 0, 0, //   F
+  83, 0, 0, 0, 0, 86, 0, 0, 83, 0, 0, 0, 0, 0, 79, 0, //   G
+  79, 0, 0, 0, 0, 0, 0, 0, 84, 0, 0, 0, 0, 0, 0, 0, //     C  (the rising fourth once more, G up to C)
 ];
 
 export const GALAXY_SPACE_SONG: Song = {
@@ -143,16 +145,21 @@ export const GALAXY_SPACE_SONG: Song = {
   percGain: 0.05,
   sections: [
     {
-      // C, C, F, G: a bass blip on beat 1 and 3; hats join for the last two bars.
+      // C | F G: three rising blips, then four falling to land on G. A bass
+      // blip on steps 0, 6 and 12, then on 0, 4, 10, 14 and 15; the second
+      // bar has a snare tap or two.
       name: 'Intro',
       lead: INTRO_LEAD,
-      bass: [...pair(...C_), ...pair(...C_), ...pair(...F_), ...pair(...G_)],
-      perc: [...NONE, ...NONE, ...HATS, ...HATS],
+      bass: [
+        48, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 55, 0, 0, 0,
+        41, 0, 0, 0, 41, 0, 0, 0, 0, 0, 43, 0, 0, 0, 43, 43,
+      ],
+      perc: [...NONE, ...TAPS],
     },
     {
-      // C F G C | C Am | F G | C Am Dm G | C F G C | Am F G | F G | G C.
-      // The old loop, then fanfare arpeggios over a root-and-fifth sixteenth
-      // bass and kicks on beats 1 and 3.
+      // C F G C | C Am | F G | C Am Dm G | C F G C | Am F G G | F G | G C.
+      // The old loop, then fanfare arpeggios; after the old bass bar the bass
+      // is sparse, a few blips a bar, and the kicks fall on steps 0, 7 and 14.
       name: 'A',
       lead: A_LEAD,
       bass: [
@@ -208,7 +215,7 @@ export const GALAXY_SPACE_SONG: Song = {
         45, 0, 0, 0, 0, 0, 0, 0, 0, 52, 0, 0, 0, 0, 0, 0,
         41, 0, 0, 0, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0,
         43, 0, 0, 0, 0, 0, 0, 0, 0, 50, 0, 0, 0, 0, 0, 0,
-        43, 0, 0, 0, 43, 0, 0, 0, 43, 0, 43, 0, 43, 43, 43, 0,
+        43, 0, 0, 0, 0, 0, 50, 0, 0, 0, 0, 43, 0, 0, 0, 50,
       ],
       perc: [...ROLL, ...ROLL, ...ROLL, ...LEAP],
     },
@@ -230,10 +237,21 @@ export const GALAXY_SPACE_SONG: Song = {
       perc: [...rep(RECAP, 7), ...NONE],
     },
     {
-      // C F G C: three calls a bar, then one; the bass thins to a blip on beat 1 and 3.
-      name: 'Outro',
+      // C F G C: calls falling, then the opening fourth once more (G, then C).
+      // Bass blips scattered (steps 0 and 10; 0 and 6; 0 and 7 with 12), hats
+      // on steps 0, 3, 4, 6, 8, 12 and 14, and the last bar's kicks on 0, 3 and 12 with a snare on 8.
+      name: 'Coda',
       lead: OUTRO_LEAD,
-      bass: [...pair(...C_), ...pair(...F_), ...pair(...G_), 48, ...rep([0], 15)],
+      bass: [
+        48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 55, 0, 0, 0, 0, 0,
+        41, 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        43, 0, 0, 0, 0, 0, 0, 50, 0, 0, 0, 0, 43, 0, 0, 0,
+        48, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, 0, 55, 0, 0, 0,
+      ],
+      perc: [
+        ...rep(BEATS, 3),
+        3, 0, 0, 3, 0, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 1,
+      ],
     },
   ],
 };

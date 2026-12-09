@@ -45,10 +45,10 @@ function rep<T>(bar: T[], times: number): T[] {
 }
 
 const NONE: PercHit[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-/** A kick on beat 1 and a rim tap (the snare) on step 10. */
-const TAP: PercHit[] = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0];
-/** Just a kick on step 12. */
-const THUD: PercHit[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0];
+/** Kicks on steps 0 and 11, rim taps (the snare) on 6 and 10. */
+const TAP: PercHit[] = [3, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 3, 0, 0, 0, 0];
+/** Kicks on steps 3 and 12 and a rim tap on 15. */
+const THUD: PercHit[] = [0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 2];
 
 const INTRO_LEAD = [
   0, 0, 0, 0, 0, 0, 0, 0, 69, 0, 0, 0, 0, 0, 0, 0, //  Am  (one lone A)
@@ -93,7 +93,7 @@ const A2_LEAD = [
   64, 0, 0, 69, 0, 0, 72, 0, 71, 0, 69, 0, 67, 0, 0, 0, //  Am C G  (the old loop again)
   76, 0, 0, 72, 0, 0, 69, 0, 0, 0, 64, 0, 0, 0, 0, 0, //    Am  (the climb, falling)
   77, 0, 0, 0, 0, 76, 0, 0, 72, 0, 0, 0, 0, 71, 0, 68, //   F E
-  72, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //       Am  (one last C)
+  64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 69, 0, 0, 0, //       Am  (E, then A to land on)
 ];
 
 export const GALAXY_DESERT_SONG: Song = {
@@ -108,10 +108,13 @@ export const GALAXY_DESERT_SONG: Song = {
   percGain: 0.05,
   sections: [
     {
-      // Am, Am: a bass blip on beat 1 and 3, one lone lead blip a bar.
+      // Am, Am: one lone lead blip a bar and two scattered bass blips (steps 6 and 14, then 0 and 9).
       name: 'Intro',
       lead: INTRO_LEAD,
-      bass: [...pair(45, 45), ...pair(40, 40)],
+      bass: [
+        0, 0, 0, 0, 0, 0, 45, 0, 0, 0, 0, 0, 0, 0, 40, 0,
+        40, 0, 0, 0, 0, 0, 0, 0, 0, 45, 0, 0, 0, 0, 0, 0,
+      ],
     },
     {
       // Am C G | Am | F | Dm E | G | E. The old loop, then a slow climb,
@@ -176,7 +179,7 @@ export const GALAXY_DESERT_SONG: Song = {
         40, 0, 0, 0, 45, 0, 0, 0, 36, 0, 0, 0, 43, 0, 0, 0, // the old loop's bass
         ...sigh(45, 40),
         ...pair(41, 40),
-        45, ...rep([0], 15),
+        45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 0, 0, 0,
       ],
     },
   ],
