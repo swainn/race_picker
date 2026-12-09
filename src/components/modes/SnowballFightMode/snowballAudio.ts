@@ -3,12 +3,14 @@
  * The mode's own sound/music toggles are enforced here; the app-wide mute
  * lives inside utils/synth.
  */
-import { getAudioContext, noise, resumeAudio as resumeSharedAudio, tone } from '../../../utils/synth';
-import { isGlobalMuted } from '../../../utils/globalAudioStore';
+import { createMusicSink, noise, resumeAudio as resumeSharedAudio, SFX_BASE_GAIN, tone } from '../../../utils/synth';
+import { createSongPlayer } from '../../../utils/music';
+import { SNOWBALL_SONG } from './snowballSong';
 
 let muted = false;
 let musicMuted = false;
-let trackTimer: number | null = null;
+/** The song plays at SFX_BASE_GAIN, the level the old loop had on the SFX bus. */
+const player = createSongPlayer(createMusicSink(SFX_BASE_GAIN));
 
 export function resumeSnowballAudio(): void {
   resumeSharedAudio();
@@ -49,29 +51,12 @@ export function playThump(): void {
   tone(96, 0.3, 'sine', 0.14, 42);
 }
 
-/** A sleigh-bell vamp that loops under the fight. */
+/** The sleigh-bell song (see snowballSong.ts), looping under the fight. */
 export function startTrack(): void {
-  if (musicMuted || trackTimer !== null) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
-
-  // Up and down a C major chord, with a jingle on every other step.
-  const NOTES = [523, 659, 784, 659, 587, 698, 880, 698];
-  let step = 0;
-  const beat = () => {
-    if (musicMuted || isGlobalMuted()) return;
-    const f = NOTES[step % NOTES.length];
-    tone(f, 0.12, 'triangle', 0.03, f);
-    if (step % 2 === 0) noise(0.04, 0.05, 9000, 6000);
-    step++;
-  };
-  beat();
-  trackTimer = window.setInterval(beat, 210);
+  if (musicMuted) return;
+  player.start(SNOWBALL_SONG);
 }
 
 export function stopTrack(): void {
-  if (trackTimer !== null) {
-    window.clearInterval(trackTimer);
-    trackTimer = null;
-  }
+  player.stop();
 }
