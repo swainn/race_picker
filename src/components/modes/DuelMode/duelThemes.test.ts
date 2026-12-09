@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STAGE_IDS, type StageId } from './duelEngine';
 import { validateSong } from '../../../utils/music';
-import { GALAXY_SONGS, PENDING_SONGS, STAGE_SONGS, songFor } from './duelSongs';
+import { GALAXY_SONGS, STAGE_SONGS, songFor } from './duelSongs';
 import { DUEL_THEMES, DUEL_THEME_IDS } from './duelThemes';
 
 describe('DUEL_THEMES registry', () => {
@@ -61,11 +61,6 @@ describe('DUEL_THEMES registry', () => {
     for (const id of DUEL_THEME_IDS) {
       for (const stage of DUEL_THEMES[id].stages) {
         const song = songFor(stage, id);
-        if (PENDING_SONGS.has(song)) {
-          // Only a one-bar legacy loop may be skipped; a full song never.
-          expect(song.sections, `${id}/${stage}: a full song is marked pending`).toHaveLength(1);
-          continue;
-        }
         expect(validateSong(song), `${id}/${stage}`).toEqual([]);
       }
     }
