@@ -74,9 +74,9 @@ export const TURKEY_SONG: Song = {
   bpm: 60 / (0.19 * 2), // ≈ 157.9: 190 ms a step, 2 steps a beat
   stepsPerBeat: 2,
   voices: {
-    lead: { wave: 'sawtooth', gain: 0.035, length: 0.84, attack: 0.005 },
-    harmony: { wave: 'triangle', gain: 0.025, length: 0.47, attack: 0.005 },
-    bass: { wave: 'triangle', gain: 0.05, length: 1.16, attack: 0.005 },
+    lead: { wave: 'sawtooth', gain: 0.035, length: 0.84, attack: 0.008 },
+    harmony: { wave: 'triangle', gain: 0.025, length: 0.47, attack: 0.008 },
+    bass: { wave: 'triangle', gain: 0.05, length: 1.16, attack: 0.008 },
   },
   percGain: 0.02,
   sections: [
@@ -124,7 +124,7 @@ export const TURKEY_SONG: Song = {
         ...walk(45, 48, 52, 48), //  A2 C3 E3 C3
         ...walk(50, 54, 57, 54), //  D3 F♯3 A3 F♯3
         ...walk(48, 52, 55, 52), //  C3 E3 G3 E3
-        ...walk(43, 47, 50, 54), //  G2 B2 D3 F♯3
+        ...walk(43, 47, 50, 43), //  G2 B2 D3 G2
       ],
     },
     {
