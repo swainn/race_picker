@@ -16,9 +16,12 @@ import { CITY_SONG } from './songs/city';
 import { DESERT_SONG } from './songs/desert';
 import { DOJO_SONG } from './songs/dojo';
 import { FROZEN_SONG } from './songs/frozen';
+import { GALAXY_CITY_SONG } from './songs/galaxy/city';
 import { GALAXY_DESERT_SONG } from './songs/galaxy/desert';
 import { GALAXY_FROZEN_SONG } from './songs/galaxy/frozen';
+import { GALAXY_JUNGLE_SONG } from './songs/galaxy/jungle';
 import { GALAXY_SPACE_SONG } from './songs/galaxy/space';
+import { GALAXY_VOLCANO_SONG } from './songs/galaxy/volcano';
 import { GRAVEYARD_SONG } from './songs/graveyard';
 import { HARBOR_SONG } from './songs/harbor';
 import { JUNGLE_SONG } from './songs/jungle';
@@ -55,6 +58,9 @@ export const GALAXY_SONGS: Partial<Record<StageId, Song>> = {
   space: GALAXY_SPACE_SONG,
   desert: GALAXY_DESERT_SONG,
   frozen: GALAXY_FROZEN_SONG,
+  volcano: GALAXY_VOLCANO_SONG,
+  jungle: GALAXY_JUNGLE_SONG,
+  city: GALAXY_CITY_SONG,
 };
 
 /** Songs still on the old one-bar loop (identity, whichever map holds them); the validity test skips them. */
