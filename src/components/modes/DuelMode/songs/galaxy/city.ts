@@ -5,9 +5,10 @@
  * over a bass that steps C, F, G, C a beat at a time). There are no drums.
  *
  * One step is a 16th (156 ms): 4 steps a beat, 16 a bar, one bar per line
- * below. A triangle lead plays in C4 to F6 (the peak is five semitones above
- * the old top note) over a sine bass in E2-G3 roots. A harmony voice (the
- * same triangle wave at half the lead's gain) joins in B, C and A². Every
+ * below. A triangle lead plays in G4 to D6 (the peak is five semitones above
+ * the old top note) over a sine bass in C3-B3 (the old octave). A harmony
+ * voice (the same triangle wave at half the lead's gain) joins in the
+ * Bridge, B, C and A². Every
  * note is a short blip.
  *
  * Intro 2 bars · A 8 · Bridge 4 · B 8 · C 6 · A² 4
@@ -34,10 +35,10 @@ const A_LEAD = [
 ];
 
 const BRIDGE_LEAD = [
-  0, 0, 0, 0, 84, 83, 81, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   Am  (a three-note staircase down, high up)
-  0, 0, 0, 0, 0, 0, 0, 79, 77, 76, 0, 0, 0, 0, 0, 0, //   F   (the next three, lower)
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 74, 72, 71, 0, 0, 0, //   G   (the next three, lower still)
-  67, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 72, 0, 0, 0, //   C   (G, then a last C)
+  84, 0, 0, 0, 0, 0, 84, 0, 0, 0, 0, 0, 81, 0, 0, 0, //   Am  (a high C twice, then A, every six steps)
+  0, 0, 81, 0, 0, 0, 0, 0, 81, 0, 0, 0, 0, 0, 77, 0, //   F   (the same drop, two steps later)
+  0, 0, 0, 0, 79, 0, 0, 0, 0, 0, 79, 0, 0, 0, 0, 0, //   G   (two blips on the high G)
+  0, 0, 0, 0, 0, 0, 76, 0, 0, 0, 0, 0, 72, 0, 0, 0, //   C   (E, then a last C)
 ];
 
 const B_LEAD = [
@@ -53,9 +54,9 @@ const B_LEAD = [
 
 const C_LEAD = [
   77, 0, 81, 0, 84, 0, 0, 81, 77, 0, 0, 81, 84, 0, 86, 0, //   F  (the climax: eighths up to the high D)
+  84, 0, 81, 0, 0, 0, 76, 0, 81, 0, 0, 84, 0, 0, 81, 76, //   Am
+  83, 0, 79, 0, 0, 83, 0, 0, 76, 0, 0, 79, 0, 0, 83, 0, //   Em
   83, 0, 0, 0, 79, 0, 74, 0, 0, 0, 79, 0, 83, 0, 0, 86, //   G
-  84, 0, 0, 81, 76, 0, 0, 81, 84, 0, 81, 0, 76, 0, 72, 0, //   Am
-  83, 0, 0, 79, 76, 0, 0, 79, 83, 0, 0, 0, 79, 0, 76, 0, //   Em
   77, 81, 84, 81, 77, 0, 72, 0, 79, 83, 86, 83, 79, 0, 74, 0, //   F G  (sixteenths in groups of four)
   84, 0, 0, 0, 79, 0, 0, 0, 76, 0, 0, 0, 72, 0, 0, 0, //   C
 ];
@@ -93,24 +94,31 @@ export const GALAXY_CITY_SONG: Song = {
       lead: A_LEAD,
       bass: [
         48, 0, 0, 0, 53, 0, 0, 0, 55, 0, 0, 0, 48, 0, 0, 0, // the old loop's bass
-        45, 0, 0, 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 0,
-        43, 0, 0, 0, 0, 0, 43, 0, 48, 0, 0, 0, 0, 0, 0, 0,
-        50, 0, 0, 0, 0, 0, 0, 0, 43, 0, 0, 0, 0, 0, 43, 0,
-        48, 0, 0, 0, 0, 0, 0, 0, 45, 0, 0, 0, 0, 0, 0, 0,
-        41, 0, 0, 0, 0, 0, 41, 0, 43, 0, 0, 0, 0, 0, 43, 0,
-        40, 0, 0, 0, 0, 0, 0, 0, 45, 0, 0, 0, 0, 0, 0, 45,
-        41, 0, 0, 0, 0, 0, 0, 0, 43, 0, 0, 0, 48, 0, 0, 0,
+        57, 0, 0, 0, 0, 0, 0, 0, 53, 0, 0, 0, 0, 0, 0, 0,
+        55, 0, 0, 0, 0, 0, 55, 0, 48, 0, 0, 0, 0, 0, 0, 0,
+        50, 0, 0, 0, 0, 0, 0, 0, 55, 0, 0, 0, 0, 0, 55, 0,
+        48, 0, 0, 0, 0, 0, 0, 0, 57, 0, 0, 0, 0, 0, 0, 0,
+        53, 0, 0, 0, 53, 0, 0, 0, 55, 0, 0, 0, 55, 0, 0, 0,
+        52, 0, 0, 0, 0, 0, 0, 0, 57, 0, 0, 0, 0, 0, 0, 57,
+        53, 0, 0, 0, 0, 0, 0, 0, 55, 0, 0, 0, 48, 0, 0, 0,
       ],
     },
     {
-      // Am F G C: a staircase of three notes a bar, going down from the high
-      // A; just a bass blip or two.
+      // Am F G C: the lead drops on a high note every six steps, the harmony
+      // voice answers with one blip a bar, and one bass blip a bar sits
+      // on the root; the closer is a descending E and C.
       name: 'Bridge',
       lead: BRIDGE_LEAD,
+      harmony: [
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 76, 0, 0, 0, 0, 0, 0, // Am
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, // F
+        0, 74, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // G
+        ...NONE_BAR,
+      ],
       bass: [
-        45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 43, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        57, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 53, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
       ],
     },
@@ -133,34 +141,34 @@ export const GALAXY_CITY_SONG: Song = {
         53, 0, 0, 0, 0, 0, 0, 0, 0, 0, 53, 0, 0, 0, 0, 0, // F
         55, 0, 0, 0, 0, 0, 0, 0, 0, 0, 55, 0, 0, 0, 0, 0, // G
         52, 0, 0, 0, 0, 0, 0, 0, 0, 0, 52, 0, 0, 0, 0, 0, // Em
-        45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 45, 0, 0, 0, 0, 0, // Am
+        57, 0, 0, 0, 0, 0, 0, 0, 0, 0, 57, 0, 0, 0, 0, 0, // Am
         50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 50, 0, 0, 0, 0, 0, // Dm
-        43, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43, 0, 0, 0, 0, 0, // G
+        55, 0, 0, 0, 0, 0, 0, 0, 0, 0, 55, 0, 0, 0, 0, 0, // G
         48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, // C
         48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // C
       ],
     },
     {
-      // F G Am Em | F G | C. The climax: eighths up to the high D, sixteenths
-      // in groups of four; the harmony voice doubles a third below on the
-      // strong beats and the bass moves twice a bar.
+      // F Am Em G | F G | C. The climax: eighths up to the high D, sixteenths
+      // in groups of four; the harmony voice adds one or two chord blips a
+      // bar and the bass moves twice a bar.
       name: 'C',
       lead: C_LEAD,
       harmony: [
         0, 0, 0, 0, 77, 0, 0, 0, 0, 0, 0, 0, 81, 0, 0, 0, // F
-        0, 0, 0, 0, 71, 0, 0, 0, 0, 0, 0, 0, 74, 0, 0, 0, // G
         0, 0, 0, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 0, // Am
         0, 0, 0, 0, 0, 0, 0, 0, 67, 0, 0, 0, 0, 0, 0, 0, // Em
+        0, 0, 0, 0, 71, 0, 0, 0, 0, 0, 0, 0, 74, 0, 0, 0, // G
         0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 0, 74, 0, 0, 0, // F G
         0, 0, 0, 0, 0, 0, 0, 0, 67, 0, 0, 0, 0, 0, 0, 0, // C
       ],
       bass: [
         53, 0, 0, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, // F
+        57, 0, 0, 0, 0, 0, 0, 0, 52, 0, 0, 0, 0, 0, 0, 0, // Am
+        52, 0, 0, 0, 0, 0, 0, 0, 59, 0, 0, 0, 0, 0, 0, 0, // Em
         55, 0, 0, 0, 0, 0, 0, 0, 50, 0, 0, 0, 0, 0, 0, 0, // G
-        45, 0, 0, 0, 0, 0, 0, 0, 52, 0, 0, 0, 0, 0, 0, 0, // Am
-        40, 0, 0, 0, 0, 0, 0, 0, 47, 0, 0, 0, 0, 0, 0, 0, // Em
         53, 0, 0, 0, 0, 0, 0, 0, 55, 0, 0, 0, 0, 0, 0, 0, // F G
-        48, 0, 0, 0, 0, 0, 43, 0, 0, 0, 0, 0, 48, 0, 0, 0, // C
+        48, 0, 0, 0, 0, 55, 0, 0, 0, 0, 0, 0, 48, 0, 0, 0, // C
       ],
     },
     {
@@ -176,9 +184,9 @@ export const GALAXY_CITY_SONG: Song = {
       ],
       bass: [
         48, 0, 0, 0, 53, 0, 0, 0, 55, 0, 0, 0, 48, 0, 0, 0, // the old loop's bass
-        45, 0, 0, 0, 0, 0, 0, 0, 50, 0, 0, 0, 0, 0, 0, 0,
-        43, 0, 0, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0,
-        41, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        57, 0, 0, 0, 0, 0, 0, 0, 50, 0, 0, 0, 0, 0, 0, 0,
+        55, 0, 0, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0,
+        53, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0,
       ],
     },
   ],

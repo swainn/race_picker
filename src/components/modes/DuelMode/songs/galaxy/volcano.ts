@@ -5,9 +5,9 @@
  * over a bass that throbs on G and sinks to F sharp).
  *
  * One step is a 16th (144 ms): 4 steps a beat, 16 a bar, one bar per line
- * below. A square lead plays in C4 to E flat 5 (the peak is five semitones
- * above the old top note) over a triangle bass in G1-B flat 2. A harmony
- * voice (the same square wave at half the lead's gain) joins in B. Every
+ * below. A square lead plays in D4 to E flat 5 (the peak is five semitones
+ * above the old top note) over a triangle bass in C2-B flat 2. A harmony
+ * voice (the same square wave at half the lead's gain) joins in B and A². Every
  * note is a short blip. Percussion is sparse hats with kicks and snares.
  *
  * Intro 2 bars · A 8 · B 8 · Bridge 4 · C 6 · A² 4 · Outro 2
@@ -63,7 +63,7 @@ const BRIDGE_LEAD = [
 
 const C_LEAD = [
   70, 0, 74, 0, 75, 74, 0, 70, 0, 0, 67, 0, 70, 0, 74, 0, //   Gm  (the climax: leaps to the high E flat)
-  75, 0, 0, 70, 75, 0, 0, 70, 70, 0, 67, 0, 63, 0, 70, 0, //   Eb
+  75, 0, 0, 70, 0, 75, 0, 70, 0, 0, 70, 67, 0, 63, 0, 70, //   Eb
   72, 0, 0, 0, 75, 72, 0, 0, 67, 0, 72, 0, 75, 0, 72, 67, //   Cm
   74, 0, 69, 69, 0, 74, 0, 66, 69, 0, 74, 0, 0, 66, 69, 0, //   D  (D, A and F sharp, with a repeated A)
   67, 70, 74, 70, 67, 70, 74, 75, 74, 70, 67, 0, 0, 0, 0, 0, //   Gm  (sixteenths up, then a rest)
@@ -78,7 +78,7 @@ const A2_LEAD = [
 ];
 
 const OUTRO_LEAD = [
-  67, 0, 0, 0, 0, 0, 0, 70, 0, 0, 0, 0, 0, 67, 0, 0, //   Gm  (G, B flat, G)
+  70, 0, 0, 0, 0, 0, 67, 0, 0, 0, 0, 0, 66, 0, 0, 0, //   Gm  (B flat, G, F sharp: a slow sink)
   0, 0, 0, 0, 0, 66, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //     F#  (one last F sharp)
 ];
 
@@ -104,7 +104,7 @@ export const GALAXY_VOLCANO_SONG: Song = {
       perc: [...NONE, ...THUD],
     },
     {
-      // Gm F# | Gm | Eb D | Cm F# | Gm | Gm F | E Eb | D. The old loop, then
+      // Gm F# | Gm | Eb D | Cm F# | Gm | Gm F | Em Eb | D. The old loop, then
       // the dirge sinks through E flat, D and E; a different bass figure in
       // every bar or two.
       name: 'A',
@@ -139,12 +139,12 @@ export const GALAXY_VOLCANO_SONG: Song = {
       ],
       bass: [
         43, 0, 0, 0, 0, 43, 0, 0, 0, 0, 43, 0, 0, 0, 38, 0, // Gm
-        39, 0, 0, 0, 0, 39, 0, 0, 0, 0, 39, 0, 0, 0, 34, 0, // Eb
-        36, 0, 0, 0, 0, 36, 0, 0, 0, 0, 36, 0, 0, 0, 31, 0, // Cm
-        38, 0, 0, 0, 0, 38, 0, 0, 0, 0, 38, 0, 0, 0, 33, 0, // D
+        39, 0, 0, 0, 0, 39, 0, 0, 0, 0, 39, 0, 0, 0, 46, 0, // Eb
+        36, 0, 0, 0, 0, 36, 0, 0, 0, 0, 36, 0, 0, 0, 43, 0, // Cm
+        38, 0, 0, 0, 0, 38, 0, 0, 0, 0, 38, 0, 0, 0, 45, 0, // D
         43, 0, 0, 0, 0, 43, 0, 0, 0, 0, 43, 0, 0, 0, 38, 0, // Gm
-        39, 0, 0, 0, 0, 39, 0, 0, 0, 0, 39, 0, 0, 0, 34, 0, // Eb
-        41, 0, 0, 0, 0, 41, 0, 0, 0, 0, 41, 0, 0, 0, 36, 0, // F
+        39, 0, 0, 0, 0, 39, 0, 0, 0, 0, 39, 0, 0, 0, 46, 0, // Eb
+        41, 0, 0, 0, 0, 41, 0, 0, 0, 0, 41, 0, 0, 0, 48, 0, // F
         38, 0, 0, 0, 0, 38, 0, 0, 42, 0, 0, 0, 0, 42, 0, 0, // D F#
       ],
       perc: [...MAGMA, ...MAGMA, ...MAGMA, ...MAGMA, ...MAGMA, ...MAGMA, ...MAGMA, ...DRIP],
@@ -164,7 +164,7 @@ export const GALAXY_VOLCANO_SONG: Song = {
         ...NONE,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
-        3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 3,
+        0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 2, 0, 0, 3,
       ],
     },
     {
@@ -202,7 +202,7 @@ export const GALAXY_VOLCANO_SONG: Song = {
       perc: [...DRIP, ...DRIP, ...DRIP, ...THUD],
     },
     {
-      // Gm F#: G, B flat, G; then one last F sharp.
+      // Gm F#: B flat, G, F sharp, a slow sink; then one last F sharp.
       name: 'Outro',
       lead: OUTRO_LEAD,
       bass: [

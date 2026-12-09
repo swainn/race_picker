@@ -6,12 +6,12 @@
  *
  * One step is a 16th (114 ms): 4 steps a beat, 16 a bar, one bar per line
  * below. A square lead plays in G4 to C6 (the peak is five semitones above
- * the old top note) over a triangle bass in E2-D3. A harmony voice (the same
- * square wave at half the lead's gain) joins in C and A². Every note is a
+ * the old top note) over a triangle bass in E2-E3 (B bass pickups and Em notes included). A harmony voice (the same
+ * square wave at half the lead's gain) joins in C, the Bridge and A². Every note is a
  * short blip. Percussion is hats on the even steps with kicks and snares added.
  *
- * Intro 2 bars · A 8 · B 8 · C 8 · Bridge 4 · A² 8 · Outro 2
- * = 40 bars = 640 steps × 0.1136 s = 72.7 s.
+ * Intro 2 bars · A 8 · B 6 · C 8 · Bridge 4 · A² 8 · Outro 2
+ * = 38 bars = 608 steps × 0.1136 s = 69.1 s.
  */
 import type { PercHit, Song } from '../../../../../utils/music';
 
@@ -49,15 +49,13 @@ const B_LEAD = [
   74, 74, 0, 0, 79, 0, 0, 74, 71, 0, 0, 0, 67, 0, 0, 71, //   G
   69, 0, 72, 0, 76, 0, 81, 0, 0, 0, 76, 0, 0, 72, 0, 0, //   Am
   77, 0, 0, 81, 0, 0, 77, 0, 0, 72, 0, 0, 77, 0, 0, 0, //   F
-  79, 0, 74, 0, 71, 0, 74, 0, 79, 0, 0, 0, 0, 0, 71, 74, //   G
-  72, 0, 0, 76, 0, 79, 0, 0, 76, 0, 72, 0, 0, 0, 0, 0, //   C
 ];
 
 const C_LEAD = [
   81, 0, 84, 0, 81, 0, 77, 0, 81, 0, 0, 84, 0, 0, 81, 0, //   F  (the climax: leaps to the high C)
-  83, 0, 79, 0, 74, 0, 79, 0, 83, 0, 0, 79, 0, 0, 74, 0, //   G
-  81, 0, 0, 79, 76, 0, 0, 72, 69, 0, 72, 0, 76, 0, 79, 0, //   Am
-  83, 0, 79, 0, 76, 0, 0, 79, 83, 0, 0, 0, 79, 76, 0, 0, //   Em
+  83, 0, 79, 0, 0, 74, 0, 79, 83, 0, 0, 0, 79, 0, 74, 0, //   G
+  81, 0, 79, 0, 0, 76, 0, 72, 0, 0, 69, 0, 72, 76, 0, 0, //   Am
+  83, 0, 0, 0, 79, 0, 76, 0, 0, 79, 0, 83, 0, 0, 76, 0, //   Em
   84, 0, 81, 0, 0, 77, 0, 0, 81, 0, 0, 0, 84, 0, 81, 0, //   F
   79, 79, 0, 83, 0, 79, 0, 74, 0, 0, 79, 0, 83, 0, 0, 0, //   G
   84, 0, 0, 79, 0, 0, 76, 0, 0, 79, 0, 0, 84, 0, 0, 0, //   C
@@ -65,10 +63,10 @@ const C_LEAD = [
 ];
 
 const BRIDGE_LEAD = [
-  79, 0, 0, 0, 0, 76, 0, 0, 0, 0, 74, 0, 0, 0, 0, 72, //   Am  (raindrops five steps apart, falling)
-  0, 0, 69, 0, 0, 0, 0, 72, 0, 0, 0, 0, 74, 0, 0, 0, //   F   (three drops climbing)
-  76, 0, 0, 74, 0, 0, 72, 0, 0, 69, 0, 0, 67, 0, 0, 0, //   G   (drops three steps apart, falling)
-  72, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 79, 0, 0, 0, 0, //   C   (a low C, a high G)
+  0, 0, 0, 0, 0, 0, 69, 72, 74, 76, 0, 0, 0, 0, 0, 0, //   Am  (a four-note run up the scale, mid bar)
+  0, 72, 77, 0, 0, 0, 0, 0, 0, 77, 81, 0, 0, 0, 0, 0, //   F   (two pairs of notes, a fourth or third apart)
+  0, 0, 0, 79, 0, 0, 0, 0, 0, 0, 0, 74, 0, 0, 0, 0, //   G   (a G and a D)
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 67, 69, 71, //   C   (a rise that leads back to the old loop's C)
 ];
 
 const A2_LEAD = [
@@ -83,7 +81,7 @@ const A2_LEAD = [
 ];
 
 const OUTRO_LEAD = [
-  72, 0, 0, 0, 0, 76, 0, 0, 0, 0, 79, 0, 0, 0, 0, 0, //   C  (C, E, G)
+  72, 74, 76, 0, 0, 0, 0, 0, 79, 0, 0, 0, 0, 0, 0, 0, //   C  (the old loop's first three notes, then G)
   72, 0, 0, 0, 0, 0, 0, 0, 67, 0, 0, 0, 0, 0, 0, 0, //     C  (a last C, then a G below)
 ];
 
@@ -127,7 +125,7 @@ export const GALAXY_JUNGLE_SONG: Song = {
       perc: [...BOUNCE, ...BOUNCE, ...BOUNCE, ...BOUNCE, ...BOUNCE, ...BOUNCE, ...BOUNCE, ...FILL],
     },
     {
-      // Am F C G | Am F G C: a skipping fall and a climb, no harmony; the bass
+      // Am F C G | Am F: a skipping fall and a climb, no harmony; the bass
       // hops from the root up to the fifth.
       name: 'B',
       lead: B_LEAD,
@@ -137,11 +135,9 @@ export const GALAXY_JUNGLE_SONG: Song = {
         48, 0, 0, 0, 48, 0, 0, 43, 0, 0, 48, 0, 0, 0, 43, 0, // C
         43, 0, 0, 0, 43, 0, 0, 50, 0, 0, 43, 0, 0, 0, 50, 0, // G
         45, 0, 45, 0, 0, 0, 52, 0, 45, 0, 0, 45, 0, 0, 52, 0, // Am
-        41, 0, 41, 0, 0, 0, 48, 0, 41, 0, 0, 41, 0, 0, 36, 0, // F
-        43, 0, 43, 0, 0, 0, 50, 0, 43, 0, 0, 43, 0, 0, 38, 0, // G
-        48, 0, 48, 0, 0, 0, 43, 0, 48, 0, 0, 0, 0, 0, 0, 0, // C
+        41, 0, 41, 0, 0, 0, 48, 0, 41, 0, 0, 41, 0, 0, 48, 0, // F
       ],
-      perc: [...CANOPY, ...CANOPY, ...CANOPY, ...CANOPY, ...CANOPY, ...CANOPY, ...CANOPY, ...FILL],
+      perc: [...CANOPY, ...CANOPY, ...CANOPY, ...CANOPY, ...CANOPY, ...FILL],
     },
     {
       // F G Am Em | F G C | C G. The climax: the lead leaps to the high C, the
@@ -171,21 +167,29 @@ export const GALAXY_JUNGLE_SONG: Song = {
       perc: [...TROUPE, ...TROUPE, ...TROUPE, ...TROUPE, ...TROUPE, ...TROUPE, ...TROUPE, ...FILL],
     },
     {
-      // Am F G C: no harmony, one or two bass blips a bar and almost no drums;
-      // the lead drips in single notes, five, then three, steps apart.
+      // Am F G C: the lead makes short moves (a run, two pairs, two single
+      // notes and a three-note rise at the end); the harmony voice pulses on
+      // the beats, the bass blips on the off-beats, hats every three steps from
+      // the second step, and the drums stop half way through the last bar.
       name: 'Bridge',
       lead: BRIDGE_LEAD,
+      harmony: [
+        64, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, // Am
+        69, 0, 0, 0, 65, 0, 0, 0, 0, 0, 0, 0, 69, 0, 0, 0, // F
+        67, 0, 0, 0, 71, 0, 0, 0, 67, 0, 0, 0, 71, 0, 0, 0, // G
+        64, 0, 0, 0, 67, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0, 0, // C
+      ],
       bass: [
-        45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 45, 0, 0, 0, 0,
-        0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 0, 41, 0, 0, 0,
-        43, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43, 0, 0, 0, 0, 0,
+        0, 0, 45, 0, 0, 0, 45, 0, 0, 0, 45, 0, 0, 0, 45, 0,
+        0, 0, 41, 0, 0, 0, 41, 0, 0, 0, 41, 0, 0, 0, 41, 0,
+        0, 0, 43, 0, 0, 0, 43, 0, 0, 0, 43, 0, 0, 0, 43, 0,
+        0, 0, 48, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0,
       ],
       perc: [
-        ...NONE,
-        3, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0,
-        3, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0,
-        3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 2, 3,
+        0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0,
+        3, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0,
+        3, 0, 1, 0, 0, 1, 0, 0, 3, 0, 1, 0, 0, 1, 0, 0,
+        3, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
       ],
     },
     {
@@ -216,7 +220,7 @@ export const GALAXY_JUNGLE_SONG: Song = {
       perc: [...BOUNCE, ...BOUNCE, ...BOUNCE, ...BOUNCE, ...BOUNCE, ...BOUNCE, ...BOUNCE, ...HATS],
     },
     {
-      // C, C: C, E, G; then one last C.
+      // C, C: the old loop's first three notes and a G; then one last C and G.
       name: 'Outro',
       lead: OUTRO_LEAD,
       bass: [
