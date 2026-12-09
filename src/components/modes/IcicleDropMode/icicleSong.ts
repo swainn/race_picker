@@ -4,8 +4,9 @@
  *
  * One step is 280 ms (the old loop's beat): 2 steps a beat, 8 steps a bar,
  * one bar per line below. A high sine picks the tune out in C6–C7, a quiet
- * triangle doubles it an octave up, a triangle bass plays C3/G2-style roots
- * and fifths, and sleigh-bell hats tick on the off-beats.
+ * triangle doubles it an octave up, a triangle bass plays roots and fifths
+ * in E3–E4 (the old loop's C4/G3 register), and sleigh-bell hats tick on
+ * the off-beats.
  *
  * Intro 16 · A 32 · A′ 32 · B 32 · C 32 · A² 32 · Bridge 32 · Outro 32
  * = 240 steps × 0.28 s = 67.2 s.
@@ -70,10 +71,10 @@ export const ICICLE_SONG: Song = {
       lead: LEAD_A,
       harmony: octaveUp(LEAD_A),
       bass: [
-        48, 0, 0, 0, 43, 0, 0, 0, //    C3 G2   (the old loop's bass)
-        48, 0, 0, 0, 43, 0, 0, 0, //    C3 G2
-        41, 0, 0, 0, 43, 0, 0, 0, //    F2 G2
-        48, 0, 0, 0, 43, 0, 0, 0, //    C3 G2
+        60, 0, 0, 0, 55, 0, 0, 0,   // C4 G3   (the old loop's bass)
+        60, 0, 0, 0, 55, 0, 0, 0,   // C4 G3
+        53, 0, 0, 0, 55, 0, 0, 0,   // F3 G3
+        60, 0, 0, 0, 55, 0, 0, 0,   // C4 G3
       ],
       perc: [
         0, 1, 0, 1, 0, 1, 0, 1,
@@ -89,10 +90,10 @@ export const ICICLE_SONG: Song = {
       lead: LEAD_A1,
       harmony: octaveUp(LEAD_A1),
       bass: [
-        48, 0, 0, 0, 43, 0, 0, 0, //    C3 G2
-        40, 0, 0, 0, 47, 0, 0, 0, //    E2 B2
-        41, 0, 0, 0, 48, 0, 0, 0, //    F2 C3
-        43, 0, 47, 0, 50, 0, 47, 0, //  G2 B2 D3 B2
+        60, 0, 0, 0, 55, 0, 0, 0,   // C4 G3
+        52, 0, 0, 0, 59, 0, 0, 0,   // E3 B3
+        53, 0, 0, 0, 60, 0, 0, 0,   // F3 C4
+        55, 0, 59, 0, 62, 0, 59, 0, // G3 B3 D4 B3
       ],
       perc: [
         0, 1, 0, 1, 0, 1, 0, 1,
@@ -112,15 +113,16 @@ export const ICICLE_SONG: Song = {
         83, 0, 0, 0, 81, 0, 0, 0, //    Am
       ],
       bass: [
-        45, 0, 0, 0, 52, 0, 0, 0, //    A2 E3
-        50, 0, 0, 0, 45, 0, 0, 0, //    D3 A2
-        40, 0, 0, 0, 47, 0, 0, 0, //    E2 B2
-        45, 0, 0, 0, 40, 0, 0, 0, //    A2 E2
+        57, 0, 0, 0, 64, 0, 0, 0,   // A3 E4
+        62, 0, 0, 0, 57, 0, 0, 0,   // D4 A3
+        52, 0, 0, 0, 59, 0, 0, 0,   // E3 B3
+        57, 0, 0, 0, 52, 0, 0, 0,   // A3 E3
       ],
     },
     {
       // F, C, Dm, G. A high call in a falling sequence, the triangle
-      // echoing each note a step late; the bass walks every beat.
+      // echoing a note a step late wherever the lead leaves a gap; the
+      // bass walks every beat.
       name: 'C',
       lead: [
         93, 0, 96, 0, 93, 89, 0, 0, //  F
@@ -135,10 +137,10 @@ export const ICICLE_SONG: Song = {
         0, 95, 0, 0, 91, 0, 0, 86,
       ],
       bass: [
-        41, 0, 48, 0, 45, 0, 48, 0, //  F2 C3 A2 C3
-        48, 0, 43, 0, 40, 0, 43, 0, //  C3 G2 E2 G2
-        50, 0, 45, 0, 41, 0, 45, 0, //  D3 A2 F2 A2
-        43, 0, 47, 0, 50, 0, 47, 0, //  G2 B2 D3 B2
+        53, 0, 60, 0, 57, 0, 60, 0, // F3 C4 A3 C4
+        60, 0, 55, 0, 52, 0, 55, 0, // C4 G3 E3 G3
+        62, 0, 57, 0, 53, 0, 57, 0, // D4 A3 F3 A3
+        55, 0, 59, 0, 62, 0, 59, 0, // G3 B3 D4 B3
       ],
       perc: [
         0, 1, 0, 1, 0, 1, 0, 1,
@@ -154,10 +156,10 @@ export const ICICLE_SONG: Song = {
       lead: LEAD_A2,
       harmony: octaveUp(LEAD_A2),
       bass: [
-        48, 0, 0, 0, 50, 0, 0, 0, //    C3 D3
-        40, 0, 0, 0, 45, 0, 0, 0, //    E2 A2
-        41, 0, 0, 0, 43, 0, 0, 0, //    F2 G2
-        48, 0, 43, 0, 48, 0, 0, 0, //   C3 G2 C3
+        60, 0, 0, 0, 62, 0, 0, 0,   // C4 D4
+        52, 0, 0, 0, 57, 0, 0, 0,   // E3 A3
+        53, 0, 0, 0, 55, 0, 0, 0,   // F3 G3
+        60, 0, 55, 0, 60, 0, 0, 0,  // C4 G3 C4
       ],
       perc: [
         0, 1, 0, 1, 0, 1, 0, 1,
@@ -177,10 +179,10 @@ export const ICICLE_SONG: Song = {
         86, 0, 89, 0, 93, 0, 95, 0, //  G7 (climbing)
       ],
       bass: [
-        41, 0, 43, 0, 45, 0, 46, 0, //  F2 G2 A2 B♭2
-        48, 0, 46, 0, 45, 0, 43, 0, //  C3 B♭2 A2 G2
-        43, 0, 45, 0, 47, 0, 48, 0, //  G2 A2 B2 C3
-        50, 0, 47, 0, 45, 0, 43, 0, //  D3 B2 A2 G2
+        53, 0, 55, 0, 57, 0, 58, 0, // F3 G3 A3 B♭3
+        60, 0, 58, 0, 57, 0, 55, 0, // C4 B♭3 A3 G3
+        55, 0, 57, 0, 59, 0, 60, 0, // G3 A3 B3 C4
+        62, 0, 59, 0, 57, 0, 55, 0, // D4 B3 A3 G3
       ],
       perc: [
         0, 0, 0, 1, 0, 0, 0, 1,
@@ -196,10 +198,10 @@ export const ICICLE_SONG: Song = {
       lead: LEAD_OUTRO,
       harmony: octaveUp(LEAD_OUTRO),
       bass: [
-        48, 0, 0, 0, 0, 0, 0, 0, //     C3
-        45, 0, 0, 0, 0, 0, 0, 0, //     A2
-        50, 0, 0, 0, 0, 0, 0, 0, //     D3
-        43, 0, 0, 0, 0, 0, 0, 0, //     G2
+        60, 0, 0, 0, 0, 0, 0, 0,    // C4
+        57, 0, 0, 0, 0, 0, 0, 0,    // A3
+        62, 0, 0, 0, 0, 0, 0, 0,    // D4
+        55, 0, 0, 0, 0, 0, 0, 0,    // G3
       ],
       perc: [
         0, 1, 0, 1, 0, 1, 0, 1,
