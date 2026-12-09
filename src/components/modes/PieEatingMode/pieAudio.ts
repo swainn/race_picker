@@ -3,12 +3,22 @@
  * The mode's own sound/music toggles are enforced here; the app-wide mute
  * lives inside utils/synth.
  */
-import { getAudioContext, noise, resumeAudio as resumeSharedAudio, tone } from '../../../utils/synth';
+import {
+  createMusicSink,
+  getAudioContext,
+  noise,
+  resumeAudio as resumeSharedAudio,
+  SFX_BASE_GAIN,
+  tone,
+} from '../../../utils/synth';
 import { isGlobalMuted } from '../../../utils/globalAudioStore';
+import { createSongPlayer } from '../../../utils/music';
+import { PIE_SONG } from './pieSong';
 
 let muted = false;
 let musicMuted = false;
-let trackTimer: number | null = null;
+/** The song plays at SFX_BASE_GAIN, the level the old loop had on the SFX bus. */
+const player = createSongPlayer(createMusicSink(SFX_BASE_GAIN));
 
 export function resumePieAudio(): void {
   resumeSharedAudio();
@@ -67,29 +77,12 @@ export function playCheer(): void {
   );
 }
 
-/** A bright fiddle vamp that loops under the contest. */
+/** The barn-dance fiddle song (see pieSong.ts), looping under the contest. */
 export function startTrack(): void {
-  if (musicMuted || trackTimer !== null) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
-
-  // G major, sawing up and down the chord like a barn-dance fiddle.
-  const NOTES = [392, 494, 587, 494, 440, 587, 659, 587, 392, 494, 587, 784, 659, 587, 494, 440];
-  let step = 0;
-  const beat = () => {
-    if (musicMuted || isGlobalMuted()) return;
-    const f = NOTES[step % NOTES.length];
-    tone(f, 0.24, 'sawtooth', 0.03, f * 1.01);
-    if (step % 4 === 0) tone(step % 8 === 0 ? 98 : 147, 0.4, 'triangle', 0.06, step % 8 === 0 ? 98 : 147);
-    step++;
-  };
-  beat();
-  trackTimer = window.setInterval(beat, 300);
+  if (musicMuted) return;
+  player.start(PIE_SONG);
 }
 
 export function stopTrack(): void {
-  if (trackTimer !== null) {
-    window.clearInterval(trackTimer);
-    trackTimer = null;
-  }
+  player.stop();
 }
