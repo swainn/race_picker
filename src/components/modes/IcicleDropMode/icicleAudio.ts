@@ -3,12 +3,22 @@
  * The mode's own sound/music toggles are enforced here; the app-wide mute
  * lives inside utils/synth.
  */
-import { getAudioContext, noise, resumeAudio as resumeSharedAudio, tone } from '../../../utils/synth';
+import {
+  createMusicSink,
+  getAudioContext,
+  noise,
+  resumeAudio as resumeSharedAudio,
+  SFX_BASE_GAIN,
+  tone,
+} from '../../../utils/synth';
 import { isGlobalMuted } from '../../../utils/globalAudioStore';
+import { createSongPlayer } from '../../../utils/music';
+import { ICICLE_SONG } from './icicleSong';
 
 let muted = false;
 let musicMuted = false;
-let trackTimer: number | null = null;
+/** The song plays at SFX_BASE_GAIN, the level the old loop had on the SFX bus. */
+const player = createSongPlayer(createMusicSink(SFX_BASE_GAIN));
 /** Sounds scheduled for later; cancelled together when the mode unmounts. */
 const pending = new Set<number>();
 
@@ -90,32 +100,12 @@ export function playThump(): void {
   tone(90, 0.25, 'sine', 0.12, 50);
 }
 
-/** A soft music-box vamp with a sleigh-bell tick that loops under the melt. */
+/** The music-box song (see icicleSong.ts), looping under the melt. */
 export function startTrack(): void {
-  if (musicMuted || trackTimer !== null) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
-
-  // C major, a lullaby arpeggio picked out high like a music box.
-  const NOTES = [1047, 1319, 1568, 1319, 1175, 1397, 1760, 1397, 1047, 1319, 1568, 2093, 1760, 1568, 1319, 1175];
-  let step = 0;
-  const beat = () => {
-    if (musicMuted || isGlobalMuted()) return;
-    const f = NOTES[step % NOTES.length];
-    tone(f, 0.5, 'sine', 0.035, f);
-    tone(f * 2, 0.2, 'triangle', 0.008, f * 2);
-    // Sleigh bells on the off-beats
-    if (step % 2 === 1) noise(0.04, 0.03, 12000, 7000);
-    if (step % 4 === 0) tone(step % 8 === 0 ? 262 : 196, 0.5, 'triangle', 0.04, step % 8 === 0 ? 262 : 196);
-    step++;
-  };
-  beat();
-  trackTimer = window.setInterval(beat, 280);
+  if (musicMuted) return;
+  player.start(ICICLE_SONG);
 }
 
 export function stopTrack(): void {
-  if (trackTimer !== null) {
-    window.clearInterval(trackTimer);
-    trackTimer = null;
-  }
+  player.stop();
 }
