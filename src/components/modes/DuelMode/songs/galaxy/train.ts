@@ -70,7 +70,7 @@ export const GALAXY_TRAIN_SONG: Song = {
       perc: [...CH1, ...CH2],
     },
     {
-      // Em D G | Em | C | D | Em | C D | Am | B: the old chase, then eighth-note and dotted ostinatos in the high register over an octave-pumping bass; every bass bar a new gallop.
+      // Em D G | Em | C | D | Em | C D | Am | B: the old chase, then syncopated ostinatos in the high register over an octave-pumping bass; every bass bar a new gallop.
       name: 'A',
       lead: [
         76, 0, 76, 79, 76, 0, 81, 79, 76, 0, 76, 79, 83, 81, 79, 76, //   Em D G (the old loop)
@@ -112,7 +112,7 @@ export const GALAXY_TRAIN_SONG: Song = {
       perc: [...NONE, ...TUN2, ...TUN3, ...TUN4],
     },
     {
-      // Em G D Am | Em C B Em: the lead calls from the top of its range with gaps between; the harmony voice pulses two chord tones in turn every three steps; the bass pumps in a new shape every bar.
+      // Em G D Am | Em C B Em: the lead calls from the top of its range with gaps between; the harmony voice pulses chord tones every three steps; the bass pumps in a new shape every bar.
       name: 'B',
       lead: [
         83, 0, 88, 0, 0, 0, 83, 0, 0, 79, 0, 0, 0, 76, 0, 0, //   Em

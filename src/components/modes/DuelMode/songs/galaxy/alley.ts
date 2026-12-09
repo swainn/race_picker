@@ -105,7 +105,7 @@ export const GALAXY_ALLEY_SONG: Song = {
       perc: [...SWAG, ...SWAG, ...SWAG, ...SWAG, ...SWAG, ...SWAG, ...SWAG, ...SWAGFILL],
     },
     {
-      // Am F E E: a call and its echo; the lead plays three notes in the first half of each bar and the harmony voice answers with the same three in the second; a bass that ticks on the root and its fifth; off-beat hats and no kick until the last bar.
+      // Am F E E: a call and its echo; the lead plays three notes (four in the last bar) in the first half of each bar and the harmony voice answers with the same notes in the second; a bass that ticks on the root and its fifth; off-beat hats and no kick until the last bar.
       name: 'Bridge',
       lead: [
         69, 0, 72, 0, 76, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   Am
@@ -117,7 +117,7 @@ export const GALAXY_ALLEY_SONG: Song = {
         0, 0, 0, 0, 0, 0, 0, 0, 69, 0, 72, 0, 76, 0, 0, 0, //   Am
         0, 0, 0, 0, 0, 0, 0, 0, 77, 0, 69, 0, 72, 0, 0, 0, //   F
         0, 0, 0, 0, 0, 0, 0, 0, 80, 0, 71, 0, 76, 0, 0, 0, //   E
-        0, 0, 0, 0, 0, 0, 0, 0, 76, 0, 74, 0, 71, 0, 76, 0, //   E
+        0, 0, 0, 0, 0, 0, 0, 0, 76, 0, 74, 0, 71, 0, 74, 0, //   E
       ],
       bass: [
         45, 0, 45, 0, 0, 0, 45, 0, 45, 0, 45, 0, 0, 0, 0, 0, //   Am
@@ -128,13 +128,13 @@ export const GALAXY_ALLEY_SONG: Song = {
       perc: [...OFFHAT, ...OFFHAT, ...OFFHAT, ...OFFEND],
     },
     {
-      // Am Am Dm Dm E E F E: the lead answers on the off-beats; the harmony voice shadows every lead note a third below; the bass plays chord tones in a dotted three-step figure.
+      // Am Am Dm Dm E E F E: the lead answers on the off-beats; the harmony voice shadows every lead note a third below; the bass plays chord tones in syncopated figures.
       name: 'B',
       lead: [
         0, 0, 72, 0, 0, 72, 0, 76, 0, 0, 79, 0, 76, 0, 72, 0, //   Am
         0, 0, 69, 0, 0, 72, 0, 69, 0, 0, 76, 0, 74, 0, 72, 0, //   Am
         0, 0, 74, 0, 0, 77, 0, 74, 0, 0, 79, 0, 77, 0, 74, 0, //   Dm
-        0, 0, 77, 0, 0, 76, 0, 74, 0, 0, 72, 0, 74, 0, 0, 0, //   Dm
+        0, 0, 77, 0, 76, 0, 0, 74, 0, 0, 72, 0, 0, 74, 0, 0, //   Dm
         0, 0, 71, 0, 0, 76, 0, 80, 0, 0, 76, 0, 71, 0, 0, 0, //   E
         0, 0, 80, 0, 0, 76, 0, 0, 74, 0, 0, 71, 0, 74, 0, 0, //   E
         0, 0, 69, 0, 0, 72, 0, 77, 0, 0, 76, 0, 72, 0, 69, 0, //   F
@@ -144,9 +144,9 @@ export const GALAXY_ALLEY_SONG: Song = {
         0, 0, 69, 0, 0, 69, 0, 72, 0, 0, 76, 0, 72, 0, 69, 0, //   Am
         0, 0, 64, 0, 0, 69, 0, 64, 0, 0, 72, 0, 69, 0, 69, 0, //   Am
         0, 0, 69, 0, 0, 74, 0, 69, 0, 0, 74, 0, 74, 0, 69, 0, //   Dm
-        0, 0, 74, 0, 0, 69, 0, 69, 0, 0, 69, 0, 69, 0, 0, 0, //   Dm
+        0, 0, 74, 0, 69, 0, 0, 69, 0, 0, 69, 0, 0, 69, 0, 0, //   Dm
         0, 0, 68, 0, 0, 71, 0, 76, 0, 0, 71, 0, 68, 0, 0, 0, //   E
-        0, 0, 76, 0, 0, 71, 0, 71, 0, 0, 68, 0, 71, 0, 0, 0, //   E
+        0, 0, 76, 0, 0, 71, 0, 0, 71, 0, 0, 68, 0, 71, 0, 0, //   E
         0, 0, 65, 0, 0, 69, 0, 72, 0, 0, 72, 0, 69, 0, 65, 0, //   F
         0, 0, 71, 0, 0, 71, 0, 68, 0, 0, 68, 0, 71, 0, 71, 0, //   E
       ],
@@ -184,7 +184,7 @@ export const GALAXY_ALLEY_SONG: Song = {
       perc: [...FRENZY, ...FRENZY, ...FRENZY, ...FRENZY, ...FRENZY, ...FRENZYB],
     },
     {
-      // Am Em G | Am | Dm | E | Am | F E | Dm Am | E: the old loop again, then new lines; the harmony voice drops in twice, as an off-beat pedal on every beat.
+      // Am Em G | Am | Dm | E | Am | F E | Dm Am | E: the old loop again, then new lines; the harmony voice drops in twice, as a two-blip echo on steps 4 and 7.
       name: 'A²',
       lead: [
         69, 69, 72, 74, 75, 0, 74, 72, 69, 0, 69, 72, 76, 75, 74, 72, //   Am Em G (the old loop)
@@ -199,10 +199,10 @@ export const GALAXY_ALLEY_SONG: Song = {
       harmony: [
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   Am Em G (the old loop)
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   Am
-        0, 65, 0, 0, 0, 65, 0, 0, 0, 65, 0, 0, 0, 65, 0, 0, //   Dm
+        0, 0, 0, 0, 69, 0, 0, 65, 0, 0, 0, 0, 0, 0, 0, 0, //   Dm
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   E
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   Am
-        0, 68, 0, 0, 0, 68, 0, 0, 0, 68, 0, 0, 0, 68, 0, 0, //   F E
+        0, 0, 0, 0, 69, 0, 0, 72, 0, 0, 0, 0, 0, 0, 0, 0, //   F E
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   Dm Am
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   E
       ],

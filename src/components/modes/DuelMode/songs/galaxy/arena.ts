@@ -136,7 +136,7 @@ export const GALAXY_ARENA_SONG: Song = {
       perc: [...STORM, ...STORMB, ...STORM, ...STORMB, ...STORM, ...ROLL],
     },
     {
-      // Cm Ab Bb G: the drum line takes over; a snare rudiment under a bugle call on one repeated note a bar (G, C, D, D) that climbs each bar; no bass until the third bar; the last bar adds the high G.
+      // Cm Ab Bb G: the drum line takes over; a snare rudiment under a bugle call on one repeated note a bar (G, C, D, D) that rises over the first three bars; no bass until the third bar; the last bar adds the high G.
       name: 'Bridge',
       lead: [
         67, 0, 0, 67, 0, 0, 67, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   Cm
