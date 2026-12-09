@@ -3,12 +3,22 @@
  * The mode's own sound/music toggles are enforced here; the app-wide mute
  * lives inside utils/synth.
  */
-import { getAudioContext, noise, resumeAudio as resumeSharedAudio, tone } from '../../../utils/synth';
+import {
+  createMusicSink,
+  getAudioContext,
+  noise,
+  resumeAudio as resumeSharedAudio,
+  SFX_BASE_GAIN,
+  tone,
+} from '../../../utils/synth';
 import { isGlobalMuted } from '../../../utils/globalAudioStore';
+import { createSongPlayer } from '../../../utils/music';
+import { CHIMNEY_SONG } from './chimneySong';
 
 let muted = false;
 let musicMuted = false;
-let trackTimer: number | null = null;
+/** The song plays at SFX_BASE_GAIN, the level the old loop had on the SFX bus. */
+const player = createSongPlayer(createMusicSink(SFX_BASE_GAIN));
 
 export function resumeChimneyAudio(): void {
   resumeSharedAudio();
@@ -71,28 +81,12 @@ export function playChime(): void {
   );
 }
 
-/** An original major-key bell ostinato that loops under the flight. */
+/** A 60–90 s G major sleigh-bell carol that plays under the flight. */
 export function startTrack(): void {
-  if (musicMuted || trackTimer !== null) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
-
-  const NOTES = [392, 494, 587, 494, 440, 523, 659, 523];
-  let step = 0;
-  const beat = () => {
-    if (musicMuted || isGlobalMuted()) return;
-    const f = NOTES[step % NOTES.length];
-    tone(f, 0.24, 'triangle', 0.045, f);
-    if (step % 4 === 0) tone(f / 2, 0.45, 'sine', 0.05, f / 2);
-    step++;
-  };
-  beat();
-  trackTimer = window.setInterval(beat, 260);
+  if (musicMuted) return;
+  player.start(CHIMNEY_SONG);
 }
 
 export function stopTrack(): void {
-  if (trackTimer !== null) {
-    window.clearInterval(trackTimer);
-    trackTimer = null;
-  }
+  player.stop();
 }
