@@ -11,7 +11,7 @@
  * twice in A2. Every note is a short blip. Percussion is hats with kicks and
  * snares; the Bridge has off-beat hats and no kick until its last bar.
  *
- * Intro 4 bars · A 8 · B 8 · C 6 · Bridge 4 · A² 8 · Outro 4
+ * Intro 4 bars · A 8 · Bridge 4 · B 8 · C 6 · A² 8 · Outro 4
  * = 42 bars = 672 steps × 0.09494 s = 63.8 s.
  */
 import type { PercHit, Song } from '../../../../../utils/music';
@@ -42,8 +42,8 @@ const OFFEND: PercHit[] = [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 3, 0, 2, 2];
 const FRENZY: PercHit[] = [3, 1, 1, 2, 3, 1, 2, 1, 3, 1, 1, 2, 3, 1, 2, 2];
 /** Kicks on 0, 4, 8; snares on 3, 6, 11, 12, 14, 15; hats on 1, 2, 5, 7, 9, 10, 13. */
 const FRENZYB: PercHit[] = [3, 1, 1, 2, 3, 1, 2, 1, 3, 1, 1, 2, 2, 1, 2, 2];
-/** Kicks on 0; snares on 12; hats on 4, 8, 14. */
-const COOLDOWN: PercHit[] = [3, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 2, 0, 1, 0];
+/** Kicks on 0; snares on 14; hats on 2, 8, 12. */
+const COOLDOWN: PercHit[] = [3, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0];
 /** Kicks on 0; snares on 14; hats on 7, 10. */
 const OUTR1: PercHit[] = [3, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 2, 0];
 /** Kicks on 8; hats on 2. */
@@ -105,63 +105,7 @@ export const GALAXY_ALLEY_SONG: Song = {
       perc: [...SWAG, ...SWAG, ...SWAG, ...SWAG, ...SWAG, ...SWAG, ...SWAG, ...SWAGFILL],
     },
     {
-      // Am Am Dm Dm E E F E: the lead answers on the off-beats; a harmony blip or two a bar; the bass walks in quarter notes.
-      name: 'B',
-      lead: [
-        0, 0, 72, 0, 0, 72, 0, 76, 0, 0, 79, 0, 76, 0, 72, 0, //   Am
-        0, 0, 69, 0, 0, 72, 0, 69, 0, 0, 76, 0, 74, 0, 72, 0, //   Am
-        0, 0, 74, 0, 0, 77, 0, 74, 0, 0, 79, 0, 77, 0, 74, 0, //   Dm
-        0, 0, 77, 0, 0, 76, 0, 74, 0, 0, 72, 0, 74, 0, 0, 0, //   Dm
-        0, 0, 71, 0, 0, 76, 0, 80, 0, 0, 76, 0, 71, 0, 0, 0, //   E
-        0, 0, 80, 0, 0, 76, 0, 74, 0, 0, 71, 0, 74, 0, 0, 0, //   E
-        0, 0, 69, 0, 0, 72, 0, 77, 0, 0, 76, 0, 72, 0, 69, 0, //   F
-        0, 0, 76, 0, 0, 74, 0, 72, 0, 0, 71, 0, 76, 0, 74, 0, //   E
-      ],
-      harmony: [
-        64, 0, 0, 0, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, //   Am
-        0, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 72, 0, 0, //   Am
-        0, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 74, 0, 0, 0, 0, //   Dm
-        65, 0, 0, 0, 0, 0, 0, 0, 0, 69, 0, 0, 0, 0, 0, 0, //   Dm
-        68, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 71, 0, 0, //   E
-        0, 0, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 68, 0, 0, //   E
-        69, 0, 0, 0, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, //   F
-        0, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 68, 0, 0, 0, 0, //   E
-      ],
-      bass: [
-        45, 0, 0, 45, 0, 0, 48, 0, 0, 52, 0, 0, 0, 48, 0, 0, //   Am
-        45, 0, 0, 0, 0, 52, 0, 0, 55, 0, 0, 52, 0, 0, 0, 45, //   Am
-        50, 0, 0, 50, 0, 0, 53, 0, 0, 0, 45, 0, 0, 50, 0, 0, //   Dm
-        50, 0, 0, 0, 45, 0, 0, 50, 0, 48, 0, 0, 0, 0, 45, 0, //   Dm
-        40, 0, 0, 40, 0, 0, 44, 0, 0, 47, 0, 0, 52, 0, 0, 0, //   E
-        40, 0, 0, 0, 0, 47, 0, 0, 52, 0, 0, 50, 0, 0, 47, 0, //   E
-        41, 0, 0, 0, 41, 0, 45, 0, 0, 0, 48, 0, 45, 0, 0, 41, //   F
-        40, 0, 0, 0, 0, 44, 0, 47, 0, 0, 0, 52, 0, 0, 44, 0, //   E
-      ],
-      perc: [...HONK, ...HONK, ...HONK, ...HONK, ...HONK, ...HONK, ...HONK, ...HONKB],
-    },
-    {
-      // Am F G E | Dm E | Am: the climax; sixteenth runs and leaps to the high A; the bass bounces on the root and its octave; a frenzy of drums.
-      name: 'C',
-      lead: [
-        69, 72, 76, 81, 0, 76, 72, 0, 69, 72, 76, 79, 0, 76, 0, 0, //   Am
-        77, 0, 81, 0, 77, 72, 0, 0, 77, 69, 72, 77, 0, 72, 69, 0, //   F
-        79, 0, 74, 79, 0, 71, 74, 0, 79, 0, 77, 0, 74, 0, 71, 0, //   G
-        76, 80, 76, 0, 74, 0, 71, 0, 80, 0, 76, 74, 71, 0, 74, 0, //   E
-        74, 77, 81, 0, 77, 74, 0, 0, 76, 80, 0, 76, 0, 74, 71, 0, //   Dm E
-        81, 0, 76, 0, 72, 0, 69, 0, 76, 0, 74, 0, 72, 0, 69, 0, //   Am
-      ],
-      bass: [
-        45, 0, 45, 48, 0, 52, 0, 0, 45, 0, 48, 0, 57, 0, 52, 0, //   Am
-        41, 0, 41, 0, 45, 0, 0, 48, 0, 0, 53, 0, 48, 0, 45, 0, //   F
-        43, 0, 0, 43, 0, 47, 0, 50, 55, 0, 0, 50, 0, 0, 47, 0, //   G
-        40, 0, 44, 0, 47, 0, 0, 52, 0, 47, 0, 44, 40, 0, 0, 0, //   E
-        50, 0, 53, 0, 45, 0, 50, 0, 40, 0, 0, 44, 47, 0, 52, 0, //   Dm E
-        45, 0, 0, 52, 45, 0, 0, 57, 0, 52, 0, 0, 45, 0, 52, 0, //   Am
-      ],
-      perc: [...FRENZY, ...FRENZY, ...FRENZY, ...FRENZY, ...FRENZY, ...FRENZYB],
-    },
-    {
-      // Am F E E: a call and its echo; the lead plays three notes in the first half of each bar and the harmony voice answers with the same three in the second; a bass that ticks on one note; off-beat hats and no kick until the last bar.
+      // Am F E E: a call and its echo; the lead plays three notes in the first half of each bar and the harmony voice answers with the same three in the second; a bass that ticks on the root and its fifth; off-beat hats and no kick until the last bar.
       name: 'Bridge',
       lead: [
         69, 0, 72, 0, 76, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   Am
@@ -184,7 +128,63 @@ export const GALAXY_ALLEY_SONG: Song = {
       perc: [...OFFHAT, ...OFFHAT, ...OFFHAT, ...OFFEND],
     },
     {
-      // Am Em G | Am | Dm | E | Am | F E | Dm Am | E: the old loop again, then new lines; the harmony voice drops in twice.
+      // Am Am Dm Dm E E F E: the lead answers on the off-beats; the harmony voice shadows every lead note a third below; the bass plays chord tones in a dotted three-step figure.
+      name: 'B',
+      lead: [
+        0, 0, 72, 0, 0, 72, 0, 76, 0, 0, 79, 0, 76, 0, 72, 0, //   Am
+        0, 0, 69, 0, 0, 72, 0, 69, 0, 0, 76, 0, 74, 0, 72, 0, //   Am
+        0, 0, 74, 0, 0, 77, 0, 74, 0, 0, 79, 0, 77, 0, 74, 0, //   Dm
+        0, 0, 77, 0, 0, 76, 0, 74, 0, 0, 72, 0, 74, 0, 0, 0, //   Dm
+        0, 0, 71, 0, 0, 76, 0, 80, 0, 0, 76, 0, 71, 0, 0, 0, //   E
+        0, 0, 80, 0, 0, 76, 0, 0, 74, 0, 0, 71, 0, 74, 0, 0, //   E
+        0, 0, 69, 0, 0, 72, 0, 77, 0, 0, 76, 0, 72, 0, 69, 0, //   F
+        0, 0, 76, 0, 0, 74, 0, 72, 0, 0, 71, 0, 76, 0, 74, 0, //   E
+      ],
+      harmony: [
+        0, 0, 69, 0, 0, 69, 0, 72, 0, 0, 76, 0, 72, 0, 69, 0, //   Am
+        0, 0, 64, 0, 0, 69, 0, 64, 0, 0, 72, 0, 69, 0, 69, 0, //   Am
+        0, 0, 69, 0, 0, 74, 0, 69, 0, 0, 74, 0, 74, 0, 69, 0, //   Dm
+        0, 0, 74, 0, 0, 69, 0, 69, 0, 0, 69, 0, 69, 0, 0, 0, //   Dm
+        0, 0, 68, 0, 0, 71, 0, 76, 0, 0, 71, 0, 68, 0, 0, 0, //   E
+        0, 0, 76, 0, 0, 71, 0, 71, 0, 0, 68, 0, 71, 0, 0, 0, //   E
+        0, 0, 65, 0, 0, 69, 0, 72, 0, 0, 72, 0, 69, 0, 65, 0, //   F
+        0, 0, 71, 0, 0, 71, 0, 68, 0, 0, 68, 0, 71, 0, 71, 0, //   E
+      ],
+      bass: [
+        45, 0, 0, 45, 0, 0, 48, 0, 0, 52, 0, 0, 0, 48, 0, 0, //   Am
+        45, 0, 0, 0, 0, 52, 0, 0, 55, 0, 0, 52, 0, 0, 0, 45, //   Am
+        50, 0, 0, 50, 0, 0, 53, 0, 0, 0, 45, 0, 0, 50, 0, 0, //   Dm
+        50, 0, 0, 0, 45, 0, 0, 50, 0, 48, 0, 0, 0, 0, 45, 0, //   Dm
+        40, 0, 0, 40, 0, 0, 44, 0, 0, 47, 0, 0, 52, 0, 0, 0, //   E
+        40, 0, 0, 0, 0, 47, 0, 0, 52, 0, 0, 50, 0, 0, 47, 0, //   E
+        41, 0, 0, 0, 41, 0, 45, 0, 0, 0, 48, 0, 45, 0, 0, 41, //   F
+        40, 0, 0, 0, 0, 44, 0, 47, 0, 0, 0, 52, 0, 0, 44, 0, //   E
+      ],
+      perc: [...HONK, ...HONK, ...HONK, ...HONK, ...HONK, ...HONK, ...HONK, ...HONKB],
+    },
+    {
+      // Am F G E | Dm E | Am: the climax; sixteenth runs and leaps to the high A; the bass arpeggiates the root, third, fifth and octave; a frenzy of drums.
+      name: 'C',
+      lead: [
+        69, 72, 76, 81, 0, 76, 72, 0, 69, 72, 76, 79, 0, 76, 0, 0, //   Am
+        77, 0, 81, 0, 77, 72, 0, 0, 77, 69, 72, 77, 0, 72, 69, 0, //   F
+        79, 0, 74, 79, 0, 71, 74, 0, 79, 0, 77, 0, 74, 0, 71, 0, //   G
+        76, 80, 76, 0, 74, 0, 71, 0, 80, 0, 76, 74, 71, 0, 74, 0, //   E
+        74, 77, 81, 0, 77, 74, 0, 0, 76, 80, 0, 76, 0, 74, 71, 0, //   Dm E
+        81, 0, 76, 0, 72, 0, 69, 0, 76, 0, 74, 0, 72, 0, 69, 0, //   Am
+      ],
+      bass: [
+        45, 0, 45, 48, 0, 52, 0, 0, 45, 0, 48, 0, 57, 0, 52, 0, //   Am
+        41, 0, 41, 0, 45, 0, 0, 48, 0, 0, 53, 0, 48, 0, 45, 0, //   F
+        43, 0, 0, 43, 0, 47, 0, 50, 55, 0, 0, 50, 0, 0, 47, 0, //   G
+        40, 0, 44, 0, 47, 0, 0, 52, 0, 47, 0, 44, 40, 0, 0, 0, //   E
+        50, 0, 53, 0, 45, 0, 50, 0, 40, 0, 0, 44, 47, 0, 52, 0, //   Dm E
+        45, 0, 0, 52, 45, 0, 0, 57, 0, 52, 0, 0, 45, 0, 52, 0, //   Am
+      ],
+      perc: [...FRENZY, ...FRENZY, ...FRENZY, ...FRENZY, ...FRENZY, ...FRENZYB],
+    },
+    {
+      // Am Em G | Am | Dm | E | Am | F E | Dm Am | E: the old loop again, then new lines; the harmony voice drops in twice, as an off-beat pedal on every beat.
       name: 'A²',
       lead: [
         69, 69, 72, 74, 75, 0, 74, 72, 69, 0, 69, 72, 76, 75, 74, 72, //   Am Em G (the old loop)
@@ -199,10 +199,10 @@ export const GALAXY_ALLEY_SONG: Song = {
       harmony: [
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   Am Em G (the old loop)
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   Am
-        0, 0, 0, 0, 69, 0, 0, 0, 0, 0, 0, 0, 65, 0, 0, 0, //   Dm
+        0, 65, 0, 0, 0, 65, 0, 0, 0, 65, 0, 0, 0, 65, 0, 0, //   Dm
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   E
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   Am
-        0, 0, 72, 0, 0, 0, 0, 0, 0, 0, 68, 0, 0, 0, 0, 0, //   F E
+        0, 68, 0, 0, 0, 68, 0, 0, 0, 68, 0, 0, 0, 68, 0, 0, //   F E
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   Dm Am
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   E
       ],

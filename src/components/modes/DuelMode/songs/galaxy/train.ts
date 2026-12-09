@@ -11,7 +11,7 @@
  * Every note is a short blip. Percussion is hats with kicks and snares; the
  * Tunnel drops the hats and rumbles in sixteenths on the bass.
  *
- * Intro 2 bars · A 8 · B 8 · Tunnel 4 · C 8 · A² 8 · Coda 4
+ * Intro 2 bars · A 8 · Tunnel 4 · B 8 · C 8 · A² 6 · Coda 6
  * = 42 bars = 672 steps × 0.09494 s = 63.8 s.
  */
 import type { PercHit, Song } from '../../../../../utils/music';
@@ -40,8 +40,8 @@ const TUN2: PercHit[] = [3, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 3, 0];
 const TUN3: PercHit[] = [3, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 3, 0, 0, 0];
 /** Kicks on 0; snares on 13. */
 const TUN4: PercHit[] = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0];
-/** Kicks on 0; snares on 13; hats on 3, 10. */
-const FADE: PercHit[] = [3, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 2, 0, 0];
+/** Kicks on 0; snares on 15; hats on 4, 13. */
+const FADE: PercHit[] = [3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2];
 /** Kicks on 0; snares on 2. */
 const STOP: PercHit[] = [3, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
@@ -57,7 +57,7 @@ export const GALAXY_TRAIN_SONG: Song = {
   percGain: 0.05,
   sections: [
     {
-      // Em: the engine turns over; hats alone, then a kick and a bass that chugs on E; one lead blip pair announces the chase.
+      // Em: the engine turns over; a bass that chugs on E from the first bar under pairs of hats, a kick in the second bar; two lead blips and then four announce the chase.
       name: 'Intro',
       lead: [
         0, 0, 0, 0, 0, 0, 76, 76, 0, 0, 0, 0, 0, 0, 0, 0, //   Em
@@ -70,7 +70,7 @@ export const GALAXY_TRAIN_SONG: Song = {
       perc: [...CH1, ...CH2],
     },
     {
-      // Em D G | Em | C | D | Em | C D | Am | B: the old chase, then 16th-note ostinatos in the high register over an octave-pumping bass; every bass bar a new gallop.
+      // Em D G | Em | C | D | Em | C D | Am | B: the old chase, then eighth-note and dotted ostinatos in the high register over an octave-pumping bass; every bass bar a new gallop.
       name: 'A',
       lead: [
         76, 0, 76, 79, 76, 0, 81, 79, 76, 0, 76, 79, 83, 81, 79, 76, //   Em D G (the old loop)
@@ -85,7 +85,7 @@ export const GALAXY_TRAIN_SONG: Song = {
       bass: [
         40, 52, 40, 52, 40, 52, 40, 52, 38, 50, 38, 50, 43, 55, 43, 55, //   Em D G (the old loop)
         40, 0, 52, 40, 0, 52, 0, 40, 40, 0, 52, 0, 40, 0, 52, 0, //   Em
-        36, 0, 48, 36, 0, 0, 48, 0, 36, 0, 48, 0, 0, 36, 48, 0, //   C
+        36, 0, 0, 48, 0, 36, 48, 0, 0, 36, 0, 0, 48, 36, 0, 48, //   C
         38, 0, 50, 0, 0, 38, 50, 0, 0, 38, 0, 50, 38, 0, 0, 50, //   D
         40, 40, 0, 52, 0, 0, 40, 0, 52, 0, 40, 40, 0, 52, 0, 0, //   Em
         36, 0, 0, 48, 0, 0, 36, 0, 38, 0, 0, 50, 0, 0, 38, 0, //   C D
@@ -95,42 +95,7 @@ export const GALAXY_TRAIN_SONG: Song = {
       perc: [...DRIVE, ...DRIVE, ...DRIVE, ...DRIVE, ...DRIVE, ...DRIVE, ...DRIVE, ...DRIVEB],
     },
     {
-      // Em G D Am | Em C B Em: the lead calls from the top of its range with gaps between; the harmony voice adds a chord blip or two a bar; the bass pumps in a new shape every bar.
-      name: 'B',
-      lead: [
-        83, 0, 88, 0, 0, 0, 83, 0, 0, 79, 0, 0, 0, 76, 0, 0, //   Em
-        86, 0, 79, 0, 0, 0, 83, 0, 0, 86, 0, 0, 0, 83, 0, 0, //   G
-        81, 0, 86, 0, 0, 78, 0, 0, 81, 0, 0, 86, 0, 0, 78, 0, //   D
-        84, 0, 0, 0, 88, 0, 84, 0, 0, 0, 81, 0, 0, 0, 76, 0, //   Am
-        88, 0, 83, 0, 79, 0, 0, 0, 83, 0, 88, 0, 79, 0, 0, 0, //   Em
-        79, 0, 0, 84, 0, 0, 88, 0, 79, 0, 0, 0, 76, 0, 0, 84, //   C
-        78, 0, 0, 83, 0, 87, 0, 0, 83, 0, 0, 0, 78, 0, 0, 0, //   B
-        83, 0, 79, 0, 76, 0, 0, 0, 88, 0, 0, 0, 0, 0, 0, 0, //   Em
-      ],
-      harmony: [
-        0, 0, 79, 0, 0, 0, 0, 0, 0, 76, 0, 0, 0, 0, 0, 0, //   Em
-        0, 83, 0, 0, 0, 0, 0, 0, 0, 0, 79, 0, 0, 0, 0, 0, //   G
-        0, 0, 0, 78, 0, 0, 0, 0, 0, 0, 0, 0, 81, 0, 0, 0, //   D
-        76, 0, 0, 0, 0, 0, 0, 0, 0, 84, 0, 0, 0, 0, 0, 0, //   Am
-        0, 0, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 0, 0, //   Em
-        0, 76, 0, 0, 0, 0, 0, 0, 0, 0, 0, 79, 0, 0, 0, 0, //   C
-        83, 0, 0, 0, 0, 0, 0, 0, 0, 75, 0, 0, 0, 0, 0, 0, //   B
-        0, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 83, 0, 0, 0, //   Em
-      ],
-      bass: [
-        40, 0, 0, 40, 0, 0, 52, 0, 0, 0, 40, 0, 0, 52, 0, 40, //   Em
-        43, 0, 0, 0, 43, 0, 0, 55, 0, 0, 0, 50, 0, 43, 0, 0, //   G
-        38, 0, 50, 0, 0, 38, 0, 0, 50, 0, 0, 0, 38, 0, 50, 0, //   D
-        45, 0, 0, 0, 57, 0, 0, 45, 0, 0, 45, 0, 0, 57, 0, 0, //   Am
-        40, 0, 52, 0, 40, 0, 0, 0, 52, 0, 0, 40, 0, 0, 52, 0, //   Em
-        36, 0, 0, 48, 0, 0, 36, 0, 0, 43, 0, 0, 48, 0, 0, 0, //   C
-        47, 0, 0, 47, 0, 54, 0, 0, 47, 0, 0, 54, 0, 47, 0, 0, //   B
-        40, 0, 0, 0, 52, 0, 0, 0, 40, 0, 52, 0, 40, 0, 0, 0, //   Em
-      ],
-      perc: [...SIDE, ...SIDE, ...SIDE, ...SIDE, ...SIDE, ...SIDE, ...SIDE, ...SIDE],
-    },
-    {
-      // Em D Em Em: the train dives into a tunnel; the bass rumbles in unbroken sixteenths on one note a bar while the lead holds its breath and speaks only at the end of each bar; the hats vanish and the kick returns beat by beat; the last bar climbs a run of sixteenths.
+      // Em D Em Em: the train dives into a tunnel; the bass rumbles in near-unbroken sixteenths on one note a bar (gaps in bars 2 and 3, a stop in bar 4) while the lead holds its breath and speaks only at the end of each bar; almost no hats (one, in bar 3), a few kicks and a stray snare; the last bar climbs a run of sixteenths.
       name: 'Tunnel',
       lead: [
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 76, //   Em
@@ -145,6 +110,41 @@ export const GALAXY_TRAIN_SONG: Song = {
         47, 47, 47, 47, 47, 47, 47, 47, 0, 0, 0, 0, 0, 0, 0, 0, //   Em
       ],
       perc: [...NONE, ...TUN2, ...TUN3, ...TUN4],
+    },
+    {
+      // Em G D Am | Em C B Em: the lead calls from the top of its range with gaps between; the harmony voice pulses two chord tones in turn every three steps; the bass pumps in a new shape every bar.
+      name: 'B',
+      lead: [
+        83, 0, 88, 0, 0, 0, 83, 0, 0, 79, 0, 0, 0, 76, 0, 0, //   Em
+        86, 0, 79, 0, 0, 0, 83, 0, 0, 86, 0, 0, 0, 83, 0, 0, //   G
+        81, 0, 86, 0, 0, 78, 0, 0, 81, 0, 0, 86, 0, 0, 78, 0, //   D
+        84, 0, 0, 0, 88, 0, 84, 0, 0, 0, 81, 0, 0, 0, 76, 0, //   Am
+        88, 0, 83, 0, 79, 0, 0, 0, 83, 0, 88, 0, 79, 0, 0, 0, //   Em
+        79, 0, 0, 84, 0, 0, 88, 0, 79, 0, 0, 0, 76, 0, 0, 84, //   C
+        78, 0, 0, 83, 0, 87, 0, 0, 83, 0, 0, 0, 78, 0, 0, 0, //   B
+        83, 0, 79, 0, 76, 0, 0, 0, 88, 0, 0, 0, 0, 0, 0, 0, //   Em
+      ],
+      harmony: [
+        79, 0, 0, 83, 0, 0, 86, 0, 0, 79, 0, 0, 83, 0, 0, 86, //   Em
+        83, 0, 0, 86, 0, 0, 83, 0, 0, 86, 0, 0, 83, 0, 0, 86, //   G
+        78, 0, 0, 81, 0, 0, 78, 0, 0, 81, 0, 0, 78, 0, 0, 81, //   D
+        76, 0, 0, 84, 0, 0, 76, 0, 0, 84, 0, 0, 76, 0, 0, 84, //   Am
+        79, 0, 0, 76, 0, 0, 79, 0, 0, 76, 0, 0, 79, 0, 0, 76, //   Em
+        76, 0, 0, 79, 0, 0, 76, 0, 0, 79, 0, 0, 76, 0, 0, 79, //   C
+        75, 0, 0, 78, 0, 0, 75, 0, 0, 78, 0, 0, 75, 0, 0, 78, //   B
+        83, 0, 0, 79, 0, 0, 83, 0, 0, 79, 0, 0, 83, 0, 0, 79, //   Em
+      ],
+      bass: [
+        40, 0, 0, 40, 0, 0, 52, 0, 0, 0, 40, 0, 0, 52, 0, 40, //   Em
+        43, 0, 0, 0, 43, 0, 0, 55, 0, 0, 0, 50, 0, 43, 0, 0, //   G
+        38, 0, 50, 0, 0, 38, 0, 0, 50, 0, 0, 0, 38, 0, 50, 0, //   D
+        45, 0, 0, 0, 57, 0, 0, 45, 0, 0, 45, 0, 0, 57, 0, 0, //   Am
+        40, 0, 52, 0, 40, 0, 0, 0, 52, 0, 0, 40, 0, 0, 52, 0, //   Em
+        36, 0, 0, 48, 0, 0, 36, 0, 0, 43, 0, 0, 48, 0, 0, 0, //   C
+        47, 0, 0, 47, 0, 54, 0, 0, 47, 0, 0, 54, 0, 47, 0, 0, //   B
+        40, 0, 0, 0, 52, 0, 0, 0, 40, 0, 52, 0, 40, 0, 0, 0, //   Em
+      ],
+      perc: [...SIDE, ...SIDE, ...SIDE, ...SIDE, ...SIDE, ...SIDE, ...SIDE, ...SIDE],
     },
     {
       // Em C D Em | Am G B Em: the climax; sixteenth arpeggios up to the high E, a gallop in the bass that changes shape every bar, a full kit.
@@ -172,7 +172,7 @@ export const GALAXY_TRAIN_SONG: Song = {
       perc: [...FULL, ...FULLB, ...FULL, ...FULLB, ...FULL, ...FULLB, ...FULL, ...FULLB],
     },
     {
-      // Em D G | Em | C | D | Em | C | Am | B: the old chase once more, then new lines; the harmony voice drops in twice.
+      // Em D G | Em | C | D | Em | B: the old chase once more, then new lines; the harmony voice drops in twice, as a rising three-note pickup into the next bar.
       name: 'A²',
       lead: [
         76, 0, 76, 79, 76, 0, 81, 79, 76, 0, 76, 79, 83, 81, 79, 76, //   Em D G (the old loop)
@@ -180,18 +180,14 @@ export const GALAXY_TRAIN_SONG: Song = {
         88, 0, 84, 0, 79, 0, 0, 76, 0, 0, 79, 0, 84, 0, 0, 0, //   C
         78, 0, 81, 0, 86, 0, 0, 81, 0, 78, 0, 0, 81, 0, 86, 0, //   D
         79, 0, 83, 0, 88, 0, 83, 0, 79, 0, 0, 76, 0, 0, 0, 0, //   Em
-        79, 0, 0, 76, 0, 0, 84, 0, 79, 0, 76, 0, 0, 0, 79, 0, //   C
-        88, 0, 0, 84, 0, 0, 81, 0, 0, 76, 0, 81, 0, 0, 84, 0, //   Am
         87, 0, 83, 0, 78, 0, 0, 0, 87, 0, 0, 0, 83, 0, 0, 0, //   B
       ],
       harmony: [
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   Em D G (the old loop)
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   Em
-        0, 0, 0, 0, 76, 0, 0, 0, 0, 0, 0, 0, 0, 79, 0, 0, //   C
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 76, 79, 84, //   C
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   D
-        0, 0, 0, 83, 0, 0, 0, 0, 0, 0, 0, 0, 76, 0, 0, 0, //   Em
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   C
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   Am
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 76, 79, 83, //   Em
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   B
       ],
       bass: [
@@ -200,28 +196,30 @@ export const GALAXY_TRAIN_SONG: Song = {
         36, 0, 0, 0, 48, 0, 36, 0, 0, 0, 0, 48, 0, 36, 0, 0, //   C
         38, 0, 50, 0, 0, 0, 38, 0, 50, 0, 0, 38, 0, 0, 50, 0, //   D
         40, 0, 0, 40, 0, 52, 0, 0, 0, 40, 0, 52, 0, 0, 40, 0, //   Em
-        36, 0, 48, 0, 0, 0, 36, 0, 0, 48, 0, 36, 0, 0, 0, 48, //   C
-        45, 0, 0, 45, 0, 57, 0, 0, 0, 45, 0, 0, 57, 0, 45, 0, //   Am
         47, 0, 0, 0, 59, 0, 0, 47, 0, 0, 0, 54, 0, 0, 47, 0, //   B
       ],
-      perc: [...REP, ...REP, ...REP, ...REP, ...REP, ...REP, ...REP, ...FULLB],
+      perc: [...REP, ...REP, ...REP, ...REP, ...REP, ...FULLB],
     },
     {
-      // Em D Em Em: the train pulls away; sparse blips, a bass that slows, a fading hat and a kick, and a final stop.
+      // Em D Em D Em Em: the train pulls away; sparse blips, a bass that slows, a fading hat and a kick, and a final stop.
       name: 'Coda',
       lead: [
         76, 0, 0, 79, 0, 0, 83, 0, 0, 0, 0, 0, 79, 0, 0, 0, //   Em
         81, 0, 0, 0, 0, 0, 78, 0, 0, 0, 0, 0, 86, 0, 0, 0, //   D
+        0, 83, 0, 0, 0, 0, 0, 79, 0, 0, 0, 0, 0, 76, 0, 0, //   Em
+        0, 0, 0, 0, 81, 0, 0, 0, 0, 0, 78, 0, 0, 0, 0, 0, //   D
         0, 0, 79, 0, 0, 0, 0, 0, 76, 0, 0, 0, 0, 0, 0, 0, //   Em
         83, 0, 76, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   Em
       ],
       bass: [
         40, 52, 0, 0, 0, 0, 0, 0, 40, 0, 0, 0, 0, 0, 0, 0, //   Em
         38, 0, 0, 0, 0, 0, 0, 0, 0, 50, 0, 0, 0, 0, 0, 0, //   D
+        40, 0, 0, 0, 0, 0, 0, 0, 52, 0, 0, 0, 0, 0, 0, 0, //   Em
+        38, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 50, 0, 0, 0, //   D
         40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 52, 0, 0, 0, 0, 0, //   Em
         40, 52, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   Em
       ],
-      perc: [...FADE, ...FADE, ...NONE, ...STOP],
+      perc: [...FADE, ...FADE, ...FADE, ...NONE, ...NONE, ...STOP],
     },
   ],
 };
