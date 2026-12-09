@@ -4,9 +4,9 @@
  * 16-step loop, note for note (an Am arpeggio, then a G sharp major one).
  *
  * One step is a 16th (109 ms): 4 steps a beat, 16 a bar, one bar per line
- * below. A triangle lead plays in G sharp 4 to E6 (the peaks reach A6, five
- * semitones above the old top note) over a sine bass on roots in E2-G2 and
- * A2, as the old loop had. Every note is a short blip. The stage was
+ * below. A triangle lead plays in F4 to E6 (the peaks reach A6, five
+ * semitones above the old top note) over a sine bass on roots and chord
+ * tones in E2-A2, as the old loop had. Every note is a short blip. The stage was
  * drumless, so the percussion is a lone kick, and only in B and C.
  *
  * Intro 4 bars · A 8 · B 8 · Bridge 4 · C 8 · A² 8 · Outro 4
@@ -33,14 +33,19 @@ function pulse(root: number): number[] {
   return [root, 0, root, 0, root, 0, root, 0, root, 0, root, 0, root, 0, root, 0];
 }
 
-/** Driving bass: root, root, fifth-up, root, twice a bar. */
-function drive(root: number, fifth: number): number[] {
-  return [root, 0, root, 0, fifth, 0, root, 0, root, 0, root, 0, fifth, 0, root, 0];
+/** Driving bass: root, root, a second chord tone, root, twice a bar. */
+function drive(root: number, other: number): number[] {
+  return [root, 0, root, 0, other, 0, root, 0, root, 0, root, 0, other, 0, root, 0];
 }
 
-/** Two chord-tone blips off the beat, repeated: steps 2 and 10, then 6 and 14. */
-function blips(low: number, high: number): number[] {
-  return [0, 0, low, 0, 0, 0, high, 0, 0, 0, low, 0, 0, 0, high, 0];
+/** Two chord-tone blips a bar, on steps 4 and 11. */
+function drift(first: number, second: number): number[] {
+  return [0, 0, 0, 0, first, 0, 0, 0, 0, 0, 0, second, 0, 0, 0, 0];
+}
+
+/** Four chord-tone blips off the beat (steps 2, 6, 10, 14): two chords, two tones each. */
+function blips(a: number, b: number, c: number, d: number): number[] {
+  return [0, 0, a, 0, 0, 0, b, 0, 0, 0, c, 0, 0, 0, d, 0];
 }
 
 const NONE: PercHit[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -50,10 +55,10 @@ const KICK: PercHit[] = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 const KICKS: PercHit[] = [3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0];
 
 const INTRO_LEAD = [
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 69, 0, 72, 0, //   Am  (a pickup)
-  76, 0, 0, 0, 0, 0, 0, 0, 81, 0, 0, 0, 76, 0, 0, 0, //  Am
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 72, 0, 77, 0, //   F
-  81, 0, 0, 0, 0, 0, 0, 0, 80, 0, 0, 0, 76, 0, 0, 0, //  E   (G sharp, into A)
+  88, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   Am  (one high blip)
+  0, 0, 0, 0, 81, 0, 0, 0, 0, 0, 0, 0, 76, 0, 0, 0, //   Am
+  77, 0, 0, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 0, //   F
+  0, 0, 0, 0, 80, 0, 0, 0, 76, 0, 0, 0, 71, 0, 0, 0, //  E   (G sharp, into A)
 ];
 
 const A_LEAD = [
@@ -79,10 +84,10 @@ const B_LEAD = [
 ];
 
 const BRIDGE_LEAD = [
-  81, 0, 0, 0, 0, 0, 0, 0, 76, 0, 0, 0, 0, 0, 0, 0, //   Am  (two lone blips)
-  77, 0, 0, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 0, //   F
-  79, 0, 0, 0, 83, 0, 0, 0, 86, 0, 0, 0, 83, 0, 0, 0, //  G   (a blip a beat)
-  88, 0, 0, 0, 0, 0, 0, 0, 80, 0, 0, 0, 76, 0, 0, 0, //   E
+  88, 0, 0, 88, 0, 0, 0, 0, 81, 0, 0, 81, 0, 0, 0, 0, //   Am  (each blip echoed three steps later)
+  89, 0, 0, 89, 0, 0, 0, 0, 84, 0, 0, 84, 0, 0, 0, 0, //   F
+  83, 0, 0, 86, 0, 0, 91, 0, 0, 86, 0, 0, 83, 0, 0, 0, //   G   (a three-step sway up and back)
+  92, 0, 0, 92, 0, 0, 88, 0, 0, 88, 0, 0, 80, 0, 0, 80, // E   (echoed pairs, falling)
 ];
 
 const C_LEAD = [
@@ -108,9 +113,9 @@ const A2_LEAD = [
 ];
 
 const OUTRO_LEAD = [
-  88, 0, 0, 0, 81, 0, 0, 0, 76, 0, 0, 0, 72, 0, 0, 0, //  Am  (a slow fall)
-  77, 0, 0, 0, 72, 0, 0, 0, 69, 0, 0, 0, 65, 0, 0, 0, //  F
-  80, 0, 0, 0, 76, 0, 0, 0, 71, 0, 0, 0, 68, 0, 0, 0, //  E
+  88, 0, 0, 0, 0, 0, 81, 0, 0, 0, 76, 0, 0, 0, 0, 0, //  Am  (a slow fall, three blips a bar)
+  77, 0, 0, 0, 0, 0, 72, 0, 0, 0, 69, 0, 0, 0, 0, 0, //  F
+  80, 0, 0, 0, 0, 0, 76, 0, 0, 0, 71, 0, 0, 0, 68, 0, //  E
   69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //     Am  (one last blip)
 ];
 
@@ -126,7 +131,7 @@ export const SPACE_SONG: Song = {
   percGain: 0.05,
   sections: [
     {
-      // Am, Am, F, E: a bass blip on beats 1 and 3 and a few lone lead blips.
+      // Am, Am, F, E: a bass blip on beats 1 and 3 and a few scattered lead blips.
       name: 'Intro',
       lead: INTRO_LEAD,
       bass: [...half(45), ...half(45), ...half(41), ...half(40)],
@@ -148,20 +153,20 @@ export const SPACE_SONG: Song = {
       ],
     },
     {
-      // F G Am E | F G Am E. A new slow three-blip sway that steps up to the
-      // A6 peak at the end of the third bar; off-beat chord blips underneath,
+      // F G Am E | F G Am E. A new slow three-step sway that steps up to the
+      // A6 peak at the end of the third bar; two chord blips a bar underneath,
       // an eighth-note bass pulse and a kick at the top of every bar.
       name: 'B',
       lead: B_LEAD,
       harmony: [
-        ...blips(69, 72), // F
-        ...blips(71, 74), // G
-        ...blips(72, 76), // Am
-        ...blips(68, 71), // E
-        ...blips(69, 72), // F
-        ...blips(71, 74), // G
-        ...blips(72, 76), // Am
-        ...blips(68, 71), // E
+        ...drift(69, 72), // F
+        ...drift(71, 74), // G
+        ...drift(72, 76), // Am
+        ...drift(68, 71), // E
+        ...drift(69, 72), // F
+        ...drift(71, 74), // G
+        ...drift(72, 76), // Am
+        ...drift(68, 71), // E
       ],
       bass: [
         ...pulse(41), ...pulse(43), ...pulse(45), ...pulse(40),
@@ -170,11 +175,12 @@ export const SPACE_SONG: Song = {
       perc: rep(KICK, 8),
     },
     {
-      // Am F G E: two lone lead blips a bar and a bass blip on every other
-      // beat, then the line climbs a blip a beat; no harmony, no drums.
+      // Am F G E: the bass drops out for two bars while each lead blip is
+      // echoed three steps later, then a bass blip on beats 1 and 3 and a
+      // blip a beat; no harmony, no drums.
       name: 'Bridge',
       lead: BRIDGE_LEAD,
-      bass: [...half(45), ...half(41), ...two(43, 43), ...two(40, 40)],
+      bass: [...rep(NONE, 2), ...half(43), ...two(40, 40)],
     },
     {
       // F G Am E | F G Am E. The lead bounces between a low note and an octave
@@ -183,8 +189,8 @@ export const SPACE_SONG: Song = {
       name: 'C',
       lead: C_LEAD,
       bass: [
-        ...drive(41, 48), ...drive(43, 50), ...drive(45, 52), ...drive(40, 47),
-        ...drive(41, 48), ...drive(43, 50), ...drive(45, 52), ...drive(40, 47),
+        ...drive(41, 45), ...drive(43, 41), ...drive(45, 40), ...drive(40, 44),
+        ...drive(41, 45), ...drive(43, 41), ...drive(45, 40), ...drive(40, 44),
       ],
       perc: rep(KICKS, 8),
     },
@@ -196,10 +202,10 @@ export const SPACE_SONG: Song = {
       lead: A2_LEAD,
       harmony: [
         ...rep(NONE, 4),
-        ...blips(64, 69), // Am | F
-        ...blips(67, 71), // G | Am
-        ...[0, 0, 65, 0, 0, 0, 69, 0, 0, 0, 64, 0, 0, 0, 68, 0], // F | E
-        ...blips(64, 69), // Am
+        ...blips(64, 69, 65, 69), // Am | F
+        ...blips(67, 71, 64, 69), // G | Am
+        ...blips(65, 69, 64, 68), // F | E
+        ...blips(64, 69, 64, 69), // Am
       ],
       bass: [
         45, 0, 0, 0, 45, 0, 0, 0, 40, 0, 0, 0, 43, 0, 0, 0, // the old loop's bass

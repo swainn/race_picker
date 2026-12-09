@@ -6,7 +6,7 @@
  * One step is a 16th (129 ms): 4 steps a beat, 16 a bar, one bar per line
  * below. A square lead plays in A4-A5 (the peaks reach A#5, five semitones
  * above the old top note) and a triangle bass walks A, F and E in E2-A2 as
- * the old loop did (one Bb2 in C). Every note is a short blip. Hats tick on
+ * the old loop did (with a Bb2 for the Bb chords in C). Every note is a short blip. Hats tick on
  * the even steps.
  *
  * Intro 4 bars · A 8 · B 8 · Bridge 4 · C 8 · A² 8
@@ -60,10 +60,10 @@ const SNARE_ROLL: PercHit[] = [3, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2, 0, 2, 2, 2, 2];
 const FILL: PercHit[] = [3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 2, 2, 2];
 
 const INTRO_LEAD = [
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 69, 70, //   Am  (a pickup)
-  73, 0, 74, 0, 73, 70, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, // Am
-  0, 0, 0, 0, 0, 0, 0, 0, 76, 0, 77, 0, 76, 0, 74, 0, //  Am
-  73, 0, 70, 0, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   Am
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 69, 70, //   A  (a pickup)
+  73, 0, 74, 0, 73, 70, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, // A
+  0, 0, 0, 0, 0, 0, 0, 0, 76, 0, 77, 0, 76, 0, 74, 0, //  A
+  73, 0, 70, 0, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   A
 ];
 
 const A_LEAD = [
@@ -78,32 +78,32 @@ const A_LEAD = [
 ];
 
 const B_LEAD = [
-  69, 0, 0, 70, 0, 0, 73, 0, 0, 74, 0, 0, 73, 0, 70, 0, //   Am  (a swaying 3 + 3 + 3 + 3 + 2 + 2)
-  76, 0, 0, 77, 0, 0, 76, 0, 0, 74, 0, 0, 73, 0, 70, 0, //   Am
+  69, 0, 0, 70, 0, 0, 73, 0, 0, 74, 0, 0, 73, 0, 70, 0, //   A  (a swaying 3 + 3 + 3 + 3 + 2 + 2)
+  76, 0, 0, 77, 0, 0, 76, 0, 0, 74, 0, 0, 73, 0, 70, 0, //   A
   74, 0, 0, 77, 0, 0, 81, 0, 0, 77, 0, 0, 74, 0, 77, 0, //   Dm
   76, 0, 0, 80, 0, 0, 76, 0, 0, 80, 0, 0, 76, 0, 74, 0, //   E
-  81, 0, 0, 79, 0, 0, 77, 0, 0, 76, 0, 0, 74, 0, 73, 0, //   Am
+  81, 0, 0, 79, 0, 0, 77, 0, 0, 76, 0, 0, 74, 0, 73, 0, //   A
   77, 0, 0, 76, 0, 0, 74, 0, 0, 73, 0, 0, 70, 0, 69, 0, //   F
   76, 0, 0, 80, 0, 0, 76, 0, 0, 74, 0, 0, 71, 0, 0, 0, //    E
-  69, 0, 0, 73, 0, 0, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, //      Am
+  69, 0, 0, 73, 0, 0, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, //      A
 ];
 
 const BRIDGE_LEAD = [
-  69, 0, 0, 0, 0, 0, 0, 0, 70, 0, 0, 0, 0, 0, 0, 0, //     Am  (two lone blips)
-  73, 0, 0, 0, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0, //     F
-  76, 0, 0, 0, 77, 0, 0, 0, 79, 0, 0, 0, 81, 0, 0, 0, //    E   (a blip a beat, climbing)
-  82, 0, 0, 0, 81, 0, 0, 0, 77, 0, 0, 0, 76, 0, 74, 73, //  E   (into C)
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 69, 70, 73, 70, //   A  (a four-blip flurry on the last beat)
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 73, 74, 77, 74, //   F
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 76, 0, 77, 79, 81, 79, //  E  (the flurry starts a beat earlier)
+  82, 0, 0, 0, 81, 0, 0, 0, 77, 0, 76, 74, 73, 70, 69, 0, // E (a falling run, into C)
 ];
 
 const C_LEAD = [
   74, 77, 81, 77, 74, 77, 81, 77, 82, 81, 77, 74, 77, 74, 70, 74, // Dm  (16ths, circling D F A)
-  73, 76, 81, 76, 73, 76, 81, 76, 82, 81, 76, 73, 76, 73, 69, 73, // Am  (the same on C# E A)
+  73, 76, 81, 76, 73, 76, 81, 76, 82, 81, 76, 73, 76, 73, 69, 73, // A  (the same on C# E A)
   70, 74, 77, 74, 70, 74, 77, 74, 79, 77, 74, 70, 74, 70, 69, 70, // Bb
   71, 76, 80, 76, 71, 76, 80, 76, 81, 80, 76, 71, 76, 74, 73, 71, // E
   77, 0, 81, 0, 82, 0, 81, 0, 77, 0, 74, 0, 77, 0, 74, 0, //         Dm  (every other step)
-  76, 0, 81, 0, 82, 0, 81, 0, 76, 0, 73, 0, 76, 0, 73, 0, //         Am
+  76, 0, 81, 0, 82, 0, 81, 0, 76, 0, 73, 0, 76, 0, 73, 0, //         A
   77, 0, 74, 0, 70, 0, 74, 0, 76, 0, 80, 0, 76, 0, 71, 0, //         Bb | E
-  69, 0, 73, 76, 81, 0, 76, 73, 69, 0, 0, 0, 0, 0, 0, 0, //          Am  (back to the root)
+  69, 0, 73, 76, 81, 0, 76, 73, 69, 0, 0, 0, 0, 0, 0, 0, //          A  (back to the root)
 ];
 
 const A2_LEAD = [
@@ -112,7 +112,7 @@ const A2_LEAD = [
   76, 0, 77, 76, 74, 0, 73, 70, 69, 0, 70, 73, 74, 76, 77, 79, // down, then up
   81, 0, 79, 77, 76, 0, 74, 73, 70, 0, 73, 0, 69, 0, 0, 0, //     down to the root
   74, 0, 77, 0, 81, 0, 77, 0, 82, 0, 81, 77, 74, 0, 0, 0, //      Dm arpeggio
-  73, 0, 76, 0, 81, 0, 76, 0, 82, 81, 76, 73, 69, 0, 0, 0, //     Am arpeggio
+  73, 0, 76, 0, 81, 0, 76, 0, 82, 81, 76, 73, 69, 0, 0, 0, //     A arpeggio
   77, 76, 74, 73, 70, 69, 70, 73, 74, 76, 77, 79, 77, 76, 74, 73, // a quick scale down and up
   74, 0, 73, 0, 70, 0, 69, 0, 0, 0, 0, 0, 69, 0, 0, 0, //          settles
 ];
@@ -129,7 +129,7 @@ export const DESERT_SONG: Song = {
   percGain: 0.05,
   sections: [
     {
-      // Am F E F, four times: the old bass walk under a few lone lead blips;
+      // A F E F, four times: the old bass walk under a few lone lead blips;
       // two bars of kick, then hats.
       name: 'Intro',
       lead: INTRO_LEAD,
@@ -137,7 +137,7 @@ export const DESERT_SONG: Song = {
       perc: [...rep(KICKS, 2), ...rep(HATS, 2)],
     },
     {
-      // Am F E F | Am F E F | F E | Am | Am F E F | F E | Am | Am E Am.
+      // A F E F | A F E F | F E | A | A F E F | F E | A F E | A E A A.
       // The old loop, then answers in the same scale, up to an A#5 peak.
       name: 'A',
       lead: A_LEAD,
@@ -154,20 +154,20 @@ export const DESERT_SONG: Song = {
       perc: rep(HATS, 8),
     },
     {
-      // Am Am Dm E | Am F E Am. A low swaying line (3 + 3 + 3 + 3 + 2 + 2
+      // A A Dm E | A F E A. A swaying line (3 + 3 + 3 + 3 + 2 + 2
       // steps), a bass blip on each of its notes, chord blips off the beat,
       // and kick, snare and hats.
       name: 'B',
       lead: B_LEAD,
       harmony: [
-        ...blips(64, 69), // Am
-        ...blips(64, 69), // Am
+        ...blips(64, 73), // A
+        ...blips(64, 73), // A
         ...blips(65, 69), // Dm
         ...blips(64, 68), // E
-        ...blips(64, 69), // Am
+        ...blips(64, 69), // A
         ...blips(65, 69), // F
         ...blips(64, 68), // E
-        ...blips(64, 69), // Am
+        ...blips(64, 69), // A
       ],
       bass: [
         ...sway(45), ...sway(45), ...sway(41), ...sway(40),
@@ -176,15 +176,16 @@ export const DESERT_SONG: Song = {
       perc: rep(GROOVE, 8),
     },
     {
-      // Am F E E: two lone lead blips a bar and a bass blip a beat; the line
-      // then climbs a blip a beat and the drums come in as a snare roll.
+      // A F E E: silence in the lead until a four-blip flurry on each bar's
+      // last beat, then a falling run; a bass blip a beat, kicks on every
+      // beat and a snare roll in the last bar.
       name: 'Bridge',
       lead: BRIDGE_LEAD,
       bass: [...quarters(45), ...quarters(41), ...quarters(40), ...eighths(40)],
       perc: [...rep(QUARTER_KICKS, 3), ...SNARE_ROLL],
     },
     {
-      // Dm Am Bb E | Dm Am Bb-E Am. The lead runs in 16ths, circling three
+      // Dm A Bb E | Dm A Bb-E A. The lead runs in 16ths, circling three
       // chord tones, then in 8ths; the bass drives on every other step; no
       // harmony; the groove has an extra kick.
       name: 'C',
@@ -198,8 +199,8 @@ export const DESERT_SONG: Song = {
       perc: [...rep([...GROOVE, ...GROOVE2], 3), ...GROOVE, ...FILL],
     },
     {
-      // Am F E F | Am F E F | Am E | E Am | Dm | Am | F E | Am. The old
-      // loop, then new answers; the last bars are a rising and falling scale.
+      // A F E F | A F E F | A F | E A | F | A | F E | A E A A. The old
+      // loop, then new answers, then a quick scale down and up in bar 7.
       name: 'A²',
       lead: A2_LEAD,
       bass: [

@@ -1,5 +1,5 @@
 /**
- * Dojo's song: a calm D major pentatonic piece at 96 bpm, about 80 s before
+ * Dojo's song: a calm D major piece at 96 bpm, about 80 s before
  * it repeats. The A section's first bar is the stage's old 16-step loop,
  * note for note (D, A, G, A in the bass).
  *
@@ -41,8 +41,8 @@ function between(a: number, b: number, c: number, d: number): number[] {
 
 const NONE: PercHit[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 const KICK: PercHit[] = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-/** A taiko kick on beats 1 and 3 with a snare tap before the last beat. */
-const TAIKO: PercHit[] = [3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 2, 0];
+/** A taiko kick on beats 1 and 3. */
+const TAIKO: PercHit[] = [3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0];
 const ROLL: PercHit[] = [3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 3, 0, 3, 0];
 
 const INTRO_LEAD = [
@@ -65,16 +65,16 @@ const B_LEAD = [
   81, 0, 79, 0, 76, 0, 79, 0, 81, 0, 83, 0, 81, 0, 79, 0, //  D   (even steps, higher)
   81, 0, 85, 0, 81, 0, 76, 0, 73, 0, 76, 0, 81, 0, 0, 0, //   A
   83, 0, 81, 0, 78, 0, 81, 0, 83, 0, 86, 0, 83, 0, 81, 0, //  Bm
-  79, 0, 83, 0, 86, 0, 83, 0, 79, 0, 76, 0, 79, 0, 83, 0, //  G
+  83, 0, 79, 0, 76, 0, 79, 0, 86, 0, 83, 0, 79, 0, 0, 0, //  G   (down, then a leap to D6)
   86, 0, 83, 0, 81, 0, 79, 0, 81, 0, 79, 0, 76, 0, 74, 0, //  D
   76, 0, 79, 0, 81, 0, 85, 0, 81, 0, 0, 0, 0, 0, 0, 0, //     A
 ];
 
 const BRIDGE_LEAD = [
-  78, 0, 0, 0, 0, 0, 0, 0, 76, 0, 0, 0, 74, 0, 0, 0, //  Bm  (a blip every two beats)
-  71, 0, 0, 0, 0, 0, 0, 0, 67, 0, 0, 0, 0, 0, 0, 0, //   G
-  69, 0, 0, 0, 73, 0, 0, 0, 76, 0, 0, 0, 81, 0, 0, 0, //  A   (a blip a beat, climbing)
-  85, 0, 0, 0, 81, 0, 0, 0, 76, 0, 0, 0, 73, 0, 69, 0, // A
+  78, 0, 0, 0, 0, 76, 0, 0, 0, 0, 0, 0, 74, 0, 0, 0, //  Bm  (blips on steps 0, 5 and 12: a sigh)
+  71, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 0, 67, 0, 0, 0, //   G
+  69, 0, 0, 0, 0, 73, 0, 0, 0, 0, 76, 0, 0, 0, 81, 0, //   A  (the same offbeat step, climbing)
+  85, 0, 0, 0, 0, 81, 0, 0, 0, 0, 76, 0, 0, 73, 0, 0, //   A
 ];
 
 const C_LEAD = [
@@ -114,7 +114,7 @@ export const DOJO_SONG: Song = {
     },
     {
       // D A G A | D A | Bm G | A D | D A | G A | Bm G | A D. The old loop,
-      // then answers in the same pentatonic notes.
+      // then answers in the same key.
       name: 'A',
       lead: A_LEAD,
       bass: [
@@ -148,9 +148,9 @@ export const DOJO_SONG: Song = {
       ],
     },
     {
-      // Bm G A A: a lead blip every other beat, then every beat as it
-      // climbs; the bass blips on beats 1 and 3, then every beat; the
-      // taiko enters with a single kick and ends on a short roll.
+      // Bm G A A: three lead blips a bar on steps 0, 5 and 12 (a sigh), the
+      // last two bars climbing; the bass blips on beats 1 and 3, then every
+      // beat; the taiko enters with a single kick and ends on a short roll.
       name: 'Bridge',
       lead: BRIDGE_LEAD,
       bass: [...half(47), ...half(43), ...four(45, 45, 45, 45), ...four(45, 45, 45, 45)],
@@ -159,7 +159,7 @@ export const DOJO_SONG: Song = {
     {
       // D G A D | Bm A | D. Repeated-note calls that leap up, a scale up to
       // D6 and an answer; the bass pumps on every other step; the taiko plays
-      // beats 1 and 3 with a snare tap.
+      // beats 1 and 3.
       name: 'C',
       lead: C_LEAD,
       bass: [
