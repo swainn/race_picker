@@ -93,6 +93,23 @@ describe('validateSong', () => {
     expect(validateSong(song)).toContain('has fewer than 4 sections');
   });
 
+  it.each([
+    [440, 110, 4], // 59.99999999999999 s in floating point
+    [680, 170, 4], // 60.00000000000001 s
+    [450, 100, 3], // 89.99999999999999 s
+    [486, 108, 3], // 90.00000000000001 s
+  ] as const)('accepts exactly 60 s / 90 s despite float error: %i steps @ bpm %i, spb %i', (steps, bpm, spb) => {
+    const base = Math.floor(steps / 4);
+    const lengths = [0, 1, 2, 3].map((k) => base + (k < steps % 4 ? 1 : 0));
+    const song: Song = {
+      ...makeSong(1),
+      bpm,
+      stepsPerBeat: spb,
+      sections: lengths.map((n, k) => makeSection(String.fromCharCode(65 + k), n, k)),
+    };
+    expect(validateSong(song)).toEqual([]);
+  });
+
   it('rejects a song shorter than 60 s or longer than 90 s', () => {
     expect(validateSong(makeSong(24))).toContain('is 12.0 s long (needs 60–90 s)');
     expect(validateSong(makeSong(200))).toContain('is 100.0 s long (needs 60–90 s)');

@@ -63,6 +63,9 @@ export const MAX_SONG_SECONDS = 90;
 const MIN_MIDI = 24;
 const MAX_MIDI = 108;
 const MIN_SECTIONS = 4;
+/** Slack for the length check: steps × (60 / bpm / stepsPerBeat) is often
+ *  inexact (440 steps at 110 bpm comes out 59.99999999999999 s). */
+const DURATION_EPSILON_SEC = 1e-6;
 
 /** Percussion level when a song doesn't set `percGain`. */
 const DEFAULT_PERC_GAIN = 0.05;
@@ -158,7 +161,12 @@ export function validateSong(song: Song): string[] {
   if (song.sections.length < MIN_SECTIONS) errors.push(`has fewer than ${MIN_SECTIONS} sections`);
 
   const seconds = songDurationSeconds(song);
-  if (!(seconds >= MIN_SONG_SECONDS && seconds <= MAX_SONG_SECONDS)) {
+  if (
+    !(
+      seconds >= MIN_SONG_SECONDS - DURATION_EPSILON_SEC &&
+      seconds <= MAX_SONG_SECONDS + DURATION_EPSILON_SEC
+    )
+  ) {
     errors.push(`is ${seconds.toFixed(1)} s long (needs ${MIN_SONG_SECONDS}–${MAX_SONG_SECONDS} s)`);
   }
 
