@@ -28,11 +28,6 @@ function hits(pattern: string, kind: PercHit): PercHit[] {
   return Array.from(pattern, (c) => (c === 'x' ? kind : 0));
 }
 
-/** Add two percussion lines: `over` wins where it is not a rest. */
-function mix(base: PercHit[], over: PercHit[]): PercHit[] {
-  return base.map((b, i) => (over[i] ? over[i] : b));
-}
-
 const NONE = Array.from({ length: 16 }, () => 0);
 const NO_PERC: PercHit[] = NONE.map(() => 0);
 const HATS = hits('x.x.x.x.x.x.x.x.', 1);
@@ -145,7 +140,7 @@ export const BEACH_SONG: Song = {
       ],
       perc: [
         ...Array.from({ length: 7 }, () => HATS).flat(),
-        ...mix(mix(HATS, hits('x...............', 3)), hits('............x...', 2)),
+        ...([3, 0, 1, 0, 1, 1, 1, 0, 3, 0, 1, 1, 2, 0, 2, 1] as PercHit[]),
       ],
     },
     {
@@ -169,7 +164,7 @@ export const BEACH_SONG: Song = {
         ...bounce(41, 48), ...bounce(50, 45), ...bounce(46, 53), ...bounce(48, 43),
       ],
       perc: Array.from({ length: 8 }, () => [
-        3, 0, 1, 0, 2, 0, 1, 0, 1, 0, 3, 0, 2, 0, 1, 1,
+        3, 0, 1, 1, 2, 0, 0, 1, 0, 1, 3, 0, 2, 0, 0, 1,
       ] as PercHit[]).flat(),
     },
     {

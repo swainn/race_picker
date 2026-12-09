@@ -153,11 +153,11 @@ export const TRAIN_SONG: Song = {
         ...gallop(41, 53, 36, 48), ...pair(46, 41, 45, 52), ...pair(43, 55, 45, 52),
         38, 50, 38, 50, 38, 50, 38, 50, 38, 0, 0, 38, 0, 0, 38, 0,
       ],
-      perc: rep([3, 0, 1, 0, 1, 0, 3, 0, 3, 0, 1, 0, 1, 0, 1, 3] as PercHit[], 8),
+      perc: rep([3, 0, 1, 1, 1, 0, 3, 0, 3, 0, 1, 1, 1, 0, 3, 3] as PercHit[], 8),
     },
     {
       // B♭ | F | C | Dm | B♭ | F | A | Dm. The tune: a few blips a bar over
-      // the chords, three or four harmony blips a bar on uneven steps, the bass galloping.
+      // the chords, two to four harmony blips a bar on uneven steps, the bass galloping.
       name: 'B',
       lead: B_LEAD,
       harmony: [
@@ -191,7 +191,7 @@ export const TRAIN_SONG: Song = {
       perc: [
         ...NO_PERC, ...NO_PERC,
         ...hits('....x.......x...', 1),
-        ...hits('x.......x.x..x.x', 3),
+        ...hits('x..x....x.x..x.x', 3),
       ],
     },
     {
