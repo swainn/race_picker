@@ -3,12 +3,22 @@
  * The mode's own sound/music toggles are enforced here; the app-wide mute
  * lives inside utils/synth.
  */
-import { getAudioContext, noise, resumeAudio as resumeSharedAudio, tone } from '../../../utils/synth';
+import {
+  createMusicSink,
+  getAudioContext,
+  noise,
+  resumeAudio as resumeSharedAudio,
+  SFX_BASE_GAIN,
+  tone,
+} from '../../../utils/synth';
 import { isGlobalMuted } from '../../../utils/globalAudioStore';
+import { createSongPlayer } from '../../../utils/music';
+import { TURKEY_SONG } from './turkeySong';
 
 let muted = false;
 let musicMuted = false;
-let trackTimer: number | null = null;
+/** The song plays at SFX_BASE_GAIN, the level the old loop had on the SFX bus. */
+const player = createSongPlayer(createMusicSink(SFX_BASE_GAIN));
 
 export function resumeTurkeyAudio(): void {
   resumeSharedAudio();
@@ -73,31 +83,12 @@ export function playCatch(): void {
   );
 }
 
-/** A quick banjo roll that loops under the chase. */
+/** The banjo hoedown (see turkeySong.ts), looping under the chase. */
 export function startTrack(): void {
-  if (musicMuted || trackTimer !== null) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
-
-  // A forward roll over G, C and D: thumb on the low string, then two plucks.
-  const NOTES = [196, 294, 392, 247, 294, 392, 196, 330, 392, 262, 330, 392, 220, 294, 370, 294];
-  let step = 0;
-  const beat = () => {
-    if (musicMuted || isGlobalMuted()) return;
-    const f = NOTES[step % NOTES.length];
-    // A short, bright pluck that dies quickly is most of what makes it a banjo.
-    tone(f, 0.16, 'sawtooth', 0.035, f);
-    tone(f * 2, 0.09, 'triangle', 0.025, f * 2);
-    if (step % 4 === 0) tone(f / 2, 0.22, 'triangle', 0.05, f / 2);
-    step++;
-  };
-  beat();
-  trackTimer = window.setInterval(beat, 190);
+  if (musicMuted) return;
+  player.start(TURKEY_SONG);
 }
 
 export function stopTrack(): void {
-  if (trackTimer !== null) {
-    window.clearInterval(trackTimer);
-    trackTimer = null;
-  }
+  player.stop();
 }
