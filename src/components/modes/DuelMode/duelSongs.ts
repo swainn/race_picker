@@ -9,17 +9,20 @@ import type { Song } from '../../../utils/music';
 import type { StageId } from './duelEngine';
 import type { DuelThemeId } from './duelThemes';
 import { CITY_SONG } from './songs/city';
+import { DESERT_SONG } from './songs/desert';
+import { DOJO_SONG } from './songs/dojo';
 import { JUNGLE_SONG } from './songs/jungle';
 import { GALAXY_TRACKS, TRACKS, legacyLoopSong } from './songs/legacyTracks';
+import { SPACE_SONG } from './songs/space';
 
 const legacy = (stage: StageId): Song => legacyLoopSong(TRACKS[stage]);
 
 export const STAGE_SONGS: Record<StageId, Song> = {
   city: CITY_SONG,
   jungle: JUNGLE_SONG,
-  space: legacy('space'),
-  desert: legacy('desert'),
-  dojo: legacy('dojo'),
+  space: SPACE_SONG,
+  desert: DESERT_SONG,
+  dojo: DOJO_SONG,
   harbor: legacy('harbor'),
   market: legacy('market'),
   casino: legacy('casino'),
