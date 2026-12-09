@@ -1,7 +1,7 @@
 /**
  * Sound for Angry Birds, generated on the shared synth. The mode's own
- * sound/music settings are enforced here; the master music and sound-effect switches live in
- * utils/synth and utils/globalAudioStore.
+ * sound/music settings are enforced here; the master music and sound-effect
+ * buses (utils/synth) follow their own toggles and volumes.
  */
 import { createMusicSink, noise, resumeAudio as resumeSharedAudio, tone } from '../../../utils/synth';
 import { createSongPlayer } from '../../../utils/music';

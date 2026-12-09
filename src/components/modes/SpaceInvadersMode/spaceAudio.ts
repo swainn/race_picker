@@ -1,7 +1,8 @@
 /**
  * Synth SFX for the Space Invaders family — all sounds are generated (no asset
  * files) on the shared synth foundation (`utils/synth`). The mode's own sound
- * setting is enforced here; the app-wide mute is enforced inside the synth.
+ * setting is enforced here; the master sound-effect bus
+ * (utils/synth) follows its own toggle and volume.
  */
 import {
   resumeAudio as resumeSharedAudio,

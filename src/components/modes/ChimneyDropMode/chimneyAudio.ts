@@ -1,7 +1,7 @@
 /**
  * Rooftop sound for Santa's Chimney Drop, generated on the shared synth.
- * The mode's own sound/music toggles are enforced here; the app-wide mute
- * lives inside utils/synth.
+ * The mode's own sound/music toggles are enforced here; the master music and
+ * sound-effect buses (utils/synth) follow their own toggles and volumes.
  */
 import {
   createMusicSink,

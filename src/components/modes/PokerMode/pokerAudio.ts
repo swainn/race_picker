@@ -1,7 +1,7 @@
 /**
  * Card-table SFX for Poker Night, generated on the shared synth (no assets).
- * The mode's own sound setting is enforced here; the app-wide mute lives
- * inside utils/synth.
+ * The mode's own sound setting is enforced here; the master sound-effect
+ * bus (utils/synth) follows its own toggle and volume.
  */
 import { noise, resumeAudio as resumeSharedAudio, tone } from '../../../utils/synth';
 

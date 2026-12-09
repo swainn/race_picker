@@ -1,7 +1,7 @@
 /**
  * Arcade-cabinet sound for The Claw, generated on the shared synth.
- * The mode's own sound/music settings are enforced here; the app-wide mute
- * lives inside utils/synth.
+ * The mode's own sound/music settings are enforced here; the master music and
+ * sound-effect buses (utils/synth) follow their own toggles and volumes.
  */
 import {
   createMusicSink,
