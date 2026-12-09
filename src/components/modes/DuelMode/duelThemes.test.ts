@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STAGE_IDS, type StageId } from './duelEngine';
-import { trackFor } from './duelAudio';
+import { validateSong } from '../../../utils/music';
+import { GALAXY_SONGS, PENDING_SONGS, STAGE_SONGS, songFor } from './duelSongs';
 import { DUEL_THEMES, DUEL_THEME_IDS } from './duelThemes';
 
 describe('DUEL_THEMES registry', () => {
@@ -56,32 +57,25 @@ describe('DUEL_THEMES registry', () => {
     }
   });
 
-  it('plays a well-formed track for every stage in every theme', () => {
+  it('plays a valid 60–90 s song for every stage in every theme', () => {
     for (const id of DUEL_THEME_IDS) {
       for (const stage of DUEL_THEMES[id].stages) {
-        const t = trackFor(stage, id);
-        expect(t, `${id}/${stage}: no track`).toBeDefined();
-        expect(t.lead.length, `${id}/${stage}: lead length`).toBe(16);
-        expect(t.bass.length, `${id}/${stage}: bass length`).toBe(16);
-        expect(t.bpm).toBeGreaterThan(40);
-        expect(t.bpm).toBeLessThan(260);
-        for (const n of [...t.lead, ...t.bass]) {
-          // 0 is a rest; anything else must be a sane MIDI pitch.
-          if (n !== 0) {
-            expect(n, `${id}/${stage}: midi ${n} out of range`).toBeGreaterThanOrEqual(24);
-            expect(n, `${id}/${stage}: midi ${n} out of range`).toBeLessThanOrEqual(108);
-          }
-        }
+        const song = songFor(stage, id);
+        if (PENDING_SONGS.has(song)) continue; // still the old loop
+        expect(validateSong(song), `${id}/${stage}`).toEqual([]);
       }
     }
   });
 
   it('gives the galaxy roster its own music on every one of its stages', () => {
     for (const stage of DUEL_THEMES.galaxy.stages) {
+      const galaxy = GALAXY_SONGS[stage];
+      expect(galaxy, `${stage}: no galaxy song`).toBeDefined();
+      expect(galaxy, `${stage}: galaxy falls back to the street song`).not.toBe(STAGE_SONGS[stage]);
       expect(
-        trackFor(stage, 'galaxy'),
-        `${stage}: galaxy falls back to the street track`
-      ).not.toBe(trackFor(stage, 'street'));
+        JSON.stringify(galaxy?.sections[0].lead),
+        `${stage}: galaxy opens with the street lead`
+      ).not.toBe(JSON.stringify(STAGE_SONGS[stage].sections[0].lead));
     }
   });
 

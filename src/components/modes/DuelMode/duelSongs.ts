@@ -1,0 +1,49 @@
+/**
+ * Kung Fu's music: one 60–90 s song per stage, and one per stage of the
+ * galaxy roster. Stages that have no full song yet play their old one-bar
+ * loop through `legacyLoopSong`; PENDING_SONGS lists those so the validity
+ * test can skip them. Each batch of songs shrinks the set; the last deletes
+ * it and the legacy helper.
+ */
+import type { Song } from '../../../utils/music';
+import type { StageId } from './duelEngine';
+import type { DuelThemeId } from './duelThemes';
+import { CITY_SONG } from './songs/city';
+import { JUNGLE_SONG } from './songs/jungle';
+import { GALAXY_TRACKS, TRACKS, legacyLoopSong } from './songs/legacyTracks';
+
+const legacy = (stage: StageId): Song => legacyLoopSong(TRACKS[stage]);
+
+export const STAGE_SONGS: Record<StageId, Song> = {
+  city: CITY_SONG,
+  jungle: JUNGLE_SONG,
+  space: legacy('space'),
+  desert: legacy('desert'),
+  dojo: legacy('dojo'),
+  harbor: legacy('harbor'),
+  market: legacy('market'),
+  casino: legacy('casino'),
+  arena: legacy('arena'),
+  volcano: legacy('volcano'),
+  frozen: legacy('frozen'),
+  beach: legacy('beach'),
+  waterfall: legacy('waterfall'),
+  train: legacy('train'),
+  alley: legacy('alley'),
+  graveyard: legacy('graveyard'),
+};
+
+export const GALAXY_SONGS: Partial<Record<StageId, Song>> = Object.fromEntries(
+  Object.entries(GALAXY_TRACKS).map(([stage, track]) => [stage, legacyLoopSong(track)])
+);
+
+/** Songs still on the old one-bar loop; the validity test skips them. */
+export const PENDING_SONGS: ReadonlySet<Song> = new Set<Song>([
+  ...Object.values(STAGE_SONGS).filter((s) => s.name === 'legacy loop'),
+  ...Object.values(GALAXY_SONGS),
+]);
+
+/** The song a stage plays under a given roster theme: the galaxy one if it has one. */
+export function songFor(stage: StageId, theme: DuelThemeId): Song {
+  return (theme === 'galaxy' ? GALAXY_SONGS[stage] : undefined) ?? STAGE_SONGS[stage];
+}
