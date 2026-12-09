@@ -4,7 +4,7 @@
  * lives inside utils/synth.
  */
 import {
-  createMusicBus,
+  createMusicSink,
   createSfxBus,
   getAudioContext,
   noise,
@@ -12,9 +12,13 @@ import {
   tone,
 } from '../../../utils/synth';
 import { isGlobalMuted } from '../../../utils/globalAudioStore';
+import { createSongPlayer } from '../../../utils/music';
+import { CLAW_SONG } from './clawSong';
 
 let muted = false;
 let musicMuted = false;
+/** The song plays at 0.3, the gain the old loop's private music bus had. */
+const player = createSongPlayer(createMusicSink(0.3));
 
 export function resumeClawAudio(): void {
   resumeSharedAudio();
@@ -136,72 +140,14 @@ export function stopMotor(): void {
   motorGain = null;
 }
 
-// ---- Attract-mode arcade jingle -----------------------------------------
+// ---- Attract-mode arcade song -------------------------------------------
 
-const BPM = 132;
-/** Bright, bouncy, a bit toy-like. 0 = rest. */
-const LEAD = [76, 0, 79, 0, 84, 0, 79, 76, 74, 0, 77, 0, 81, 0, 77, 0];
-const BASS = [40, 0, 47, 0, 40, 0, 47, 0, 38, 0, 45, 0, 43, 0, 50, 0];
-
-let musicMaster: GainNode | null = null;
-let musicTimer: ReturnType<typeof setInterval> | null = null;
-let musicStep = 0;
-let nextNoteTime = 0;
-
-function mtof(m: number): number {
-  return 440 * Math.pow(2, (m - 69) / 12);
-}
-
-function musicBus(): GainNode | null {
-  if (!musicMaster) musicMaster = createMusicBus(0.3);
-  return musicMaster;
-}
-
-function noteAt(midi: number, wave: OscillatorType, time: number, dur: number, gain: number): void {
-  if (isGlobalMuted()) return; // scheduler keeps running; music resumes on unmute
-  const ctx = getAudioContext();
-  const bus = musicBus();
-  if (!ctx || !bus) return;
-  const osc = ctx.createOscillator();
-  const g = ctx.createGain();
-  osc.type = wave;
-  osc.frequency.setValueAtTime(mtof(midi), time);
-  g.gain.setValueAtTime(0.0001, time);
-  g.gain.exponentialRampToValueAtTime(gain, time + 0.01);
-  g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
-  osc.connect(g);
-  g.connect(bus);
-  osc.start(time);
-  osc.stop(time + dur + 0.02);
-}
-
-function scheduler(): void {
-  const ctx = getAudioContext();
-  if (!ctx) return;
-  const stepDur = 60 / BPM / 4;
-  while (nextNoteTime < ctx.currentTime + 0.12) {
-    const lead = LEAD[musicStep % LEAD.length];
-    if (lead) noteAt(lead, 'square', nextNoteTime, stepDur * 0.85, 0.045);
-    const bass = BASS[musicStep % BASS.length];
-    if (bass) noteAt(bass, 'triangle', nextNoteTime, stepDur * 1.8, 0.075);
-    nextNoteTime += stepDur;
-    musicStep++;
-  }
-}
-
-/** Plays across the session, like a cabinet left switched on. */
+/** The song (see clawSong.ts), left running across the session like a cabinet left switched on. */
 export function startTrack(): void {
-  if (musicMuted || musicTimer !== null) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
-  musicStep = 0;
-  nextNoteTime = ctx.currentTime + 0.06;
-  musicTimer = setInterval(scheduler, 25);
+  if (musicMuted) return;
+  player.start(CLAW_SONG);
 }
 
 export function stopTrack(): void {
-  if (musicTimer !== null) {
-    clearInterval(musicTimer);
-    musicTimer = null;
-  }
+  player.stop();
 }
