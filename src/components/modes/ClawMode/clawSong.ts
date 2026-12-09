@@ -3,8 +3,8 @@
  * repeats. The A section's first bar is the mode's old 16-step jingle.
  *
  * One step is a 16th note at 132 BPM (≈ 113.6 ms): 4 steps a beat, 16 a bar,
- * one bar per line below. A square lead carries the tune in E4–E7 (the old
- * loop sat at E5–C6), a quieter square plays chord stabs and doublings, a
+ * one bar per line below. A square lead carries the tune in G4–A6, mostly
+ * C5–G6 (the old loop sat at D5–C6), a quieter square plays chord stabs and doublings, a
  * triangle bass plays roots and fifths in C2–G3 (the old loop's E2–D3), and
  * a light kick/snare/hat pattern joins in the middle.
  *
@@ -53,9 +53,9 @@ const LEAD_A1 = [
   84, 0, 86, 0, 88, 0, 86, 84, 83, 0, 79, 0, 83, 0, 79, 76, // C | Em
   81, 0, 84, 0, 88, 0, 93, 0, 89, 0, 84, 0, 81, 0, 77, 0, //   Am | F
   83, 0, 86, 0, 91, 0, 0, 0, 91, 0, 89, 0, 86, 0, 83, 0, //    G | G7  (half cadence)
-  84, 0, 0, 0, 88, 0, 0, 0, 91, 0, 0, 0, 96, 0, 0, 0, //       C       (long notes rising)
-  89, 0, 0, 0, 93, 0, 0, 0, 98, 0, 0, 0, 93, 0, 0, 0, //       Dm
-  96, 0, 93, 0, 89, 0, 93, 0, 91, 0, 86, 0, 83, 0, 86, 0, //   F | G
+  79, 0, 0, 0, 84, 0, 0, 0, 88, 0, 0, 0, 91, 0, 0, 0, //       C       (long notes rising)
+  81, 0, 0, 0, 86, 0, 0, 0, 89, 0, 0, 0, 86, 0, 0, 0, //       Dm
+  89, 0, 84, 0, 81, 0, 84, 0, 91, 0, 86, 0, 83, 0, 86, 0, //   F | G
   88, 0, 84, 0, 79, 0, 76, 0, 72, 0, 0, 0, 0, 0, 0, 0, //      C       (down to rest)
 ];
 
@@ -65,16 +65,16 @@ const LEAD_C = [
   76, 79, 84, 79, 76, 79, 84, 88, 91, 88, 84, 79, 76, 0, 0, 0, //  C
   81, 84, 88, 84, 81, 84, 88, 84, 93, 0, 88, 0, 84, 0, 81, 0, //   Am
   77, 81, 86, 81, 77, 81, 86, 89, 93, 89, 86, 81, 77, 0, 0, 0, //  Dm
-  83, 86, 91, 86, 83, 86, 91, 95, 98, 0, 95, 0, 91, 0, 86, 0, //   G
+  83, 86, 91, 86, 83, 86, 91, 86, 91, 0, 86, 0, 83, 0, 86, 0, //   G
   88, 0, 83, 0, 79, 0, 76, 0, 83, 0, 79, 0, 76, 0, 71, 0, //       Em
-  79, 0, 79, 0, 83, 0, 83, 0, 86, 86, 89, 89, 91, 91, 95, 95, //   G7 (climbing)
+  79, 0, 79, 0, 83, 0, 83, 0, 83, 83, 86, 86, 89, 89, 91, 91, //   G7 (climbing)
 ];
 
 const LEAD_BRIDGE = [
-  93, 0, 89, 0, 84, 0, 89, 0, 93, 0, 96, 0, 93, 0, 89, 84, //   F
-  95, 0, 91, 0, 86, 0, 91, 0, 95, 0, 98, 0, 95, 0, 91, 86, //   G
-  96, 0, 91, 0, 88, 0, 84, 0, 88, 0, 91, 0, 96, 0, 100, 0, //   C
-  98, 0, 95, 0, 91, 0, 89, 0, 86, 0, 83, 0, 79, 0, 0, 0, //     G7
+  84, 0, 79, 0, 76, 0, 72, 0, 76, 0, 79, 0, 84, 0, 88, 0, //   C
+  81, 0, 77, 0, 72, 0, 77, 0, 81, 0, 84, 0, 81, 0, 77, 72, //  F
+  83, 0, 79, 0, 74, 0, 79, 0, 83, 0, 86, 0, 83, 0, 79, 74, //  G
+  86, 0, 83, 0, 79, 0, 77, 0, 74, 0, 71, 0, 67, 0, 0, 0, //    G7
 ];
 
 const LEAD_OUTRO = [
@@ -210,15 +210,16 @@ export const CLAW_SONG: Song = {
       perc: [...NONE, ...NONE, ...NONE, ...NONE, ...KICK, ...KICK, ...KICK, ...ROLL],
     },
     {
-      // F, G, C, G7. The finale: the lead up in the top octave, the harmony
-      // doubling it below, an eighth-note bass and the full beat.
+      // C, F, G, G7. The finale: the lead falling through the jingle's own
+      // octave, the harmony doubling it an octave below, an eighth-note
+      // bass and the full beat. Opens on C so the breakdown's G7 resolves.
       name: 'Bridge',
       lead: LEAD_BRIDGE,
       harmony: octaveDown(LEAD_BRIDGE),
       bass: [
+        36, 0, 36, 0, 43, 0, 43, 0, 36, 0, 36, 0, 43, 0, 43, 0, //   C2 G2
         41, 0, 41, 0, 48, 0, 48, 0, 41, 0, 41, 0, 48, 0, 48, 0, //   F2 C3
         43, 0, 43, 0, 50, 0, 50, 0, 43, 0, 43, 0, 50, 0, 50, 0, //   G2 D3
-        36, 0, 36, 0, 43, 0, 43, 0, 36, 0, 36, 0, 43, 0, 43, 0, //   C2 G2
         43, 0, 43, 0, 50, 0, 53, 0, 43, 0, 43, 0, 50, 0, 47, 0, //   G2 D3 F3 | G2 D3 B2
       ],
       perc: [...BEAT, ...BEAT, ...BEAT, ...ROLL],
