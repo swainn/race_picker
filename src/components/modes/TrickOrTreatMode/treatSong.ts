@@ -27,6 +27,11 @@ function echo(line: number[], delay: number, semitones: number): number[] {
   });
 }
 
+/** `line` with the given steps replaced (0 silences a step). */
+function patch(line: number[], changes: Record<number, number>): number[] {
+  return line.map((m, i) => (i in changes ? changes[i] : m));
+}
+
 const LEAD_A = [
   55, 58, 55, 61, 55, 58, 54, 58, // Gm        (the old loop)
   55, 58, 55, 61, 62, 61, 58, 55, // Gm        (the tritone, then up to D and back)
@@ -45,7 +50,7 @@ const LEAD_B = [
   63, 0, 0, 0, 67, 0, 70, 0, //      E♭   (rising arpeggio, lots of air)
   69, 0, 0, 66, 0, 0, 62, 0, //      D    (falling)
   60, 0, 63, 0, 67, 0, 0, 72, //     Cm   (up to the high C)
-  66, 0, 0, 61, 0, 0, 62, 0, //      D7   (the tritone again, to D)
+  66, 0, 0, 61, 0, 0, 62, 0, //      D    (the C♯ leans into D)
 ];
 
 const LEAD_C = [
@@ -119,7 +124,12 @@ export const TREAT_SONG: Song = {
       // below; the bass walks G2 to D3, C3 to F♯3.
       name: 'A′',
       lead: LEAD_A1,
-      harmony: shift(LEAD_A1, -3),
+      harmony: [
+        62, 0, 0, 67, 0, 0, 62, 0, //   Gm: D4 G4 D4 (chord tones under the lead)
+        63, 0, 60, 0, 57, 0, 60, 63, // C°: E♭4 C4 A3 C4 E♭4
+        62, 0, 58, 0, 58, 0, 62, 0, //  Gm: D4 B♭3 B♭3 D4
+        66, 62, 57, 0, 62, 0, 66, 0, // D:  F♯4 D4 A3 D4 F♯4
+      ],
       bass: [
         43, 0, 0, 0, 50, 0, 0, 0,   // G2 D3
         48, 0, 0, 0, 54, 0, 0, 0,   // C3 F♯3 (the tritone in the bass)
@@ -129,11 +139,13 @@ export const TREAT_SONG: Song = {
       perc: bars(HEARTBEAT, TICK, HEARTBEAT, TICK),
     },
     {
-      // E♭, D, Cm, D7. Slow and airy: the bass thins to one note a bar, the
+      // E♭, D, Cm, D. Slow and airy: the bass thins to one note a bar, the
       // drums drop out, and a ghost of the lead echoes an octave up.
       name: 'B',
       lead: LEAD_B,
-      harmony: echo(LEAD_B, 3, 12),
+      // The echo is silent at steps 26 and 30's raw notes (C6, C♯5 against the
+      // lead's C♯4 and its D4 resolution); step 30 is retuned to D5.
+      harmony: patch(echo(LEAD_B, 3, 12), { 26: 0, 30: 74 }),
       bass: [
         39, 0, 0, 0, 0, 0, 0, 0,    // E♭2
         38, 0, 0, 0, 0, 0, 0, 0,    // D2
@@ -202,12 +214,13 @@ export const TREAT_SONG: Song = {
       // one bass note a bar, the ticks thinning out, turning back to the intro.
       name: 'Outro',
       lead: LEAD_OUTRO,
-      harmony: echo(LEAD_OUTRO, 4, 0),
+      // Silent at step 28, where the echo's F♯3 would sit a semitone under the lead's G3.
+      harmony: patch(echo(LEAD_OUTRO, 4, 0), { 28: 0 }),
       bass: [
         43, 0, 0, 0, 0, 0, 0, 0,    // G2
         38, 0, 0, 0, 0, 0, 0, 0,    // D2
         43, 0, 0, 0, 0, 0, 0, 0,    // G2
-        38, 0, 0, 0, 0, 0, 0, 0,    // D2
+        38, 0, 0, 0, 43, 0, 0, 0,   // D2 G2 (the final arrival)
       ],
       perc: bars(TICK, TICK, [0, 0, 0, 0, 0, 0, 1, 0], [0, 0, 0, 0, 0, 0, 0, 0]),
     },
