@@ -6,7 +6,7 @@
  *
  * One step is a 16th (144 ms): 4 steps a beat, 16 a bar, one bar per line
  * below. A square lead plays in D4 to E flat 5 (the peak is five semitones
- * above the old top note) over a triangle bass in C2-B flat 2. A harmony
+ * above the old top note) over a triangle bass in C2-C3 (36-48; the home sections stay at E flat 2 or above). A harmony
  * voice (the same square wave at half the lead's gain) joins in B and A². Every
  * note is a short blip. Percussion is sparse hats with kicks and snares.
  *
@@ -39,7 +39,7 @@ const A_LEAD = [
   72, 0, 0, 67, 0, 0, 63, 0, 66, 0, 0, 68, 70, 0, 0, 66, //   Cm F#
   74, 0, 72, 70, 0, 67, 0, 0, 70, 0, 72, 0, 74, 0, 0, 0, //   Gm
   67, 67, 0, 0, 70, 0, 0, 0, 65, 0, 69, 0, 72, 0, 65, 0, //   Gm F
-  64, 0, 67, 0, 0, 71, 0, 0, 63, 0, 0, 67, 0, 70, 0, 0, //    E Eb  (a rising arpeggio in each half)
+  64, 0, 67, 0, 0, 71, 0, 0, 63, 0, 0, 67, 0, 70, 0, 0, //    Em Eb  (a rising arpeggio in each half)
   74, 0, 0, 0, 69, 0, 0, 74, 66, 0, 0, 0, 69, 0, 74, 0, //   D
 ];
 
@@ -112,12 +112,12 @@ export const GALAXY_VOLCANO_SONG: Song = {
       bass: [
         43, 0, 43, 43, 0, 43, 0, 0, 42, 0, 42, 42, 0, 42, 0, 0, // the old loop's bass
         43, 0, 43, 43, 0, 43, 0, 0, 43, 0, 43, 0, 46, 0, 43, 0,
-        39, 0, 0, 39, 0, 39, 0, 0, 38, 0, 0, 38, 0, 38, 0, 0,
-        36, 0, 36, 36, 0, 36, 0, 0, 42, 0, 42, 42, 0, 42, 0, 0,
+        39, 0, 0, 39, 0, 39, 0, 0, 45, 0, 0, 45, 0, 45, 0, 0,
+        48, 0, 48, 48, 0, 48, 0, 0, 42, 0, 42, 42, 0, 42, 0, 0,
         43, 0, 0, 43, 0, 0, 43, 0, 43, 0, 43, 0, 0, 0, 0, 0,
         43, 43, 0, 0, 43, 0, 0, 0, 41, 0, 0, 0, 41, 0, 41, 0,
         40, 0, 0, 40, 0, 0, 40, 0, 39, 0, 0, 39, 0, 0, 39, 0,
-        38, 0, 38, 38, 0, 38, 0, 0, 38, 0, 0, 0, 38, 0, 0, 0,
+        45, 0, 45, 45, 0, 45, 0, 0, 45, 0, 0, 0, 45, 0, 0, 0,
       ],
       perc: [...DRIP, ...DRIP, ...DRIP, ...DRIP, ...DRIP, ...DRIP, ...DRIP, ...SLAG],
     },
@@ -196,7 +196,7 @@ export const GALAXY_VOLCANO_SONG: Song = {
       bass: [
         43, 0, 43, 43, 0, 43, 0, 0, 42, 0, 42, 42, 0, 42, 0, 0, // the old loop's bass
         43, 0, 0, 43, 0, 0, 43, 0, 43, 0, 43, 0, 0, 0, 38, 0,
-        39, 0, 39, 0, 0, 0, 39, 0, 38, 0, 38, 0, 0, 0, 38, 0,
+        39, 0, 39, 0, 0, 0, 39, 0, 45, 0, 45, 0, 0, 0, 45, 0,
         43, 0, 0, 0, 0, 0, 43, 0, 42, 0, 0, 0, 0, 0, 42, 0,
       ],
       perc: [...DRIP, ...DRIP, ...DRIP, ...THUD],

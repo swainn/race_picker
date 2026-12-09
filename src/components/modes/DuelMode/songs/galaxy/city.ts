@@ -35,10 +35,10 @@ const A_LEAD = [
 ];
 
 const BRIDGE_LEAD = [
-  84, 0, 0, 0, 0, 0, 84, 0, 0, 0, 0, 0, 81, 0, 0, 0, //   Am  (a high C twice, then A, every six steps)
-  0, 0, 81, 0, 0, 0, 0, 0, 81, 0, 0, 0, 0, 0, 77, 0, //   F   (the same drop, two steps later)
-  0, 0, 0, 0, 79, 0, 0, 0, 0, 0, 79, 0, 0, 0, 0, 0, //   G   (two blips on the high G)
-  0, 0, 0, 0, 0, 0, 76, 0, 0, 0, 0, 0, 72, 0, 0, 0, //   C   (E, then a last C)
+  76, 0, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   Am  (a call: E, then G, at the start of the bar)
+  77, 0, 81, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   F   (the call again, a step up, F and A)
+  79, 0, 83, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   G   (G and B)
+  79, 0, 76, 0, 72, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //   C   (a fall to the C)
 ];
 
 const B_LEAD = [
@@ -104,22 +104,23 @@ export const GALAXY_CITY_SONG: Song = {
       ],
     },
     {
-      // Am F G C: the lead drops on a high note every six steps, the harmony
-      // voice answers with one blip a bar, and one bass blip a bar sits
-      // on the root; the closer is a descending E and C.
+      // Am F G C: the bass leads with a syncopated figure of eight blips a bar (root,
+      // fifth, third, fifth, root, fifth, third, fifth) while the lead makes a two-note call at the top of each
+      // bar and the harmony voice answers with two notes at the half bar; in the
+      // last bar the lead falls to C, the harmony is silent and the bass stops.
       name: 'Bridge',
       lead: BRIDGE_LEAD,
       harmony: [
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 76, 0, 0, 0, 0, 0, 0, // Am
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, // F
-        0, 74, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // G
+        0, 0, 0, 0, 0, 0, 0, 0, 72, 0, 69, 0, 0, 0, 0, 0, // Am
+        0, 0, 0, 0, 0, 0, 0, 0, 72, 0, 77, 0, 0, 0, 0, 0, // F
+        0, 0, 0, 0, 0, 0, 0, 0, 74, 0, 71, 0, 0, 0, 0, 0, // G
         ...NONE_BAR,
       ],
       bass: [
-        57, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 53, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 55, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        57, 0, 52, 0, 60, 0, 0, 52, 57, 0, 0, 52, 60, 0, 52, 0, // Am
+        53, 0, 48, 0, 57, 0, 0, 48, 53, 0, 0, 48, 57, 0, 48, 0, // F
+        55, 0, 50, 0, 59, 0, 0, 50, 55, 0, 0, 50, 59, 0, 50, 0, // G
+        48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // C
       ],
     },
     {
