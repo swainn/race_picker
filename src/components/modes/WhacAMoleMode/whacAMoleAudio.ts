@@ -4,7 +4,8 @@
  * lives inside utils/synth.
  */
 import {
-  createBus,
+  createMusicBus,
+  createSfxBus,
   getAudioContext,
   noise,
   resumeAudio as resumeSharedAudio,
@@ -30,7 +31,7 @@ export function setWhacMusicMuted(m: boolean): void {
 
 let sfxMaster: GainNode | null = null;
 function sfxBus(): GainNode | null {
-  if (!sfxMaster) sfxMaster = createBus(0.5);
+  if (!sfxMaster) sfxMaster = createSfxBus(0.5);
   return sfxMaster;
 }
 
@@ -100,7 +101,7 @@ function mtof(m: number): number {
 }
 
 function musicBus(): GainNode | null {
-  if (!musicMaster) musicMaster = createBus(0.28);
+  if (!musicMaster) musicMaster = createMusicBus(0.28);
   return musicMaster;
 }
 

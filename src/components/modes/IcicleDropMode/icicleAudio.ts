@@ -3,7 +3,7 @@
  * The mode's own sound/music toggles are enforced here; the app-wide mute
  * lives inside utils/synth.
  */
-import { createBus, getAudioContext, noise, resumeAudio as resumeSharedAudio, tone } from '../../../utils/synth';
+import { getAudioContext, noise, resumeAudio as resumeSharedAudio, tone } from '../../../utils/synth';
 import { isGlobalMuted } from '../../../utils/globalAudioStore';
 
 let muted = false;
@@ -95,8 +95,6 @@ export function startTrack(): void {
   if (musicMuted || trackTimer !== null) return;
   const ctx = getAudioContext();
   if (!ctx) return;
-  const bus = createBus(0.05);
-  if (!bus) return;
 
   // C major, a lullaby arpeggio picked out high like a music box.
   const NOTES = [1047, 1319, 1568, 1319, 1175, 1397, 1760, 1397, 1047, 1319, 1568, 2093, 1760, 1568, 1319, 1175];

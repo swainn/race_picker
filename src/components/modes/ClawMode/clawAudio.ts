@@ -4,7 +4,8 @@
  * lives inside utils/synth.
  */
 import {
-  createBus,
+  createMusicBus,
+  createSfxBus,
   getAudioContext,
   noise,
   resumeAudio as resumeSharedAudio,
@@ -97,7 +98,7 @@ export function playFanfare(): void {
 
 let sfxMaster: GainNode | null = null;
 function sfxBus(): GainNode | null {
-  if (!sfxMaster) sfxMaster = createBus(0.5);
+  if (!sfxMaster) sfxMaster = createSfxBus(0.5);
   return sfxMaster;
 }
 
@@ -152,7 +153,7 @@ function mtof(m: number): number {
 }
 
 function musicBus(): GainNode | null {
-  if (!musicMaster) musicMaster = createBus(0.3);
+  if (!musicMaster) musicMaster = createMusicBus(0.3);
   return musicMaster;
 }
 

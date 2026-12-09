@@ -4,7 +4,8 @@
  * lives inside utils/synth.
  */
 import {
-  createBus,
+  createMusicBus,
+  createSfxBus,
   getAudioContext,
   noise,
   resumeAudio as resumeSharedAudio,
@@ -175,7 +176,7 @@ export function stopBeamHum(): void {
 
 let beamMaster: GainNode | null = null;
 function beamBus(): GainNode | null {
-  if (!beamMaster) beamMaster = createBus(0.5);
+  if (!beamMaster) beamMaster = createSfxBus(0.5);
   return beamMaster;
 }
 
@@ -210,7 +211,7 @@ function mtof(m: number): number {
 }
 
 function musicBus(): GainNode | null {
-  if (!musicMaster) musicMaster = createBus(0.34);
+  if (!musicMaster) musicMaster = createMusicBus(0.34);
   return musicMaster;
 }
 

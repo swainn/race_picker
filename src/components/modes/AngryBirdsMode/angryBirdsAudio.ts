@@ -3,7 +3,7 @@
  * sound/music settings are enforced here; the app-wide mute lives inside
  * utils/synth and utils/globalAudioStore.
  */
-import { createBus, getAudioContext, noise, resumeAudio as resumeSharedAudio, tone } from '../../../utils/synth';
+import { createMusicBus, getAudioContext, noise, resumeAudio as resumeSharedAudio, tone } from '../../../utils/synth';
 import { isGlobalMuted } from '../../../utils/globalAudioStore';
 
 let muted = false;
@@ -93,7 +93,7 @@ function mtof(m: number): number {
 }
 
 function musicBus(): GainNode | null {
-  if (!musicMaster) musicMaster = createBus(0.28);
+  if (!musicMaster) musicMaster = createMusicBus(0.28);
   return musicMaster;
 }
 

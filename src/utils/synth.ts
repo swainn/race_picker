@@ -4,13 +4,20 @@
  * policy), one master SFX bus, and a pre-baked white-noise buffer, plus the
  * two envelope primitives (`tone`, `noise`) every mode's SFX are built from.
  *
- * The primitives are gated by the app-wide mute (globalAudioStore); per-mode
+ * Two master buses (SFX and music) follow the app-wide settings (globalAudioStore); the primitives are also gated by its sfxOn flag; per-mode
  * sound settings are enforced by each mode's own audio module on top.
  */
-import { isGlobalMuted } from './globalAudioStore';
+import { effectiveGain, getAudioSettings, subscribeAudioSettings } from './globalAudioStore';
+
+/** Level of the `tone` / `noise` primitives, relative to the SFX master. */
+export const SFX_BASE_GAIN = 0.35;
+/** Base level of the music master (before the user's music volume). */
+export const MUSIC_BASE_GAIN = 1;
 
 let ctx: AudioContext | null = null;
-let master: GainNode | null = null;
+let sfxMaster: GainNode | null = null;
+let musicMaster: GainNode | null = null;
+let primitiveBus: GainNode | null = null;
 let noiseBuffer: AudioBuffer | null = null;
 
 type WindowWithWebkit = Window & { webkitAudioContext?: typeof AudioContext };
@@ -22,9 +29,27 @@ export function getAudioContext(): AudioContext | null {
     const Ctor = window.AudioContext ?? (window as WindowWithWebkit).webkitAudioContext;
     if (!Ctor) return null;
     ctx = new Ctor();
-    master = ctx.createGain();
-    master.gain.value = 0.35;
-    master.connect(ctx.destination);
+    const settings = getAudioSettings();
+    sfxMaster = ctx.createGain();
+    sfxMaster.gain.value = effectiveGain(1, settings.sfxOn, settings.sfxVolume);
+    sfxMaster.connect(ctx.destination);
+    musicMaster = ctx.createGain();
+    musicMaster.gain.value = effectiveGain(MUSIC_BASE_GAIN, settings.musicOn, settings.musicVolume);
+    musicMaster.connect(ctx.destination);
+    primitiveBus = ctx.createGain();
+    primitiveBus.gain.value = SFX_BASE_GAIN;
+    primitiveBus.connect(sfxMaster);
+    // Follow the settings store; a short time constant avoids clicks.
+    const c = ctx;
+    subscribeAudioSettings(() => {
+      const s = getAudioSettings();
+      sfxMaster?.gain.setTargetAtTime(effectiveGain(1, s.sfxOn, s.sfxVolume), c.currentTime, 0.015);
+      musicMaster?.gain.setTargetAtTime(
+        effectiveGain(MUSIC_BASE_GAIN, s.musicOn, s.musicVolume),
+        c.currentTime,
+        0.015
+      );
+    });
     // Pre-bake a short white-noise buffer for percussive sounds.
     const len = Math.floor(ctx.sampleRate * 0.5);
     noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -45,13 +70,23 @@ export function getNoiseBuffer(): AudioBuffer | null {
   return noiseBuffer;
 }
 
-/** Create an independent output bus (e.g. a music bus with its own level). */
-export function createBus(gain: number): GainNode | null {
+/** A sound-effect sub-bus at `gain`, feeding the SFX master. */
+export function createSfxBus(gain: number): GainNode | null {
   const c = getAudioContext();
-  if (!c) return null;
+  if (!c || !sfxMaster) return null;
   const bus = c.createGain();
   bus.gain.value = gain;
-  bus.connect(c.destination);
+  bus.connect(sfxMaster);
+  return bus;
+}
+
+/** A music sub-bus at `gain`, feeding the music master. */
+export function createMusicBus(gain: number): GainNode | null {
+  const c = getAudioContext();
+  if (!c || !musicMaster) return null;
+  const bus = c.createGain();
+  bus.gain.value = gain;
+  bus.connect(musicMaster);
   return bus;
 }
 
@@ -63,9 +98,9 @@ export function tone(
   gain: number,
   slideTo?: number
 ): void {
-  if (isGlobalMuted()) return;
+  if (!getAudioSettings().sfxOn) return;
   const c = getAudioContext();
-  if (!c || !master) return;
+  if (!c || !primitiveBus) return;
   const t0 = c.currentTime;
   const osc = c.createOscillator();
   const g = c.createGain();
@@ -76,16 +111,16 @@ export function tone(
   g.gain.exponentialRampToValueAtTime(gain, t0 + 0.008);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   osc.connect(g);
-  g.connect(master);
+  g.connect(primitiveBus);
   osc.start(t0);
   osc.stop(t0 + dur + 0.02);
 }
 
 /** A filtered white-noise burst on the SFX bus (explosions, impacts, hats). */
 export function noise(dur: number, gain: number, lowpassFrom: number, lowpassTo: number): void {
-  if (isGlobalMuted()) return;
+  if (!getAudioSettings().sfxOn) return;
   const c = getAudioContext();
-  if (!c || !master || !noiseBuffer) return;
+  if (!c || !primitiveBus || !noiseBuffer) return;
   const t0 = c.currentTime;
   const src = c.createBufferSource();
   src.buffer = noiseBuffer;
@@ -98,7 +133,7 @@ export function noise(dur: number, gain: number, lowpassFrom: number, lowpassTo:
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   src.connect(filt);
   filt.connect(g);
-  g.connect(master);
+  g.connect(primitiveBus);
   src.start(t0);
   src.stop(t0 + dur + 0.02);
 }

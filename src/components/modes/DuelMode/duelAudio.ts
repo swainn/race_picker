@@ -7,7 +7,7 @@ import type { SuperKind, WeaponKind } from './duelCharacters';
 import type { DuelThemeId } from './duelThemes';
 import { isGlobalMuted } from '../../../utils/globalAudioStore';
 import {
-  createBus,
+  createMusicBus,
   getAudioContext,
   getNoiseBuffer,
   resumeAudio,
@@ -299,7 +299,7 @@ function mtof(m: number): number {
 }
 
 function musicBus(): GainNode | null {
-  if (!musicMaster) musicMaster = createBus(0.42);
+  if (!musicMaster) musicMaster = createMusicBus(0.42);
   return musicMaster;
 }
 
