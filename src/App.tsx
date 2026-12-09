@@ -84,7 +84,6 @@ function App() {
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showHeaderMenu, setShowHeaderMenu] = useState(false);
   const audio = useAudioSettings();
-  const globalMuted = !audio.musicOn && !audio.sfxOn;
   const festive = useFestive();
   const [groupNameInput, setGroupNameInput] = useState('');
   const [gameMode, setGameMode] = useState<GameMode>(() =>
@@ -326,15 +325,50 @@ function App() {
                     >
                       ⚙️ Participants ({entries.length})
                     </button>
-                    <button
-                      type="button"
-                      role="menuitemcheckbox"
-                      aria-checked={!globalMuted}
-                      className="header-menu-item"
-                      onClick={() => updateAudioSettings({ musicOn: globalMuted, sfxOn: globalMuted })}
-                    >
-                      {globalMuted ? '🔇 Sound: Off' : '🔊 Sound: On'}
-                    </button>
+                    <div className="header-menu-audio-row">
+                      <button
+                        type="button"
+                        role="menuitemcheckbox"
+                        aria-checked={audio.musicOn}
+                        className="header-menu-item"
+                        onClick={() => updateAudioSettings({ musicOn: !audio.musicOn })}
+                      >
+                        {audio.musicOn ? '🎵 Music: On' : '🎵 Music: Off'}
+                      </button>
+                      <input
+                        type="range"
+                        className="header-menu-slider"
+                        min={0}
+                        max={100}
+                        step={5}
+                        aria-label="Music volume"
+                        value={Math.round(audio.musicVolume * 100)}
+                        onChange={(e) => updateAudioSettings({ musicVolume: Number(e.target.value) / 100 })}
+                      />
+                      <span className="header-menu-slider-value">{Math.round(audio.musicVolume * 100)}%</span>
+                    </div>
+                    <div className="header-menu-audio-row">
+                      <button
+                        type="button"
+                        role="menuitemcheckbox"
+                        aria-checked={audio.sfxOn}
+                        className="header-menu-item"
+                        onClick={() => updateAudioSettings({ sfxOn: !audio.sfxOn })}
+                      >
+                        {audio.sfxOn ? '🔊 Sound effects: On' : '🔇 Sound effects: Off'}
+                      </button>
+                      <input
+                        type="range"
+                        className="header-menu-slider"
+                        min={0}
+                        max={100}
+                        step={5}
+                        aria-label="Sound effects volume"
+                        value={Math.round(audio.sfxVolume * 100)}
+                        onChange={(e) => updateAudioSettings({ sfxVolume: Number(e.target.value) / 100 })}
+                      />
+                      <span className="header-menu-slider-value">{Math.round(audio.sfxVolume * 100)}%</span>
+                    </div>
                     <button
                       type="button"
                       role="menuitemcheckbox"
