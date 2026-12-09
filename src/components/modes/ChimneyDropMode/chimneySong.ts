@@ -5,8 +5,8 @@
  * every four steps (G3, then A3).
  *
  * One step is 260 ms (the old loop's beat): 2 steps a beat, 8 steps a bar,
- * one bar per line below. A triangle bell plays the tune in G4–B5, a quiet
- * triangle shimmer doubles or echoes it, a sine bass sits in D3–D4, and
+ * one bar per line below. A triangle bell plays the tune in F#4–C6, a quiet
+ * triangle shimmer doubles or echoes it, a sine bass sits in C3–F#4, and
  * sleigh-bell hats tick on the off-beats where there are any.
  *
  * Intro 16 · A 32 · A′ 32 · B 32 · C 32 · A² 32 · Bridge 32 · Outro 48
@@ -35,14 +35,14 @@ const LEAD_A1 = [
   67, 71, 74, 71, 69, 72, 76, 72, // G | Am   (the old loop again)
   76, 0, 0, 74, 0, 0, 71, 0, //      Em       (long notes falling)
   72, 0, 76, 0, 79, 0, 84, 0, //     C        (long notes rising)
-  81, 79, 78, 76, 74, 72, 71, 0, //  D        (a run down, half cadence)
+  81, 79, 78, 76, 74, 72, 69, 0, //  D        (a run down to A, half cadence)
 ];
 
 const LEAD_A2 = [
   67, 71, 74, 71, 69, 72, 76, 79, // G | Am   (the old loop, reaching up)
   79, 76, 74, 71, 74, 76, 79, 0, //  G        (an arch)
-  72, 0, 76, 0, 74, 0, 78, 0, //     C | D    (slower)
-  79, 0, 0, 0, 74, 0, 67, 0, //      G        (full close)
+  84, 0, 79, 0, 78, 0, 74, 0, //     C | D    (a high fall)
+  71, 74, 79, 0, 76, 0, 71, 67, //   G        (a climb, then home)
 ];
 
 const LEAD_OUTRO = [
@@ -65,10 +65,11 @@ export const CHIMNEY_SONG: Song = {
   name: 'Chimney Drop sleigh-bell carol',
   bpm: 60 / (0.26 * 2), // ≈ 115.38: 260 ms a step, 2 steps a beat
   stepsPerBeat: 2,
+  // Note lengths are in steps (the player multiplies by 0.26 s): 0.92 ≈ 240 ms, 1.73 ≈ 450 ms.
   voices: {
-    lead: { wave: 'triangle', gain: 0.045, length: 0.24, attack: 0.008 },
-    harmony: { wave: 'triangle', gain: 0.012, length: 0.24, attack: 0.008 },
-    bass: { wave: 'sine', gain: 0.05, length: 0.45, attack: 0.008 },
+    lead: { wave: 'triangle', gain: 0.045, length: 0.92, attack: 0.008 },
+    harmony: { wave: 'triangle', gain: 0.012, length: 0.92, attack: 0.008 },
+    bass: { wave: 'sine', gain: 0.05, length: 1.73, attack: 0.008 },
   },
   percGain: 0.025,
   sections: [
@@ -114,7 +115,7 @@ export const CHIMNEY_SONG: Song = {
     },
     {
       // Em, C, Am, D. A quieter minor-side verse, high and slow; the
-      // shimmer drops out and the hats thin to beats 2 and 4.
+      // shimmer drops out and the hats thin to steps 3 and 7 of each bar.
       name: 'B',
       lead: [
         76, 0, 0, 74, 71, 0, 0, 0, //  Em
@@ -163,8 +164,8 @@ export const CHIMNEY_SONG: Song = {
       bass: [
         55, 0, 0, 0, 57, 0, 0, 0, // G3 A3
         55, 0, 0, 0, 59, 0, 0, 0, // G3 B3
-        60, 0, 0, 0, 62, 0, 0, 0, // C4 D4
-        55, 0, 50, 0, 55, 0, 0, 0, // G3 D3 G3
+        60, 0, 55, 0, 62, 0, 57, 0, // C4 G3 D4 A3
+        62, 0, 59, 0, 55, 0, 0, 0, // D4 B3 G3
       ],
       perc: [
         0, 1, 0, 1, 0, 1, 0, 1,
