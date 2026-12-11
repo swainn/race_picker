@@ -151,12 +151,16 @@ export function noise(dur: number, gain: number, lowpassFrom: number, lowpassTo:
  * Relative level of each percussion hit, times the song's `percGain`
  * (a hat at `percGain` matches Duel's hat).
  */
+/** Fade time when `silence()` cuts a music bus, short enough to stop a tail, long enough not to click. */
+const SILENCE_RAMP_SEC = 0.015;
+
 const PERC_WEIGHT = { 1: 1, 2: 1.6, 3: 3 } as const;
 
 /**
  * A Web Audio `NoteSink` for the song player, on a music sub-bus at `level`.
  * The bus is created on the first note or hit, never at import time. Notes
  * and hits are dropped while music is off (the player keeps time regardless).
+ * `silence()` fades the bus out and drops it; the next note builds a fresh one.
  */
 export function createMusicSink(level: number): NoteSink {
   let bus: GainNode | null = null;
@@ -199,6 +203,23 @@ export function createMusicSink(level: number): NoteSink {
   return {
     now(): number | null {
       return getAudioContext()?.currentTime ?? null;
+    },
+
+    silence(): void {
+      const old = bus;
+      if (!old) return;
+      // The next note makes a fresh bus at the normal level.
+      bus = null;
+      const c = getAudioContext();
+      if (!c) {
+        old.disconnect();
+        return;
+      }
+      const t = c.currentTime;
+      old.gain.cancelScheduledValues(t);
+      old.gain.setValueAtTime(old.gain.value, t);
+      old.gain.linearRampToValueAtTime(0, t + SILENCE_RAMP_SEC);
+      setTimeout(() => old.disconnect(), SILENCE_RAMP_SEC * 1000 + 20);
     },
 
     note(midi, voice, time, durSec): void {

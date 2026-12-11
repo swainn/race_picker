@@ -49,6 +49,8 @@ export interface NoteSink {
   now(): number | null;
   note(midi: number, voice: VoiceSpec, time: number, durSec: number): void;
   perc(hit: Exclude<PercHit, 0>, time: number, gain: number): void;
+  /** Cut off everything already scheduled (called by the player's `stop()`). */
+  silence?(): void;
 }
 
 export interface SongPlayer {
@@ -151,12 +153,34 @@ function melodyShape(lead: number[]): { shape: string; first: number } | null {
   return first === null ? null : { shape: parts.join(','), first };
 }
 
+/** Problems with one voice's numbers: a NaN here would make the sink's ramps throw. */
+function voiceErrors(name: PitchedVoice, v: VoiceSpec): string[] {
+  const errors: string[] = [];
+  const positive = (x: number) => Number.isFinite(x) && x > 0;
+  if (!positive(v.gain)) errors.push(`${name} gain must be a finite number above 0`);
+  if (!positive(v.length)) errors.push(`${name} length must be a finite number above 0`);
+  if (v.slide !== undefined && !positive(v.slide)) errors.push(`${name} slide must be a finite number above 0`);
+  if (v.attack !== undefined && !(Number.isFinite(v.attack) && v.attack >= 0)) {
+    errors.push(`${name} attack must be a finite number, 0 or more`);
+  }
+  return errors;
+}
+
 /**
  * Check a song against the music rules. Returns one message per problem,
  * or `[]` when the song is valid.
  */
 export function validateSong(song: Song): string[] {
   const errors: string[] = [];
+
+  if (!(Number.isFinite(song.bpm) && song.bpm > 0)) errors.push('bpm must be a finite number above 0');
+  for (const v of PITCHED_VOICES) {
+    const spec = song.voices[v];
+    if (spec) errors.push(...voiceErrors(v, spec));
+  }
+  if (song.percGain !== undefined && !(Number.isFinite(song.percGain) && song.percGain > 0)) {
+    errors.push('percGain must be a finite number above 0');
+  }
 
   if (song.sections.length < MIN_SECTIONS) errors.push(`has fewer than ${MIN_SECTIONS} sections`);
 
@@ -227,7 +251,8 @@ export function validateSong(song: Song): string[] {
  * same song object is already playing; a different song replaces it from its
  * top). Every 25 ms it schedules each step due within the next 0.12 s; after a
  * stall it skips ahead to the clock instead of bursting the missed steps.
- * Notes the sink drops (music off) still advance the song.
+ * Notes the sink drops (music off) still advance the song. `stop()` also asks
+ * the sink to `silence()` notes already scheduled ahead.
  */
 export function createSongPlayer(sink: NoteSink): SongPlayer {
   let song: Song | null = null;
@@ -266,6 +291,7 @@ export function createSongPlayer(sink: NoteSink): SongPlayer {
     if (timer !== null) clearInterval(timer);
     timer = null;
     song = null;
+    sink.silence?.();
   }
 
   return {

@@ -161,6 +161,54 @@ describe('validateSong', () => {
     song.sections[1].harmony = song.sections[1].lead.map((m) => (m === 0 ? 0 : m - 5));
     expect(validateSong(song)).toContain('section "B" uses harmony but the song has no harmony voice');
   });
+
+  it.each([NaN, Infinity, 0, -120])('rejects a bpm of %s', (bpm) => {
+    const song = valid();
+    song.bpm = bpm;
+    expect(validateSong(song)).toContain('bpm must be a finite number above 0');
+  });
+
+  it.each([NaN, Infinity, 0, -1])('rejects a voice gain of %s', (gain) => {
+    const song = valid();
+    song.voices.lead = { ...LEAD, gain };
+    expect(validateSong(song)).toContain('lead gain must be a finite number above 0');
+  });
+
+  it.each([NaN, Infinity, 0, -1])('rejects a voice length of %s', (length) => {
+    const song = valid();
+    song.voices.bass = { ...BASS, length };
+    expect(validateSong(song)).toContain('bass length must be a finite number above 0');
+  });
+
+  it.each([NaN, Infinity, 0, -1])('rejects a voice slide of %s', (slide) => {
+    const song = valid();
+    song.voices.lead = { ...LEAD, slide };
+    expect(validateSong(song)).toContain('lead slide must be a finite number above 0');
+  });
+
+  it.each([NaN, Infinity, -0.01])('rejects a voice attack of %s', (attack) => {
+    const song = valid();
+    song.voices.lead = { ...LEAD, attack };
+    expect(validateSong(song)).toContain('lead attack must be a finite number, 0 or more');
+  });
+
+  it('accepts an attack of 0 and a slide below 1', () => {
+    const song = valid();
+    song.voices.lead = { ...LEAD, attack: 0, slide: 0.99 };
+    expect(validateSong(song)).toEqual([]);
+  });
+
+  it('checks the harmony voice too', () => {
+    const song = valid();
+    song.voices.harmony = { ...LEAD, gain: NaN };
+    expect(validateSong(song)).toContain('harmony gain must be a finite number above 0');
+  });
+
+  it.each([NaN, Infinity, 0, -0.05])('rejects a percGain of %s', (percGain) => {
+    const song = valid();
+    song.percGain = percGain;
+    expect(validateSong(song)).toContain('percGain must be a finite number above 0');
+  });
 });
 
 describe('createSongPlayer', () => {
@@ -289,6 +337,32 @@ describe('createSongPlayer', () => {
     run(1);
     expect(notes.length).toBe(n);
     expect(percs.length).toBe(p);
+  });
+
+  it('stop() asks the sink to silence what it already scheduled', () => {
+    const silence = vi.fn();
+    sink.silence = silence;
+    const player = createSongPlayer(sink);
+    player.start(makeSong(32));
+    run(0.5);
+    silence.mockClear();
+    player.stop();
+    expect(silence).toHaveBeenCalledTimes(1);
+  });
+
+  it('start(song) after stop() begins again at step 0', () => {
+    const song = leadOnlySong();
+    const player = createSongPlayer(sink);
+    player.start(song);
+    run(1);
+    expect(notes.length).toBeGreaterThan(3);
+    player.stop();
+    notes = [];
+    player.start(song);
+    run(0.5);
+    expect(notes.length).toBeGreaterThan(0);
+    expect(notes[0].midi).toBe(song.sections[0].lead[0]);
+    expect(notes.map((n) => n.midi)).toEqual(song.sections[0].lead.slice(0, notes.length));
   });
 
   it('keeps advancing when the sink drops notes', () => {
