@@ -147,13 +147,13 @@ export function noise(dur: number, gain: number, lowpassFrom: number, lowpassTo:
   src.stop(t0 + dur + 0.02);
 }
 
+/** Fade time when `silence()` cuts a music bus, short enough to stop a tail, long enough not to click. */
+const SILENCE_RAMP_SEC = 0.015;
+
 /**
  * Relative level of each percussion hit, times the song's `percGain`
  * (a hat at `percGain` matches Duel's hat).
  */
-/** Fade time when `silence()` cuts a music bus, short enough to stop a tail, long enough not to click. */
-const SILENCE_RAMP_SEC = 0.015;
-
 const PERC_WEIGHT = { 1: 1, 2: 1.6, 3: 3 } as const;
 
 /**

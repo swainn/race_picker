@@ -42,8 +42,8 @@ const INTRO_LEAD = [
 ];
 
 const OUTRO_LEAD = [
-  0, 0, 76, 0, 0, 72, 0, 0, 69, 0, 0, 0, 0, 0, 0, 0, //   Am   (three blips falling)
-  0, 0, 0, 0, 67, 0, 0, 0, 0, 0, 0, 0, 0, 0, 69, 0, //    G Am (the last blips)
+  0, 0, 76, 0, 0, 72, 0, 0, 69, 0, 0, 0, 0, 0, 0, 0, //   Am F G (three blips falling)
+  0, 0, 0, 0, 67, 0, 0, 0, 0, 0, 0, 0, 0, 0, 69, 0, //   Am   (the last blips)
 ];
 
 const A_LEAD = [
@@ -224,7 +224,7 @@ export const JUNGLE_SONG: Song = {
       perc: [...rep(HATS, 7), ...rep(NONE, 1)],
     },
     {
-      // Am | G Am. Three falling blips, then two more; a few stomp roots
+      // Am F G | Am. Three falling blips, then two more; a few stomp roots
       // thin out under them, with a kick, a hat and a closing snare.
       name: 'Outro',
       lead: OUTRO_LEAD,
