@@ -1,5 +1,5 @@
 /**
- * Synth SFX and an eerie loop for Alien Abduction — generated, no assets.
+ * Synth SFX and the night-sky song for Alien Abduction — generated, no assets.
  * The mode's own sound/music settings are enforced here; the master music and
  * sound-effect buses (utils/synth) follow their own toggles and volumes.
  */
@@ -11,7 +11,6 @@ import {
   resumeAudio as resumeSharedAudio,
   tone,
 } from '../../../utils/synth';
-import { getAudioSettings } from '../../../utils/globalAudioStore';
 import { createSongPlayer } from '../../../utils/music';
 import { ALIEN_ABDUCTION_SONG } from './alienAbductionSong';
 
@@ -132,7 +131,7 @@ let humGain: GainNode | null = null;
 
 /** A wavering theremin-ish drone that runs for as long as the beam is lit. */
 export function startBeamHum(): void {
-  if (muted || !getAudioSettings().sfxOn || humOsc) return;
+  if (muted || humOsc) return;
   const ctx = getAudioContext();
   if (!ctx) return;
   const bus = beamBus();

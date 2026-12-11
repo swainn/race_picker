@@ -112,7 +112,7 @@ let motorOsc: OscillatorNode | null = null;
 let motorGain: GainNode | null = null;
 
 export function startMotor(): void {
-  if (muted || !getAudioSettings().sfxOn || motorOsc) return;
+  if (muted || motorOsc) return;
   const ctx = getAudioContext();
   const bus = sfxBus();
   if (!ctx || !bus) return;
