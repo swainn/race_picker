@@ -325,7 +325,7 @@ function App() {
                     >
                       ⚙️ Participants ({entries.length})
                     </button>
-                    <div className="header-menu-audio-row">
+                    <div className="header-menu-audio-row" role="group" aria-label="Music">
                       <button
                         type="button"
                         role="menuitemcheckbox"
@@ -342,12 +342,13 @@ function App() {
                         max={100}
                         step={5}
                         aria-label="Music volume"
+                        aria-valuetext={`${Math.round(audio.musicVolume * 100)}%`}
                         value={Math.round(audio.musicVolume * 100)}
                         onChange={(e) => updateAudioSettings({ musicVolume: Number(e.target.value) / 100 })}
                       />
                       <span className="header-menu-slider-value">{Math.round(audio.musicVolume * 100)}%</span>
                     </div>
-                    <div className="header-menu-audio-row">
+                    <div className="header-menu-audio-row" role="group" aria-label="Sound effects">
                       <button
                         type="button"
                         role="menuitemcheckbox"
@@ -364,6 +365,7 @@ function App() {
                         max={100}
                         step={5}
                         aria-label="Sound effects volume"
+                        aria-valuetext={`${Math.round(audio.sfxVolume * 100)}%`}
                         value={Math.round(audio.sfxVolume * 100)}
                         onChange={(e) => updateAudioSettings({ sfxVolume: Number(e.target.value) / 100 })}
                       />
