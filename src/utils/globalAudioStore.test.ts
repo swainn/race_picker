@@ -10,7 +10,7 @@ function stubStorage(initial: Record<string, string> = {}) {
   return data;
 }
 
-beforeEach(() => { vi.resetModules(); vi.unstubAllGlobals(); });
+beforeEach(() => { vi.restoreAllMocks(); vi.resetModules(); vi.unstubAllGlobals(); });
 
 describe('globalAudioStore', () => {
   it('defaults to everything on at full volume', async () => {
@@ -26,6 +26,12 @@ describe('globalAudioStore', () => {
     expect(getAudioSettings()).toEqual({ musicOn: false, musicVolume: 1, sfxOn: false, sfxVolume: 1 });
   });
 
+  it.each(['false', 'garbage'])('ignores a legacy mute value of %s', async (legacy) => {
+    stubStorage({ gamified_picker_global_muted: legacy });
+    const { getAudioSettings, DEFAULT_AUDIO_SETTINGS } = await import('./globalAudioStore');
+    expect(getAudioSettings()).toEqual(DEFAULT_AUDIO_SETTINGS);
+  });
+
   it('prefers the new key over the legacy one', async () => {
     stubStorage({
       gamified_picker_global_muted: 'true',
@@ -34,6 +40,8 @@ describe('globalAudioStore', () => {
     const { getAudioSettings } = await import('./globalAudioStore');
     expect(getAudioSettings().musicOn).toBe(true);
     expect(getAudioSettings().sfxOn).toBe(false);
+    expect(getAudioSettings().musicVolume).toBe(1);
+    expect(getAudioSettings().sfxVolume).toBe(1);
   });
 
   it('repairs corrupt saved values', async () => {
@@ -64,6 +72,18 @@ describe('globalAudioStore', () => {
     expect(JSON.parse(data.get('gamified_picker_audio_settings')!).musicVolume).toBe(0.4);
     updateAudioSettings({ sfxVolume: 7 });
     expect(getAudioSettings().sfxVolume).toBe(1);
+  });
+
+  it('stops notifying after unsubscribe', async () => {
+    stubStorage();
+    const { updateAudioSettings, subscribeAudioSettings } = await import('./globalAudioStore');
+    const listener = vi.fn();
+    const unsubscribe = subscribeAudioSettings(listener);
+    updateAudioSettings({ musicVolume: 0.3 });
+    expect(listener).toHaveBeenCalledTimes(1);
+    unsubscribe();
+    updateAudioSettings({ musicVolume: 0.6 });
+    expect(listener).toHaveBeenCalledTimes(1);
   });
 
   it('returns a new object on change and the same object otherwise', async () => {
