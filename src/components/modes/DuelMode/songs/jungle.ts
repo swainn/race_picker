@@ -1,5 +1,5 @@
 /**
- * Jungle Temple's song: an A minor pentatonic stomp at 126 bpm, about 76 s
+ * Jungle Temple's song: an A minor pentatonic stomp at 126 bpm, about 80 s
  * before it repeats. The A section's first bar is the stage's old 16-step
  * loop, note for note.
  *
@@ -9,8 +9,8 @@
  * E2–D3 on a syncopated stomp, as the old loop did. Every note is a short
  * blip. Hats tick on the even steps.
  *
- * Intro 4 bars · A 8 · B 8 · Bridge 4 · C 8 · A² 8
- * = 40 bars = 640 steps × 0.119 s = 76.2 s.
+ * Intro 4 bars · A 8 · B 8 · Bridge 4 · C 8 · A² 8 · Outro 2
+ * = 42 bars = 672 steps × 0.119 s = 80.0 s.
  */
 import type { PercHit, Song } from '../../../../utils/music';
 
@@ -39,6 +39,11 @@ const INTRO_LEAD = [
   76, 0, 0, 0, 74, 0, 72, 0, 69, 0, 0, 0, 0, 0, 0, 0, // Am
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 67, 0, 69, 0, //   F G  (the next pickup)
   72, 0, 0, 0, 74, 0, 72, 0, 69, 0, 0, 0, 0, 0, 0, 0, // Am
+];
+
+const OUTRO_LEAD = [
+  0, 0, 76, 0, 0, 72, 0, 0, 69, 0, 0, 0, 0, 0, 0, 0, //   Am   (three blips falling)
+  0, 0, 0, 0, 67, 0, 0, 0, 0, 0, 0, 0, 0, 0, 69, 0, //    G Am (the last blips)
 ];
 
 const A_LEAD = [
@@ -217,6 +222,20 @@ export const JUNGLE_SONG: Song = {
         ...stomp(45), 0, 0, 0, 0, 0, 0, 0, 0,
       ],
       perc: [...rep(HATS, 7), ...rep(NONE, 1)],
+    },
+    {
+      // Am | G Am. Three falling blips, then two more; a few stomp roots
+      // thin out under them, with a kick, a hat and a closing snare.
+      name: 'Outro',
+      lead: OUTRO_LEAD,
+      bass: [
+        45, 0, 0, 45, 0, 0, 0, 0, 41, 0, 0, 43, 0, 0, 0, 0,
+        0, 0, 45, 0, 0, 0, 0, 0, 45, 0, 0, 0, 0, 0, 0, 0,
+      ],
+      perc: [
+        3, 0, 1, 0, 0, 0, 1, 0, 3, 0, 1, 0, 0, 0, 0, 2,
+        0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      ],
     },
   ],
 };
