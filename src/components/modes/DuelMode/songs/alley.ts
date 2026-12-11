@@ -1,17 +1,17 @@
 /**
- * Alley's song: a swaggering A minor street groove at 110 bpm, about 78 s
+ * Alley's song: a swaggering A minor street groove at 110 bpm, about 83 s
  * before it repeats. The A section's first bar is the stage's old 16-step
  * loop, note for note (A4 . . C5 . B4 . A4 on the Am half, then G4 A4 B4 C5
  * on the G half, over a bass of A1 A2 A1 A2 | G1 G2 G#1 G#2).
  *
  * One step is a 16th (136 ms): 4 steps a beat, 16 a bar, one bar per line
- * below. A sawtooth lead plays in E4-F5 (the old loop sat in G4-C5) over a
+ * below. A sawtooth lead plays in D4-F5 (the old loop sat in G4-C5) over a
  * triangle bass in E1-D3 (the old loop's was G1-A2). Hats keep an even 8th
  * pulse except in the Bridge, which opens out; the B and C sections add a
  * kick and snare. Every note is a short blip.
  *
- * A 8 · B 8 · Bridge 4 · C 8 · A² 6 · Outro 2
- * = 36 bars = 576 steps × 0.13636 s = 78.5 s.
+ * Intro 2 · A 8 · B 8 · Bridge 4 · C 8 · A² 6 · Outro 2
+ * = 38 bars = 608 steps × 0.13636 s = 82.9 s.
  */
 import type { PercHit, Song } from '../../../../utils/music';
 
@@ -29,6 +29,11 @@ function hits(pattern: string, kind: PercHit): PercHit[] {
 }
 
 const HATS = hits('x.x.x.x.x.x.x.x.', 1);
+
+const INTRO_LEAD = [
+  ...fill('..x...x...x.....', [64, 69, 72]), //                                 Am  (three blips, leaving room)
+  ...fill('.x..x...x.x...x.', [71, 68, 64, 71, 68]), //                         E   (leaning into the old loop's A)
+];
 
 const A_LEAD = [
   69, 0, 0, 72, 0, 71, 0, 69, 0, 0, 67, 0, 69, 0, 71, 72, //                  Am G E  (the old loop)
@@ -73,8 +78,8 @@ const C_LEAD = [
 const A2_LEAD = [
   69, 0, 0, 72, 0, 71, 0, 69, 0, 0, 67, 0, 69, 0, 71, 72, //                  Am G E  (the old loop again)
   ...fill('x.x..x..x.x.x...', [76, 72, 69, 72, 69, 72]), //                    Am F
-  ...fill('x..x.x.x..x.xx..', [74, 77, 74, 72, 69, 65, 69]), //                Dm C
-  ...fill('x.xx..x...x.x.x.', [71, 74, 76, 74, 67, 71, 74]), //                G E
+  ...fill('x..x.x.x..x.xx..', [74, 77, 74, 72, 69, 65, 69]), //                Dm, then F A C over the bass's C
+  ...fill('x.xx..x...x.x.x.', [71, 74, 76, 74, 67, 71, 74]), //                G (the bass drops to E)
   ...fill('x...x.x.x.x...x.', [72, 69, 72, 76, 72, 64]), //                    Am G
   ...fill('x.x...x.x.......', [64, 68, 71, 69]), //                            E Am (comes to rest)
 ];
@@ -102,6 +107,21 @@ export const ALLEY_SONG: Song = {
   percGain: 0.05,
   sections: [
     {
+      // Am | E. Three lead blips, then a short falling answer; the bass
+      // pushes a root and a fifth; two hats sound in the first bar and a kick
+      // and snare arrive in the second.
+      name: 'Intro',
+      lead: INTRO_LEAD,
+      bass: [
+        ...fill('x.....x...x...x.', [33, 33, 40, 45]),
+        ...fill('x...x.....x..x..', [32, 40, 44, 40]),
+      ],
+      perc: [
+        ...hits('..x.......x.....', 1),
+        ...([3, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3, 0, 0, 1, 0, 2] as PercHit[]),
+      ],
+    },
+    {
       // Am G E | Am F E | Dm Am | F G | Am C G | Dm E | F G | Am E. The old
       // loop, then answers; the bass lays roots and octaves on 8ths with
       // changing gaps, and the hats keep the even 8th pulse.
@@ -123,8 +143,8 @@ export const ALLEY_SONG: Song = {
       ],
     },
     {
-      // C G Am F C G F E: a tune over chords, one a bar, a bass that walks a
-      // beat at a time, a harmony blip on the backbeats, kick and snare.
+      // C G Am F C G F E: a tune over chords, one a bar, a bass that steps a
+      // beat at a time and then pushes, harmony blips between the beats, kick and snare.
       name: 'B',
       lead: B_LEAD,
       harmony: [
@@ -152,7 +172,7 @@ export const ALLEY_SONG: Song = {
       ] as PercHit[]).flat(),
     },
     {
-      // Dm | Dm | F | E. A breakdown: no hats, no harmony. The lead is
+      // Dm | Dm | F | E. A breakdown: no harmony, and hats only in the last bar. The lead is
       // a few blips off the beat; the bass only sounds a few times a bar, then
       // pushes into the last bar; a kick thumps, and the last bar scatters a kick, snare and hats.
       name: 'Bridge',
@@ -172,7 +192,7 @@ export const ALLEY_SONG: Song = {
     },
     {
       // Am Am G G F F E E Am: the chase. Quick runs of 16ths and 8ths, a
-      // bass that pushes a root twice and leaps an octave, 16th hats with a kick and snare.
+      // bass that pushes a root twice and leaps an octave, busy hats with a kick and snare.
       name: 'C',
       lead: C_LEAD,
       bass: [
