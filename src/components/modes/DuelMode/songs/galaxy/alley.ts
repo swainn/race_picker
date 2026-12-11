@@ -128,7 +128,7 @@ export const GALAXY_ALLEY_SONG: Song = {
       perc: [...OFFHAT, ...OFFHAT, ...OFFHAT, ...OFFEND],
     },
     {
-      // Am Am Dm Dm E E F E: the lead answers on the off-beats; the harmony voice shadows every lead note a third below; the bass plays chord tones in syncopated figures.
+      // Am Am Dm Dm E E F E: the lead answers on the off-beats; the harmony voice shadows every lead note 3 to 5 semitones below (7 below once, in bar 4); the bass plays chord tones in syncopated figures.
       name: 'B',
       lead: [
         0, 0, 72, 0, 0, 72, 0, 76, 0, 0, 79, 0, 76, 0, 72, 0, //   Am

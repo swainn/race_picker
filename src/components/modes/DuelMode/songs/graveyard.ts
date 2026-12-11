@@ -5,7 +5,7 @@
  * bass of D2 A2 D2 | G2 C#2).
  *
  * One step is a 16th (167 ms): 4 steps a beat, 16 a bar, one bar per line
- * below. A triangle lead plays in A4-A5 (the old loop sat in A4-F5) over a
+ * below. A triangle lead plays in F#4-A5 (the old loop sat in A4-F5) over a
  * sine bass in C2-D3 (the old loop's was C#2-A2). This stage was drumless,
  * so percussion is absent except a faint heartbeat kick in B, a few hats in
  * the Bridge and a kick and snare once a bar in C. Every note is a short blip.
@@ -58,9 +58,9 @@ const B_LEAD = [
 ];
 
 const BRIDGE_LEAD = [
-  ...fill('xxxx......xxxx..', [74, 72, 74, 72, 70, 69, 70, 69]), //  Dm  (a trembling pair)
-  ...fill('xx..xxxx........', [70, 69, 67, 66, 67, 66]), //            B♭ Gm
-  ...fill('xxxxxxxx........', [73, 74, 73, 74, 73, 72, 73, 72]), //  A
+  ...fill('xxxx......xxxx..', [74, 72, 74, 72, 70, 69, 70, 69]), //  Dm  (a trembling pair: D-C, then B♭-A)
+  ...fill('xx..xxxx........', [70, 69, 67, 66, 67, 66]), //            B♭ then G, leaning down to F♯
+  ...fill('xxxxxxxx........', [73, 74, 73, 74, 73, 72, 73, 72]), //  A  (C♯-D, then C♯-C♮)
   ...fill('....x...........', [73]), //                              A  (one blip, then silence)
 ];
 
