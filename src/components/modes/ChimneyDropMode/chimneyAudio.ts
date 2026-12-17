@@ -51,17 +51,6 @@ export function playWhoosh(): void {
   noise(0.4, 0.16, 600, 3200);
 }
 
-/** "Ho ho ho!" — three falling syllables when a present is pulled back up. */
-export function playHoHo(): void {
-  if (muted) return;
-  [196, 165, 131].forEach((f, i) =>
-    setTimeout(() => {
-      // Each syllable slides down a whole tone.
-      if (!muted) tone(f, 0.16, 'sawtooth', 0.045, f * (8 / 9));
-    }, i * 170)
-  );
-}
-
 /** The present landing at the bottom of the chimney. */
 export function playThud(): void {
   if (muted) return;

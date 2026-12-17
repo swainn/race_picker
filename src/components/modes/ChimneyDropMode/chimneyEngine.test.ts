@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MAX_PARTICIPANTS } from '../../../constants';
 import type { Entry } from '../../../types';
 import {
-  CHIMNEY, CHIMNEY_T, MAX_DECOYS, MIN_DECOYS, chimneyTop, decoyCount, easeInOut, easeInQuad, easeOutQuad,
+  CHIMNEY, CHIMNEY_T, chimneyTop, easeInOut, easeInQuad, easeOutQuad,
   entryPoint, exitPoint, houseBox, hoverPoint, layoutHouses, pickHouse, planFlight, rowsFor, type PassDir,
 } from './chimneyEngine';
 
@@ -62,7 +62,7 @@ describe('layoutHouses', () => {
       expect(top.y).toBe(box.t);
       expect(top.x > box.l && top.x < box.r).toBe(true);
       expect(hover.x).toBe(top.x);
-      // A lowered present must stop short of the chimney, or a tease reads as a delivery.
+      // A lowered present hangs clear of the chimney; only the drop puts it in.
       expect(hover.y + CHIMNEY.DANGLE).toBeLessThan(top.y);
       expect(hover.y).toBeGreaterThanOrEqual(CHIMNEY.SKY_Y);
     }
@@ -101,62 +101,35 @@ function seeded(seed: number): () => number {
   };
 }
 
-describe('decoyCount', () => {
-  it('teases fewer houses when there are few, and two or three on a full street', () => {
-    for (const seed of SEEDS) {
-      expect([0, 1, 2, 3].map((n) => decoyCount(n, seeded(seed)))).toEqual([0, 0, 1, 2]);
-    }
-    const seen = new Set<number>();
-    for (let seed = 1; seed <= 200; seed++) seen.add(decoyCount(30, seeded(seed)));
-    expect([...seen].sort()).toEqual([MIN_DECOYS, MAX_DECOYS]);
-  });
-});
-
 describe('planFlight', () => {
-  it('ends on the chosen house and drops nowhere else (fairness)', () => {
+  it('flies one pass, straight to the chosen house, whatever the street', () => {
     for (const n of COUNTS) for (const seed of SEEDS) {
       const chosen = (seed * 7) % n;
-      const plan = planFlight(n, chosen, seeded(seed));
-      const last = plan[plan.length - 1];
-      expect(last, `${n}/${seed}`).toMatchObject({ target: chosen, drops: true });
-      expect(plan.filter((p) => p.drops), `${n}/${seed}`).toHaveLength(1);
-      // Never teases the chosen house, or the same house twice.
-      const decoys = plan.slice(0, -1).map((p) => p.target);
-      expect(decoys, `${n}/${seed}`).not.toContain(chosen);
-      expect(new Set(decoys).size, `${n}/${seed}`).toBe(decoys.length);
-      expect(decoys.every((d) => Number.isInteger(d) && d >= 0 && d < n), `${n}/${seed}`).toBe(true);
+      expect(planFlight(n, chosen, seeded(seed)), `${n}/${seed}`).toEqual({ dir: expect.any(Number), target: chosen });
     }
   });
 
-  it('flies the right number of passes for 1, 2, 3 and 30 houses', () => {
-    for (const seed of SEEDS) {
-      // A lone house: no tease, straight to the delivery.
-      expect(planFlight(1, 0, seeded(seed))).toEqual([{ dir: expect.any(Number), target: 0, drops: true }]);
-      expect(planFlight(2, 1, seeded(seed))).toHaveLength(2);
-      expect(planFlight(3, 0, seeded(seed))).toHaveLength(3);
-      expect([MIN_DECOYS + 1, MAX_DECOYS + 1]).toContain(planFlight(30, 17, seeded(seed)).length);
-    }
-    expect(planFlight(0, 0)).toEqual([]);
+  it('has nowhere to fly on an empty street, or to a house that is not there', () => {
+    expect(planFlight(0, 0)).toBeNull();
+    expect(planFlight(-3, 0)).toBeNull();
+    expect(planFlight(5, 5)).toBeNull();
+    expect(planFlight(5, -1)).toBeNull();
   });
 
-  it('alternates direction, starting from either side', () => {
-    const firsts = new Set<PassDir>();
-    for (let seed = 1; seed <= 60; seed++) {
-      const plan = planFlight(12, 5, seeded(seed));
-      firsts.add(plan[0].dir);
-      for (let i = 1; i < plan.length; i++) expect(plan[i].dir).toBe(-plan[i - 1].dir);
-    }
-    expect(firsts.size).toBe(2);
+  it('comes in from either side', () => {
+    const dirs = new Set<PassDir>();
+    for (let seed = 1; seed <= 60; seed++) dirs.add(planFlight(12, 5, seeded(seed))!.dir);
+    expect([...dirs].sort()).toEqual([-1, 1]);
   });
 
-  // End to end: the pick, then the script written for it.
+  // End to end: the pick, then the flight written for it.
   it('does not care where a house stands on the street (fairness)', () => {
     const entries: Entry[] = Array.from({ length: 8 }, (_, i) => ({ id: i + 1, name: `P${i + 1}` }));
     const trials = 16000;
     const bySpot = new Array<number>(entries.length).fill(0);
     for (let t = 0; t < trials; t++) {
-      const plan = planFlight(entries.length, entries.indexOf(pickHouse(entries)));
-      bySpot[plan[plan.length - 1].target]++;
+      const flight = planFlight(entries.length, entries.indexOf(pickHouse(entries)))!;
+      bySpot[flight.target]++;
     }
     const expected = trials / entries.length;
     for (const [i, got] of bySpot.entries()) {

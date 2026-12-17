@@ -58,7 +58,7 @@ interface Props {
 
 interface Point { x: number; y: number }
 
-type Phase = 'ready' | 'enter' | 'lower' | 'tease' | 'exit' | 'drop' | 'glow' | 'done';
+type Phase = 'ready' | 'enter' | 'lower' | 'drop' | 'glow' | 'done';
 type TimedPhase = keyof typeof CHIMNEY_T;
 
 interface House {
@@ -147,8 +147,7 @@ export function ChimneyDropGame(props: Props) {
   const lastFrameRef = useRef(0);
   const housesRef = useRef<House[]>([]);
   const rosterSigRef = useRef('');
-  const passesRef = useRef<Pass[]>([]);
-  const passIdxRef = useRef(0);
+  const passRef = useRef<Pass | null>(null);
   const chosenRef = useRef(-1);
   const declaredRef = useRef(false);
 
@@ -157,7 +156,6 @@ export function ChimneyDropGame(props: Props) {
   const sleighFromRef = useRef<Point>({ x: 0, y: 0 });
   /** How far the present hangs below the sleigh. */
   const dangleRef = useRef(0);
-  const swayRef = useRef(0);
   /** The present once it has let go of the ribbon, and where it let go. */
   const fallingRef = useRef<{ x: number; y: number; spin: number; scale: number } | null>(null);
   const fallFromRef = useRef<Point>({ x: 0, y: 0 });
@@ -196,18 +194,18 @@ export function ChimneyDropGame(props: Props) {
     if (p.entries.length === 0) return;
     audio.resumeChimneyAudio();
     seedHouses(p.entries);
-    // Uniform pick first; the whole flight is then scripted around it.
+    // Uniform pick first; the flight is then aimed straight at it.
     const chosen = pickHouse(p.entries);
     chosenRef.current = housesRef.current.findIndex((h) => h.entry.id === chosen.id);
-    passesRef.current = planFlight(housesRef.current.length, chosenRef.current);
-    passIdxRef.current = 0;
+    const flight = planFlight(housesRef.current.length, chosenRef.current);
+    if (!flight) return;
+    passRef.current = flight;
     declaredRef.current = false;
     dangleRef.current = 0;
-    swayRef.current = 0;
     fallingRef.current = null;
 
-    sleighRef.current = entryPoint(passesRef.current[0].dir);
-    // One jingle as the team sets off; each pass after that only whooshes.
+    sleighRef.current = entryPoint(flight.dir);
+    // Bells as the team sets off, then the whoosh of its approach.
     audio.playBells();
     audio.startTrack();
     enterPhase('enter');
@@ -239,8 +237,7 @@ export function ChimneyDropGame(props: Props) {
     if (!ctx) return;
     let raf = 0;
 
-    const pass = (): Pass | undefined => passesRef.current[passIdxRef.current];
-    const houseOf = (ps: Pass | undefined): House | undefined =>
+    const houseOf = (ps: Pass | null): House | undefined =>
       ps ? housesRef.current[ps.target] : undefined;
     const chosenHouse = () => housesRef.current[chosenRef.current];
 
@@ -249,7 +246,7 @@ export function ChimneyDropGame(props: Props) {
       if (phase === 'ready' || phase === 'done') return;
       elapsedRef.current += dt / chimneySpeedFactor(speedRef.current);
       const t = Math.min(1, elapsedRef.current / CHIMNEY_T[phase as TimedPhase]);
-      const ps = pass();
+      const ps = passRef.current;
       const house = houseOf(ps);
       if (!ps || !house) {
         // Nothing to fly to; stand down rather than declare anyone.
@@ -266,43 +263,12 @@ export function ChimneyDropGame(props: Props) {
         case 'lower': {
           dangleRef.current = CHIMNEY.DANGLE * easeInOut(t);
           if (t >= 1) {
-            if (ps.drops) {
-              // Let go from exactly where the dangling present hangs: the end
-              // of the ribbon, so the fall starts without a jump.
-              fallFromRef.current = { x: sleighRef.current.x, y: sleighRef.current.y + dangleRef.current };
-              fallingRef.current = { ...fallFromRef.current, spin: 0, scale: 1 };
-              dangleRef.current = 0;
-              enterPhase('drop');
-            } else {
-              enterPhase('tease');
-              audio.playHoHo();
-            }
-          }
-          break;
-        }
-        case 'tease': {
-          dangleRef.current = CHIMNEY.DANGLE * (1 - easeInOut(t));
-          swayRef.current = Math.sin(t * Math.PI) * 4;
-          if (t >= 1) {
+            // Let go from exactly where the dangling present hangs: the end
+            // of the ribbon, so the fall starts without a jump.
+            fallFromRef.current = { x: sleighRef.current.x, y: sleighRef.current.y + dangleRef.current };
+            fallingRef.current = { ...fallFromRef.current, spin: 0, scale: 1 };
             dangleRef.current = 0;
-            swayRef.current = 0;
-            enterPhase('exit');
-          }
-          break;
-        }
-        case 'exit': {
-          sleighRef.current = lerp(sleighFromRef.current, exitPoint(ps.dir), easeInQuad(t));
-          if (t >= 1) {
-            passIdxRef.current++;
-            const next = pass();
-            if (next) {
-              sleighRef.current = entryPoint(next.dir);
-              enterPhase('enter');
-              audio.playWhoosh();
-            } else {
-              // planFlight always ends on a dropping pass; this cannot happen.
-              phaseRef.current = 'ready';
-            }
+            enterPhase('drop');
           }
           break;
         }
@@ -393,14 +359,13 @@ export function ChimneyDropGame(props: Props) {
       }
 
       // The sleigh flies in front of every house.
-      const ps = passesRef.current[passIdxRef.current];
+      const ps = passRef.current;
       if (flying && ps) {
         drawSleigh(ctx, sleigh.x, sleigh.y, {
           dir: ps.dir,
           dangle: dangleRef.current,
           holding: phase !== 'drop' && phase !== 'glow',
           now,
-          sway: phase === 'tease' ? swayRef.current : 0,
         });
       }
 
@@ -427,9 +392,8 @@ export function ChimneyDropGame(props: Props) {
         phase === 'ready' ? (houses.length ? 'SEND THE SLEIGH' : 'THE STREET IS EMPTY')
           : phase === 'enter' ? 'HERE COMES SANTA…'
             : phase === 'lower' ? 'THIS HOUSE…?'
-              : phase === 'tease' || phase === 'exit' ? 'NOT THIS ONE!'
-                : phase === 'drop' ? 'DOWN THE CHIMNEY!'
-                  : 'MERRY CHRISTMAS';
+              : phase === 'drop' ? 'DOWN THE CHIMNEY!'
+                : 'MERRY CHRISTMAS';
       ctx.lineJoin = 'round';
       ctx.strokeStyle = 'rgba(7,13,31,0.85)';
       ctx.lineWidth = 4;
