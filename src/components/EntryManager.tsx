@@ -308,12 +308,24 @@ export const EntryManager: React.FC<Props> = ({ entries, onEntriesChange, elimin
                     aria-label={`Rename ${entry.name}`}
                   />
                 ) : (
-                  <span className="entry-name">
+                  <span className="entry-name" title={entry.name}>
                     {entry.name}
-                    {images.length > 1 && <span className="image-count-badge">{images.length} pics</span>}
-                    {isEliminated && order && <span className="eliminated-badge">{getOrdinal(order)}</span>}
                   </span>
                 )}
+                <button
+                  onClick={() => removeEntry(entry.id)}
+                  className="remove-button"
+                  title="Remove participant"
+                  aria-label={`Remove ${entry.name}`}
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="entry-controls-row">
+                <div className="entry-badges">
+                  {isEliminated && order && <span className="eliminated-badge">{getOrdinal(order)}</span>}
+                  {images.length > 1 && <span className="image-count-badge">{images.length} pics</span>}
+                </div>
                 <div className="entry-actions">
                   <input
                     ref={(node) => {
@@ -356,13 +368,6 @@ export const EntryManager: React.FC<Props> = ({ entries, onEntriesChange, elimin
                     </button>
                   )}
                 </div>
-                <button
-                  onClick={() => removeEntry(entry.id)}
-                  className="remove-button"
-                  title="Remove participant"
-                >
-                  ✕
-                </button>
               </div>
               {images.length > 0 && (
                 <div className="entry-gallery">
